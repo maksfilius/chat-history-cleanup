@@ -1,6 +1,6 @@
 import type { OpKind, Operation } from '../queue/operationQueue.ts';
 import { t, tn } from '../i18n.ts';
-import { errorText } from './messages.ts';
+import { errorText, links } from './messages.ts';
 
 /** Replaces the list with live batch progress; restores nothing — the caller re-renders. */
 export function progressView(host: HTMLElement, kind: OpKind, total: number, onBack: () => void) {
@@ -93,6 +93,16 @@ export function progressView(host: HTMLElement, kind: OpKind, total: number, onB
         }),
       );
       fails.hidden = failed.length === 0;
+      if (failed.length || haltedBy) {
+        // Opens the public issue tracker. Nothing about the batch is filled in automatically.
+        const report = document.createElement('a');
+        report.className = 'cc-report';
+        report.href = links.issues;
+        report.target = '_blank';
+        report.rel = 'noopener noreferrer';
+        report.textContent = t('report_problem');
+        el.append(report);
+      }
       const back = document.createElement('button');
       back.className = 'cc-back';
       back.textContent = t('back_to_list');

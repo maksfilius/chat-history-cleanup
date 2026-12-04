@@ -315,6 +315,8 @@ try {
     await evaluate('mem.activeBatch = { version: 99 }');
     await click('.cc-x');
     await click('.cc-open');
+    // Opening loads asynchronously; wait for the notice instead of assuming one tick suffices.
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn').textContent.includes('could not be verified')`);
     assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').textContent`), /could not be verified/);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').hidden`), false);
     // No resume was offered for it.

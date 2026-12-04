@@ -2,9 +2,10 @@ import {
   apiAdapterFor, asApiError, assertAccountContext, listAll, verify, type ApiError, type Inventory,
 } from '../chatgpt/api.ts';
 import { removeRow } from '../chatgpt/dom.ts';
-import { allRules, reviewSet, ruleCount, type CleanupRule } from '../cleanup/filters.ts';
+import { allRules, ruleCount, type CleanupRule } from '../cleanup/filters.ts';
+import { dayEnd, dayStart, defaultFilter, isFiltered, SORT_KEYS, viewRows } from '../cleanup/view.ts';
 import { protectionCounts, protectionMap, type ProtectionReason } from '../cleanup/protections.ts';
-import { projectGroups, selectAll, selectRange } from '../cleanup/selection.ts';
+import { invertSelection, projectGroups, selectAll, selectRange } from '../cleanup/selection.ts';
 import { extensionAlive, onKeyChange, readKeyState, writeKey } from '../storage/local.ts';
 import { loadProtected, setProtected } from '../storage/protectedChats.ts';
 import { OperationQueue, type OpKind, type Operation, type QueueDeps } from '../queue/operationQueue.ts';
@@ -14,7 +15,7 @@ import {
 import { clearBatch, loadRestorePoint, saveBatch } from '../queue/persistence.ts';
 import type { Conversation } from '../types/conversation.ts';
 import { confirmDialog } from './dialog.ts';
-import { loadFailure } from './messages.ts';
+import { links, loadFailure } from './messages.ts';
 import { formatList, lang, t, tn } from '../i18n.ts';
 import { progressView } from './progress.ts';
 import { groupHeader, row } from './rows.ts';
@@ -22,6 +23,7 @@ import { CSS } from './styles.ts';
 
 const CONSENT_KEY = 'privacyConsentVersion';
 const CONSENT_VERSION = 1;
+const FEEDBACK_KEY = 'feedback';
 
 /**
  * The user can select manually or start from a deterministic age/untitled rule. Rules never
@@ -68,12 +70,21 @@ export function createUi(extraStyles = ''): HTMLElement {
     const el = document.createElement('div');
     el.className = 'cc-root';
     el.innerHTML = `
-      <div class="cc-hd"><b></b><button class="cc-x">×</button></div>
+      <div class="cc-hd"><b></b><a class="cc-help" target="_blank" rel="noopener noreferrer">?</a><button class="cc-x">×</button></div>
       <div class="cc-warn" hidden></div>
       <div class="cc-sum">
         <div class="cc-total"></div>
-        <div class="cc-selrow"><span class="cc-sel"></span>
-          <button class="cc-none" disabled></button><button class="cc-all" disabled></button></div>
+        <div class="cc-search"><input type="search" class="cc-q" autocomplete="off" spellcheck="false">
+          <button class="cc-ftoggle" aria-expanded="false"></button></div>
+        <div class="cc-filters" hidden>
+          <span class="cc-flabel cc-l-dates"></span>
+          <div class="cc-dates"><input type="date" class="cc-since"><span aria-hidden="true">–</span><input type="date" class="cc-before"></div>
+          <label class="cc-flabel cc-l-project" for="cc-project"></label><select id="cc-project" class="cc-project"></select>
+          <label class="cc-flabel cc-l-sort" for="cc-sort"></label><select id="cc-sort" class="cc-sort"></select>
+          <span></span><button class="cc-reset"></button>
+        </div>
+        <div class="cc-selrow"><div class="cc-selinfo"><span class="cc-sel"></span><span class="cc-hidden" hidden></span></div>
+          <button class="cc-inv" disabled></button><button class="cc-none" disabled></button><button class="cc-all" disabled></button></div>
         <div class="cc-rules"></div>
         <div class="cc-note" hidden></div>
       </div>
@@ -87,6 +98,31 @@ export function createUi(extraStyles = ''): HTMLElement {
     (el.querySelector('.cc-sel') as HTMLElement).textContent = t('selected_count', { n: 0 });
     (el.querySelector('.cc-none') as HTMLElement).textContent = t('clear');
     (el.querySelector('.cc-all') as HTMLElement).textContent = t('select_all');
+    (el.querySelector('.cc-inv') as HTMLElement).textContent = t('invert_selection');
+    const help = el.querySelector('.cc-help') as HTMLAnchorElement;
+    help.href = links.issues;
+    help.title = t('report_problem');
+    help.setAttribute('aria-label', t('report_problem_aria'));
+    const search = el.querySelector('.cc-q') as HTMLInputElement;
+    search.placeholder = t('search_placeholder');
+    search.setAttribute('aria-label', t('search_aria'));
+    const filtersToggle = el.querySelector('.cc-ftoggle') as HTMLButtonElement;
+    filtersToggle.textContent = t('filters_toggle');
+    const filtersEl = el.querySelector('.cc-filters') as HTMLElement;
+    const sinceInput = el.querySelector('.cc-since') as HTMLInputElement;
+    const beforeInput = el.querySelector('.cc-before') as HTMLInputElement;
+    const projectSelect = el.querySelector('.cc-project') as HTMLSelectElement;
+    const sortSelect = el.querySelector('.cc-sort') as HTMLSelectElement;
+    const resetBtn = el.querySelector('.cc-reset') as HTMLButtonElement;
+    const hiddenCount = el.querySelector('.cc-hidden') as HTMLElement;
+    const invBtn = el.querySelector('.cc-inv') as HTMLButtonElement;
+    (el.querySelector('.cc-l-dates') as HTMLElement).textContent = t('filter_last_active');
+    sinceInput.setAttribute('aria-label', `${t('filter_last_active')}: ${t('filter_from')}`);
+    beforeInput.setAttribute('aria-label', `${t('filter_last_active')}: ${t('filter_to')}`);
+    (el.querySelector('.cc-l-project') as HTMLElement).textContent = t('filter_project');
+    (el.querySelector('.cc-l-sort') as HTMLElement).textContent = t('filter_sort');
+    resetBtn.textContent = t('filters_reset');
+    for (const key of SORT_KEYS) sortSelect.append(new Option(t(`sort_${key}`), key));
     el.querySelector('.cc-rules')!.setAttribute('aria-label', t('rules_aria'));
     const footerButtons = () => {
       const archive = document.createElement('button');
@@ -132,7 +168,10 @@ export function createUi(extraStyles = ''): HTMLElement {
     const expanded = new Set<string>();
     /** Exactly the conversations currently drawn, in draw order — what a shift-range spans. */
     let visible: Conversation[] = [];
-    let activeRuleKey: string | null = null;
+    /** What the list shows. Changing it never selects or deselects anything by itself. */
+    let filter = defaultFilter();
+    /** Folders the user closed while a filter was active (filters open every matching folder). */
+    const collapsedWhileFiltered = new Set<string>();
 
     const conversations = () => inventory?.conversations ?? [];
 
@@ -150,8 +189,19 @@ export function createUi(extraStyles = ''): HTMLElement {
       selCount.textContent = t('selected_count', { n: selected.size });
       summary.hidden = reportOpen;
       summary.inert = reportOpen || reviewing;
+      const filtered = isFiltered(filter);
+      const shownIds = new Set(visible.map((c) => c.id));
+      const notShown = [...selected].filter((id) => !shownIds.has(id)).length;
+      hiddenCount.hidden = notShown === 0;
+      hiddenCount.textContent = t('selected_hidden', { n: notShown });
       clearBtn.disabled = !canSelect() || selected.size === 0;
-      allBtn.disabled = !canSelect() || conversations().length === 0;
+      allBtn.textContent = filtered ? t('select_shown', { n: visible.length }) : t('select_all');
+      allBtn.disabled = !canSelect() ||
+        (filtered ? visible.length === 0 : conversations().length === 0);
+      invBtn.disabled = !canSelect() || visible.length === 0;
+      const advanced = filter.since !== undefined || filter.before !== undefined ||
+        filter.project !== 'any' || filter.sort !== 'updated_desc';
+      filtersToggle.setAttribute('aria-pressed', String(advanced));
       paintRules();
     };
 
@@ -167,15 +217,16 @@ export function createUi(extraStyles = ''): HTMLElement {
         const button = document.createElement('button');
         button.className = 'cc-chip';
         button.type = 'button';
-        button.setAttribute('aria-pressed', String(activeRuleKey === rule.key));
+        button.setAttribute('aria-pressed', String(ruleActive(rule)));
         const count = ruleCount(conversations(), rule);
         button.textContent = t(`rule_chip_${rule.key}`);
         const badge = document.createElement('b');
         badge.textContent = String(count);
         button.append(badge);
         button.title = t('rule_title', { rule: t(`rule_name_${rule.key}`).toLocaleLowerCase(lang()) });
-        button.disabled = !canSelect() || count === 0;
-        button.onclick = () => applyRule(rule, count);
+        // An active chip stays enabled so it can always be switched off.
+        button.disabled = !canSelect() || (count === 0 && !ruleActive(rule));
+        button.onclick = () => applyRule(rule);
         return button;
       });
       rulesEl.replaceChildren(label, ...buttons);
@@ -232,7 +283,6 @@ export function createUi(extraStyles = ''): HTMLElement {
      */
     const applyBulk = (r: { ids: string[]; skipped: number }, project?: string) => {
       if (!canSelect()) return;
-      activeRuleKey = null;
       for (const id of r.ids) selected.add(id);
       setNote(
         (project === undefined
@@ -244,25 +294,58 @@ export function createUi(extraStyles = ''): HTMLElement {
       render();
     };
 
-    const applyRule = (rule: CleanupRule, matched: number) => {
-      if (!canSelect() || !inventory) return;
-      const review = reviewSet(conversations(), [rule], manual);
-      selected.clear();
-      for (const id of review.suggested.keys()) selected.add(id);
-      activeRuleKey = rule.key;
-      const skipped = matched - review.suggested.size;
-      setNote(
-        tn('note_selected_by_rule', review.suggested.size, { rule: t(`rule_name_${rule.key}`) }) +
-          (skipped ? `\n${tn('note_skipped', skipped)}` : ''),
-      );
+    const ageDays = (rule: CleanupRule) =>
+      rule.key.startsWith('age_') ? Number(rule.key.slice(4)) : undefined;
+    const ruleActive = (rule: CleanupRule) => {
+      const days = ageDays(rule);
+      return days === undefined ? filter.untitledOnly : filter.olderThanDays === days;
+    };
+
+    /** Every filter change goes through here, so dependent state cannot be forgotten. */
+    const setFilter = (next: typeof filter) => {
+      filter = next;
+      collapsedWhileFiltered.clear();
       anchor = null;
+    };
+
+    /**
+     * A rule chip filters the list to its matches and ADDS the shown, unprotected ones to the
+     * selection — it never drops chats the user already picked. Pressing it again only removes
+     * the filter; the selection stays as it is.
+     */
+    const applyRule = (rule: CleanupRule) => {
+      if (!canSelect() || !inventory) return;
+      const days = ageDays(rule);
+      const on = !ruleActive(rule);
+      setFilter(days === undefined
+        ? { ...filter, untitledOnly: on }
+        : { ...filter, olderThanDays: on ? days : undefined });
+      if (!on) {
+        setNote('');
+        render();
+        return;
+      }
+      render(); // draws the filtered rows, so `visible` is what the user now sees
+      const before = selected.size;
+      const r = selectAll(visible, protectedBy);
+      for (const id of r.ids) selected.add(id);
+      const added = selected.size - before;
+      const name = t(`rule_name_${rule.key}`);
+      setNote(
+        (before === 0
+          ? tn('note_selected_by_rule', added, { rule: name })
+          : tn('note_added_by_rule', added, { rule: name })) +
+          (r.skipped ? `\n${tn('note_skipped', r.skipped)}` : ''),
+      );
       render();
     };
 
     const render = () => {
       if (!inventory || !ready) return;
-      paintSummary();
-      if (reportOpen) return; // the report is on screen; do not rebuild the list under it
+      if (reportOpen) {
+        paintSummary();
+        return; // the report is on screen; do not rebuild the list under it
+      }
       // A partial read can omit chats, but it cannot retarget the stable IDs already reviewed.
       // The adapter excludes records with conflicting protection metadata before they get here.
       const blocked = selected.size === 0 || !canSelect();
@@ -271,18 +354,28 @@ export function createUi(extraStyles = ''): HTMLElement {
       archiveBtn.textContent = selected.size ? t('archive_n', { n: selected.size }) : t('archive');
       deleteBtn.textContent = selected.size ? t('delete_n', { n: selected.size }) : t('delete');
 
-      // Loose chats first — they are the ordinary cleanup work — then one folder per project.
       const convs = conversations();
-      const groups = projectGroups(convs, inventory.projects);
+      const filtered = isFiltered(filter);
+      const rows = viewRows(convs, filter, lang());
+      // One Project chosen: its chats are the whole list, so a folder would only add a click.
+      const flat = filter.project !== 'any' && filter.project !== 'none';
+      // Otherwise loose chats first — they are the ordinary cleanup work — then one folder per
+      // project, holding only that project's rows that pass the filter.
+      const groups = flat ? [] : projectGroups(rows, inventory.projects);
       const inAGroup = new Set(groups.flatMap((g) => g.ids));
       const byId = new Map(convs.map((c) => [c.id, c]));
       const recency = (g: { ids: string[] }) =>
         Math.max(...g.ids.map((id) => byId.get(id)?.updatedAt ?? 0));
-      groups.sort((a, b) => recency(b) - recency(a));
+      if (filter.sort === 'title_asc' || filter.sort === 'title_desc') {
+        const collator = new Intl.Collator(lang(), { sensitivity: 'base', numeric: true });
+        const dir = filter.sort === 'title_asc' ? 1 : -1;
+        groups.sort((a, b) => dir * collator.compare(a.name, b.name));
+      } else {
+        groups.sort((a, b) => recency(b) - recency(a));
+      }
 
       const nodes: HTMLElement[] = [];
       visible = [];
-
       const emit = (c: Conversation, inGroup: boolean) => {
         const index = visible.length;
         visible.push(c);
@@ -305,7 +398,6 @@ export function createUi(extraStyles = ''): HTMLElement {
                 return;
               }
               on ? selected.add(c.id) : selected.delete(c.id);
-              activeRuleKey = null;
               anchor = index;
               setNote('');
               render();
@@ -322,7 +414,6 @@ export function createUi(extraStyles = ''): HTMLElement {
               }
               manual = r.ids;
               if (protecting) selected.delete(c.id);
-              activeRuleKey = null;
               if (!r.saved) {
                 ready = false;
                 warnStorageLost();
@@ -333,20 +424,24 @@ export function createUi(extraStyles = ''): HTMLElement {
         );
       };
 
-      for (const c of convs) if (!inAGroup.has(c.id)) emit(c, false);
+      for (const c of rows) if (!inAGroup.has(c.id)) emit(c, false);
 
       for (const g of groups) {
-        const open = expanded.has(g.id);
+        // A filter opens every folder with a match, so a match is never hidden in a closed one.
+        const open = filtered ? !collapsedWhileFiltered.has(g.id) : expanded.has(g.id);
         const chosenHere = g.ids.filter((id) => selected.has(id)).length;
         nodes.push(
           groupHeader(g, open, chosenHere, () => {
-            open ? expanded.delete(g.id) : expanded.add(g.id);
+            const folders = filtered ? collapsedWhileFiltered : expanded;
+            folders.has(g.id) ? folders.delete(g.id) : folders.add(g.id);
             anchor = null;
             render();
+            // The header was redrawn; keep keyboard focus on it. Project ids are validated
+            // to [A-Za-z0-9_-], so the id is safe inside the selector.
+            list.querySelector<HTMLElement>(`[data-group="${g.id}"]`)?.focus({ preventScroll: true });
           }, () => {
             if (!canSelect()) return;
             if (chosenHere === g.ids.length) {
-              activeRuleKey = null;
               for (const id of g.ids) selected.delete(id);
               setNote(tn('note_deselected_in', g.ids.length, { name: g.name }));
               anchor = null;
@@ -364,22 +459,98 @@ export function createUi(extraStyles = ''): HTMLElement {
         }
       }
 
-      list.replaceChildren(...nodes);
       if (!convs.length) {
         list.replaceChildren(emptyState(t('empty_title'), t('empty_body')));
+      } else if (!rows.length) {
+        const empty = emptyState(t('no_match_title'), t('no_match_body'));
+        const reset = document.createElement('button');
+        reset.className = 'cc-empty-reset';
+        reset.textContent = t('filters_reset');
+        reset.onclick = resetFilters;
+        empty.append(reset);
+        list.replaceChildren(empty);
+      } else {
+        list.replaceChildren(...nodes);
       }
+      paintSummary(); // after the rows, so "shown" and "not shown" describe what is drawn
     };
 
+    /** Bulk gestures act on what is drawn when a filter is active, on everything otherwise. */
     allBtn.onclick = () => {
-      applyBulk(selectAll(conversations(), protectedBy));
+      applyBulk(selectAll(isFiltered(filter) ? visible : conversations(), protectedBy));
+    };
+    invBtn.onclick = () => {
+      if (!canSelect()) return;
+      const r = invertSelection(visible, selected, protectedBy);
+      for (const id of r.remove) selected.delete(id);
+      for (const id of r.add) selected.add(id);
+      setNote(
+        [
+          ...(r.add.length ? [tn('note_selected', r.add.length)] : []),
+          ...(r.remove.length ? [tn('note_deselected', r.remove.length)] : []),
+          ...(r.skipped ? [tn('note_skipped_hint', r.skipped)] : []),
+        ].join('\n'),
+      );
+      anchor = null;
+      render();
     };
     clearBtn.onclick = () => {
       if (!canSelect()) return;
       selected.clear();
-      activeRuleKey = null;
       anchor = null;
       setNote('');
       render();
+    };
+
+    const syncFilterInputs = () => {
+      search.value = filter.query;
+      sinceInput.value = '';
+      beforeInput.value = '';
+      projectSelect.value = filter.project;
+      sortSelect.value = filter.sort;
+    };
+    function resetFilters() {
+      setFilter(defaultFilter());
+      syncFilterInputs();
+      setNote('');
+      render();
+    }
+    search.oninput = () => {
+      setFilter({ ...filter, query: search.value });
+      render();
+    };
+    sinceInput.onchange = () => {
+      setFilter({ ...filter, since: dayStart(sinceInput.value) });
+      render();
+    };
+    beforeInput.onchange = () => {
+      setFilter({ ...filter, before: dayEnd(beforeInput.value) });
+      render();
+    };
+    projectSelect.onchange = () => {
+      setFilter({ ...filter, project: projectSelect.value });
+      render();
+    };
+    sortSelect.onchange = () => {
+      // Sorting hides nothing, so folder state stays; the Shift anchor's index would now
+      // point at a different row, so it resets.
+      filter = { ...filter, sort: sortSelect.value as typeof filter.sort };
+      anchor = null;
+      render();
+    };
+    resetBtn.onclick = resetFilters;
+    filtersToggle.onclick = () => {
+      filtersEl.hidden = !filtersEl.hidden;
+      filtersToggle.setAttribute('aria-expanded', String(!filtersEl.hidden));
+    };
+    /** Project choices come from the inventory, so they are filled once it has loaded. */
+    const fillProjects = (projects: readonly { id: string; name: string }[]) => {
+      projectSelect.replaceChildren(
+        new Option(t('filter_project_any'), 'any'),
+        new Option(t('filter_project_none'), 'none'),
+        ...projects.map((p) => new Option(p.name, p.id)),
+      );
+      projectSelect.value = filter.project;
     };
 
     /**
@@ -549,7 +720,6 @@ export function createUi(extraStyles = ''): HTMLElement {
       manual = latest;
       if (!newlyProtected.length) return true;
       for (const item of newlyProtected) selected.delete(item.id);
-      activeRuleKey = null;
       warn.hidden = false;
       warn.textContent = tn('became_protected', newlyProtected.length);
       refresh();
@@ -676,6 +846,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         // Leave the report standing until the user dismisses it with "Back to list".
         view.finish(queue.done, queue.failed, queue.haltedBy);
         refreshSummary();
+        if (queue.done === queue.ops.length && !queue.haltedBy) void askForReview();
       });
       if (!locked.acquired || leaseBusy) {
         warn.hidden = false;
@@ -684,6 +855,42 @@ export function createUi(extraStyles = ''): HTMLElement {
     }
 
     let queueView: { update: (ops: readonly Operation[]) => void } | null = null;
+
+    /**
+     * After the second fully successful batch, one quiet line in the report asks for a Store
+     * review. Either answer ends it for good. Never after a failure, a halt or a refusal, and
+     * silent when storage is unavailable.
+     */
+    async function askForReview() {
+      const stored = await readKeyState<unknown>(FEEDBACK_KEY);
+      if (!stored.ok) return;
+      const prior = stored.value && typeof stored.value === 'object'
+        ? stored.value as { successes?: unknown; dismissed?: unknown } : {};
+      if (prior.dismissed === true) return;
+      const successes = (Number.isSafeInteger(prior.successes) ? prior.successes as number : 0) + 1;
+      if (!(await writeKey(FEEDBACK_KEY, { successes, dismissed: false }))) return;
+      const result = el.querySelector('.cc-result');
+      if (successes < 2 || !result || !reportOpen) return;
+      const box = document.createElement('div');
+      box.className = 'cc-review';
+      const text = document.createElement('span');
+      text.textContent = t('review_prompt');
+      const rate = document.createElement('a');
+      rate.href = links.reviews;
+      rate.target = '_blank';
+      rate.rel = 'noopener noreferrer';
+      rate.textContent = t('review_rate');
+      const later = document.createElement('button');
+      later.textContent = t('not_now');
+      const done = () => {
+        box.remove();
+        void writeKey(FEEDBACK_KEY, { successes, dismissed: true });
+      };
+      rate.onclick = done;
+      later.onclick = done;
+      box.append(text, rate, later);
+      result.append(box);
+    }
 
     function queueDeps(kind: OpKind, startedAt: number, accountId: string): QueueDeps {
       return {
@@ -726,6 +933,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         ]);
         inventory = inv;
         manual = saved;
+        fillProjects(inv.projects);
         ready = true;
         if (restored.invalid) showRejectedBatch(restored.invalid);
         else if (restored.batch) void offerResume(restored.batch);

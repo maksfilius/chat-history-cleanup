@@ -42,6 +42,7 @@ export function row(
     lock.className = 'cc-lock';
     lock.textContent = st.manual ? '🔒' : '🔓';
     lock.title = t(st.manual ? 'lock_remove' : 'lock_add');
+    lock.setAttribute('aria-label', lock.title);
     lock.setAttribute('aria-pressed', String(st.manual));
     lock.onclick = (e) => {
       e.preventDefault(); // the row is a <label>; do not toggle the checkbox
@@ -82,8 +83,16 @@ export function groupHeader(
 ): HTMLElement {
   const el = document.createElement('div');
   el.className = 'cc-grp';
+  el.dataset.group = g.id;
   el.setAttribute('role', 'button');
   el.setAttribute('aria-expanded', String(open));
+  // A div acting as a button needs the keyboard half of being one too.
+  el.tabIndex = 0;
+  el.onkeydown = (e) => {
+    if (e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    onToggle();
+  };
   el.title = t(open ? 'group_collapse' : 'group_show_title', { name: g.name });
   el.onclick = onToggle;
 

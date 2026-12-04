@@ -37,3 +37,9 @@ export function errorText(code: string | undefined): string {
   }
   return hasMessage(`error_${code}`) ? t(`error_${code}`) : code;
 }
+
+/** Fixed destinations for feedback. Opened by the user; nothing is sent automatically. */
+export const links = {
+  issues: 'https://github.com/maksfilius/chat-history-cleanup/issues',
+  reviews: 'https://chromewebstore.google.com/detail/ldaeofnbfjlljghcfflkalndgfkdeahi/reviews',
+} as const;
