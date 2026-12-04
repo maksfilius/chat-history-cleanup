@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { projectGroups, selectAll, selectRange } from '../src/cleanup/selection.ts';
+import { projectGroups, selectAll, selectRange, invertSelection } from '../src/cleanup/selection.ts';
 import type { Conversation } from '../src/types/conversation.ts';
 
 const chat = (id: string, projectId: string | null = null): Conversation => ({
@@ -78,4 +78,11 @@ test('project grouping keeps every conversation reachable exactly once', () => {
   const loose = convs.filter((c) => !grouped.includes(c.id)).map((c) => c.id);
   assert.deepEqual(loose, ['a'], 'chats outside a project stay in the main list');
   assert.deepEqual([...grouped].sort(), ['p1', 'p2', 'q1'], 'and each project chat appears once');
+});
+
+test('invert flips the shown rows, never adds a protected one, and keeps hidden selections', () => {
+  const shown = ['a', 'b', 'c', 'd'].map((id) => ({ id, title: id, source: 'api' as const }));
+  const selected = new Set(['a', 'hidden']);
+  const prot = new Map([['b', 'pinned'], ['a', 'project']]);
+  assert.deepEqual(invertSelection(shown, selected, prot), { add: ['c', 'd'], remove: ['a'], skipped: 1 });
 });
