@@ -18,7 +18,8 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] Count includes flat history and conversations inside every Project.
 - [ ] Multi-page history (>28 chats) reaches the correct total without duplicates or omissions.
 - [ ] Pinned, Project, and unknown-metadata chats show the correct protection badges.
-- [ ] Age presets 30/90/180/365 select only chats at or beyond the threshold with known dates.
+- [ ] Age chips 30/90/180/365 show only chats at or beyond the threshold with known dates and add
+      the shown, unprotected ones to the selection; switching a chip off keeps the selection.
 - [ ] Untitled selects only conversations with an empty title.
 - [ ] Each rule and Select all skips protected chats and reports the skipped count.
 - [ ] If the reported total changes while paging but the final short page yields the current full
@@ -27,6 +28,22 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
       read, the panel names the gap; unavailable chats are absent from selection while filters and
       exact-ID actions remain usable for safely loaded rows.
 - [ ] A Project list with more than one cursor page is read to `cursor: null` without duplicates.
+
+## Find & select (0.3.0)
+
+- [ ] Search matches title substrings regardless of case; × clears it.
+- [ ] Filters: a Last-active date range includes both chosen days; chats without a date never
+      match. Project = "Not in a project" excludes chats with unknown membership.
+- [ ] Sorting by title and by date changes only the order, never the selection.
+- [ ] While filtered, the button reads **Select N shown**, selects only shown unprotected chats, and
+      the counter shows how many selected chats are not shown.
+- [ ] Invert works on shown chats only and never adds protected chats.
+- [ ] No-match state offers Reset filters; reset restores the full list and keeps the selection.
+- [ ] Group headers open with Enter/Space; focus stays on the header.
+- [ ] The **?** header link and the failure-report link open the GitHub issue tracker; nothing
+      about the batch is sent.
+- [ ] The review prompt appears only after the second fully successful batch, never after a
+      failure or Stop, and either answer hides it for good.
 
 ## Selection and review
 
@@ -74,9 +91,10 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] DevTools Network shows extension requests only to HTTPS `chatgpt.com`; no analytics, beacon,
       remote code, developer server, or third-party request appears.
 - [ ] `chrome.storage.local` contains only consent version, protected IDs, lease data while active,
-      and the documented unfinished-batch fields. It never contains the bearer token or messages.
+      the documented unfinished-batch fields, and the review-prompt counter (`feedback`). It never contains the bearer token or messages.
 - [ ] Full detail response message content is not logged, rendered, or persisted.
-- [ ] `unzip -Z1 chat-cleanup.zip` lists exactly manifest, content bundle, MAIN pageBridge bundle, and four icons.
+- [ ] `unzip -Z1 chat-cleanup.zip` lists exactly manifest, `_locales/en/messages.json`, content bundle, MAIN
+      pageBridge bundle, and four icons.
 - [ ] Screenshot assets use disposable titles and contain no account email, real message content,
       or other personal information.
 

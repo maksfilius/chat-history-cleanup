@@ -1,6 +1,6 @@
 # Privacy Policy — Chat Cleanup
 
-Last updated: 2026-10-02
+Last updated: 2026-12-04
 
 ## Summary
 
@@ -44,6 +44,7 @@ The extension stores the following in `chrome.storage.local` for this Chrome pro
 - the current privacy-disclosure consent version;
 - conversation IDs you manually protect;
 - temporary batch ownership information while a cleanup is running, to prevent overlapping batches;
+- a count of fully successful batches and whether you dismissed the one-time review request;
 - for an unfinished batch: schema version, ChatGPT account/workspace ID, action type, start time,
   and each selected conversation's ID, title, state, attempt count, and optional error.
 

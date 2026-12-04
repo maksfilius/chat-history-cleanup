@@ -103,6 +103,41 @@ try {
   assert.equal(await ui(`root.querySelector('.cc-total').textContent`), '30 conversations');
   assert.equal(await ui(`root.querySelectorAll('.cc-grp').length`), 1);
   assert.equal(await ui(`root.querySelector('.cc-grp').getAttribute('aria-expanded')`), 'false');
+  // Find & select: search, "Select N shown", the hidden-selection counter, invert, chips, reset.
+  const query = async text => {
+    await ui(`(() => { const q = root.querySelector('.cc-q'); q.value = ''; q.dispatchEvent(new Event('input')); })()`);
+    if (text) { await click('.cc-q'); await cdp('Input.insertText', { text }); }
+    await new Promise(resolve => setTimeout(resolve, 40));
+  };
+  const rows = () => ui(`root.querySelectorAll('.cc-row').length`);
+  await query('an'); // Business plan (pinned), Japan trip (pinned), Translation, Names, Weekend plans
+  assert.equal(await rows(), 5);
+  assert.equal(await ui(`root.querySelector('.cc-all').textContent`), 'Select 5 shown');
+  await click('.cc-all');
+  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '3 selected', 'protected rows stay unselected');
+  assert.equal(await ui(`root.querySelector('.cc-hidden').hidden`), true);
+  await query('plan'); // Business plan (pinned), Weekend plans
+  assert.equal(await ui(`root.querySelector('.cc-hidden').textContent`), '2 not shown');
+  await click('.cc-inv');
+  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '2 selected', 'invert drops Weekend plans and skips the pinned chat');
+  await click('.cc-inv');
+  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '3 selected');
+  await query('zzzz');
+  assert.equal(await rows(), 0);
+  await click('.cc-empty-reset');
+  assert.equal(await ui(`root.querySelector('.cc-q').value`), '');
+  assert.equal(await ui(`root.querySelector('.cc-all').textContent`), 'Select all');
+  await click('.cc-none');
+  const chip = `[...root.querySelectorAll('.cc-chip')].find(b => b.textContent.startsWith('180d+'))`;
+  const clickChip = async () => { await ui(`${chip}.classList.add('t-chip')`); await click('.cc-chip.t-chip'); };
+  await clickChip();
+  assert.equal(await ui(`${chip}.getAttribute('aria-pressed')`), 'true');
+  assert.equal(await rows(), 20);
+  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '20 selected');
+  await clickChip();
+  assert.equal(await ui(`${chip}.getAttribute('aria-pressed')`), 'false');
+  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '20 selected', 'turning a chip off keeps the selection');
+  await click('.cc-none');
   await click('.cc-all');
   assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '26 selected');
   assert.match(await ui(`root.querySelector('.cc-note').textContent`), /4 protected chats skipped/);
@@ -159,6 +194,8 @@ try {
   assert.equal(await evaluate(`document.querySelector('#history-count').textContent`), '4');
   assert.equal(await ui(`root.querySelector('.cc-back').textContent`), 'Back to list');
   await screenshot('desktop-complete');
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-review'))`), false, 'no review prompt after the first success');
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-report'))`), false, 'a clean result needs no report link');
   await click('.cc-back');
   assert.equal(await ui(`root.querySelector('.cc-total').textContent`), '4 conversations');
   assert.equal(await ui(`root.querySelector('.cc-sum').hidden`), false);
@@ -181,9 +218,13 @@ try {
   await waitUi(`root.querySelector('.cc-back')`);
   assert.equal(await ui(`root.querySelector('.cc-result-kicker').textContent`), 'Cleanup paused');
   assert.equal(await ui(`root.querySelectorAll('.cc-ft button').length`), 1, 'no invented Continue button');
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-report'))`), false, 'Stop is the user\'s choice, not a problem to report');
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-review'))`), false, 'never after a stopped batch');
   const pausedCount = await evaluate(`document.querySelector('#history-count').textContent`);
   await new Promise(resolve => setTimeout(resolve, 200));
   assert.equal(await evaluate(`document.querySelector('#history-count').textContent`), pausedCount);
+  // "Replay" cleared the demo storage; stand in for one earlier successful batch.
+  await evaluate(`sessionStorage.setItem('chat-cleanup-demo-v2:feedback', JSON.stringify({ successes: 1, dismissed: false }))`);
   // Recovery goes through the same saved-state prompt after page reload.
   await cdp('Page.reload');
   await waitUi(`root.querySelector('.cc-open')`);
@@ -194,6 +235,12 @@ try {
   await screenshot('desktop-resume');
   await click('.cc-ok');
   await waitUi(`root.querySelector('.cc-back') && root.querySelector('.cc-stat').textContent === '26 archive requests accepted by ChatGPT'`);
+  await waitUi(`root.querySelector('.cc-review')`);
+  assert.equal(await ui(`root.querySelector('.cc-review a').href`),
+    'https://chromewebstore.google.com/detail/ldaeofnbfjlljghcfflkalndgfkdeahi/reviews');
+  await click('.cc-review button');
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-review'))`), false);
+  assert.equal(await evaluate(`JSON.parse(sessionStorage.getItem('chat-cleanup-demo-v2:feedback')).dismissed`), true);
   assert.equal(await evaluate(`document.querySelector('#history-count').textContent`), '4');
   await click('.cc-x');
   await click('#reset-button');
@@ -228,7 +275,7 @@ try {
   assert.equal(await ui(`root.querySelector('.cc-root').getBoundingClientRect().right <= innerWidth`), true);
   assert.deepEqual(failures, []);
   assert.equal(requests.some(url => /^https?:/.test(url)), false);
-  console.log('PASS: shared product panel/dialogs, manual/pinned/project protection, shift selection, archive/delete, Stop, persisted recovery, result/Back to list, desktop/mobile and no external requests');
+  console.log('PASS: search, Select N shown, not-shown counter, invert, age chip, no-match reset, review prompt; shared product panel/dialogs, manual/pinned/project protection, shift selection, archive/delete, Stop, persisted recovery, result/Back to list, desktop/mobile and no external requests');
 
 } finally {
   clearTimeout(deadline);
