@@ -47,6 +47,17 @@ export function createUi(extraStyles = ''): HTMLElement {
       }
     }, { capture: true });
   }
+  // ChatGPT moves focus to its composer on any keystroke it believes lands outside a text field,
+  // and a closed root hides our fields from that check. Window capture runs before ChatGPT's
+  // document listeners; typing itself is a default action and does not need propagation.
+  // Only while one of our fields has focus, so keyboard handlers on our other controls still run.
+  for (const type of ['keydown', 'keypress', 'keyup']) {
+    window.addEventListener(type, (event) => {
+      if (event.target === host && root.activeElement?.matches('input, select, textarea')) {
+        event.stopImmediatePropagation();
+      }
+    }, { capture: true });
+  }
   root.innerHTML = `<style>${CSS}${extraStyles}</style><button class="cc-open"></button>`;
 
   const selected = new Set<string>();
@@ -77,8 +88,8 @@ export function createUi(extraStyles = ''): HTMLElement {
         <div class="cc-search"><input type="search" class="cc-q" autocomplete="off" spellcheck="false">
           <button class="cc-ftoggle" aria-expanded="false"></button></div>
         <div class="cc-filters" hidden>
-          <span class="cc-flabel cc-l-dates"></span>
-          <div class="cc-dates"><input type="date" class="cc-since"><span aria-hidden="true">–</span><input type="date" class="cc-before"></div>
+          <label class="cc-flabel cc-l-since" for="cc-since"></label><input type="date" id="cc-since" class="cc-since" required>
+          <label class="cc-flabel cc-l-before" for="cc-before"></label><input type="date" id="cc-before" class="cc-before" required>
           <label class="cc-flabel cc-l-project" for="cc-project"></label><select id="cc-project" class="cc-project"></select>
           <label class="cc-flabel cc-l-sort" for="cc-sort"></label><select id="cc-sort" class="cc-sort"></select>
           <span></span><button class="cc-reset"></button>
@@ -99,6 +110,7 @@ export function createUi(extraStyles = ''): HTMLElement {
     (el.querySelector('.cc-none') as HTMLElement).textContent = t('clear');
     (el.querySelector('.cc-all') as HTMLElement).textContent = t('select_all');
     (el.querySelector('.cc-inv') as HTMLElement).textContent = t('invert_selection');
+    (el.querySelector('.cc-inv') as HTMLElement).title = t('invert_title');
     const help = el.querySelector('.cc-help') as HTMLAnchorElement;
     help.href = links.issues;
     help.title = t('report_problem');
@@ -116,9 +128,8 @@ export function createUi(extraStyles = ''): HTMLElement {
     const resetBtn = el.querySelector('.cc-reset') as HTMLButtonElement;
     const hiddenCount = el.querySelector('.cc-hidden') as HTMLElement;
     const invBtn = el.querySelector('.cc-inv') as HTMLButtonElement;
-    (el.querySelector('.cc-l-dates') as HTMLElement).textContent = t('filter_last_active');
-    sinceInput.setAttribute('aria-label', `${t('filter_last_active')}: ${t('filter_from')}`);
-    beforeInput.setAttribute('aria-label', `${t('filter_last_active')}: ${t('filter_to')}`);
+    (el.querySelector('.cc-l-since') as HTMLElement).textContent = t('filter_from');
+    (el.querySelector('.cc-l-before') as HTMLElement).textContent = t('filter_to');
     (el.querySelector('.cc-l-project') as HTMLElement).textContent = t('filter_project');
     (el.querySelector('.cc-l-sort') as HTMLElement).textContent = t('filter_sort');
     resetBtn.textContent = t('filters_reset');

@@ -249,6 +249,20 @@ try {
   assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-chip').disabled`), false,
     'age filters must remain available for safely loaded rows');
   assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-t img").length'), 0, 'titles must be text');
+  // ChatGPT focuses its composer from a document-level key listener. Keystrokes typed into our
+  // search must reach the field and never that listener.
+  await evaluate(`globalThis.pageKeys = 0; document.addEventListener('keydown', () => pageKeys++, true)`, false);
+  const key = async (key, code, keyCode, text) => {
+    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode, ...(text ? { text } : {}) });
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode });
+  };
+  await click('.cc-q');
+  await key('S', 'KeyS', 83, 'S');
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-q').value`), 'S');
+  await key('Backspace', 'Backspace', 8);
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-q').value`), '');
+  assert.equal(await evaluate('pageKeys', false), 0, 'keystrokes in our search must not reach the page');
+  assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-row").length'), 2);
   // Execute in the PAGE world: isolated JS globals must not be visible, shared DOM still is.
   const pageResult = await evaluate(`(async () => {
     const root = document.getElementById('chat-cleanup-root').shadowRoot;

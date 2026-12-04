@@ -31,7 +31,8 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 
 ## Find & select (0.3.0)
 
-- [ ] Search matches title substrings regardless of case; × clears it.
+- [ ] Search matches title substrings regardless of case; × clears it. Typing in search never
+      moves focus to the ChatGPT composer.
 - [ ] Filters: a Last-active date range includes both chosen days; chats without a date never
       match. Project = "Not in a project" excludes chats with unknown membership.
 - [ ] Sorting by title and by date changes only the order, never the selection.

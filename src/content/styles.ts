@@ -34,12 +34,14 @@ export const CSS = `
 .cc-filters{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;
  margin-top:8px;padding:8px;border:1px solid #2f2f2f;border-radius:8px;font-size:12px;color:#9b9b9b}
 .cc-filters[hidden]{display:none}
-.cc-filters input,.cc-filters select{min-width:0;box-sizing:border-box;padding:4px 6px;border-radius:6px;
+.cc-filters input,.cc-filters select{min-width:0;box-sizing:border-box;height:28px;padding:0 6px;border-radius:6px;
  border:1px solid #3a3a3a;background:#202020;color:#ececec;font:inherit;color-scheme:dark}
 .cc-filters select{width:100%}
 .cc-filters .cc-reset{justify-self:start}
-.cc-dates{display:flex;gap:6px;align-items:center;min-width:0}
-.cc-dates input{flex:1}
+.cc-filters input[type=date]{justify-self:start;width:150px;cursor:text}
+.cc-filters input:invalid{color:#7a7a7a}
+.cc-filters ::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+.cc-filters ::-webkit-calendar-picker-indicator:hover{opacity:1}
 .cc-hidden{color:#c8a15a;font-size:12px}
 .cc-empty button{margin-top:12px}
 .cc-review{margin:16px auto 0;max-width:330px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
