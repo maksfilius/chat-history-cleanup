@@ -246,7 +246,7 @@ try {
   assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-row").length'), 2);
   assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').textContent`),
     /partial list.*2 verified conversations.*cannot be selected/i);
-  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-chip').disabled`), false,
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-ftoggle').disabled`), false,
     'age filters must remain available for safely loaded rows');
   assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-t img").length'), 0, 'titles must be text');
   // ChatGPT focuses its composer from a document-level key listener. Keystrokes typed into our
@@ -304,20 +304,20 @@ try {
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').checkVisibility()`), false);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').inert`), true);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-all').disabled`), true);
-    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-none').disabled`), true);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-lhd').inert`), true);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-stat').textContent`), '1 chat deleted');
     assert.equal(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-success .cc-check'))`), true);
     assert.equal(await evaluate(`testRoots.at(-1).activeElement?.className`), 'cc-back');
     // Exercise the selection guard directly: even a stale handler cannot select hidden chats.
-    await evaluate(`testRoots.at(-1).querySelector('.cc-all').onclick()`);
-    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sel').textContent`), '0 selected');
+    await evaluate(`testRoots.at(-1).querySelector('.cc-all').onchange()`);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-all').checked`), false);
     await snapshot('deletion-complete');
     await click('.cc-back');
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').checkVisibility()`), true);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').inert`), false);
     assert.equal(await evaluate(`testRoots.at(-1).querySelectorAll('.cc-row').length`), 1);
     assert.equal(await evaluate(`testRoots.at(-1).querySelectorAll('.cc-row input:checked').length`), 0);
-    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-none').disabled`), true);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-ft').hidden`), true, 'no action bar with nothing selected');
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-all').disabled`), false);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-note').hidden`), true);
     assert.equal(await evaluate(`testRoots.at(-1).activeElement?.className`), 'cc-all');
@@ -344,6 +344,7 @@ try {
     await click('.cc-warn button');
     assert.equal(await evaluate(`'activeBatch' in mem`), false, 'discard must actually clear storage');
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').hidden`), true);
+    await click('.cc-lmore');
     await click('.cc-none');
     console.log('PASS: malicious title, isolated globals, synthetic selection/confirmation rejection, trusted selection, cancel, exact count and target');
     console.log('PASS: a refused saved record is not resumed, does not disable the panel, and is dismissible');

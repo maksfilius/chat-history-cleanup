@@ -1,6 +1,6 @@
 import { asApiError, listAll, type Inventory } from '../chatgpt/api.ts';
-import { allRules, ruleCount, type CleanupRule } from '../cleanup/filters.ts';
-import { dayEnd, dayStart, defaultFilter, isFiltered, SORT_KEYS, viewRows } from '../cleanup/view.ts';
+import { AGE_PRESETS, olderThan, ruleCount, untitled } from '../cleanup/filters.ts';
+import { defaultFilter, isFiltered, SORT_KEYS, viewRows } from '../cleanup/view.ts';
 import { protectionMap, type ProtectionReason } from '../cleanup/protections.ts';
 import { invertSelection, projectGroups, selectAll, selectRange } from '../cleanup/selection.ts';
 import { extensionAlive, onKeyChange } from '../storage/local.ts';
@@ -11,9 +11,13 @@ import { clearBatch, loadRestorePoint } from '../queue/persistence.ts';
 import type { Conversation } from '../types/conversation.ts';
 import { batchController, type BatchShared } from './batch.ts';
 import { links, loadFailure } from './messages.ts';
-import { formatList, lang, t, tn } from '../i18n.ts';
+import { formatList, formatNumber, lang, t, tn } from '../i18n.ts';
 import { progressView } from './progress.ts';
+import { icons } from './icons.ts';
+import { menuButton } from './menu.ts';
 import { groupHeader, row } from './rows.ts';
+import { toolbar } from './toolbar.ts';
+import logo from '../../public/branding/logo.svg';
 import { CSS } from './styles.ts';
 
 /**
@@ -46,10 +50,26 @@ export function createUi(extraStyles = ''): HTMLElement {
     window.addEventListener(type, (event) => {
       if (event.target === host && root.activeElement?.matches('input, select, textarea')) {
         event.stopImmediatePropagation();
+        // Stopping here also hides Escape from the panel's own handler, so hand it over. A
+        // search box with text keeps it: its native Escape clears the query first.
+        const field = root.activeElement as HTMLInputElement;
+        if (event.type === 'keydown' && (event as KeyboardEvent).key === 'Escape' &&
+          !(field.type === 'search' && field.value)) onEscape?.();
       }
     }, { capture: true });
   }
+  /** The open panel's Escape handler; null while closed. */
+  let onEscape: (() => void) | null = null;
   root.innerHTML = `<style>${CSS}${extraStyles}</style><button class="cc-open"></button>`;
+  // Follow ChatGPT's theme: it marks <html> with `light` or `dark`; otherwise the OS decides.
+  const scheme = matchMedia('(prefers-color-scheme: light)');
+  const syncTheme = () => {
+    const html = document.documentElement.classList;
+    host.classList.toggle('cc-light', html.contains('light') || (!html.contains('dark') && scheme.matches));
+  };
+  syncTheme();
+  new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  scheme.addEventListener('change', syncTheme);
 
   const selected = new Set<string>();
   /** Outlives an opening: a batch keeps running after the panel is closed. */
@@ -65,64 +85,48 @@ export function createUi(extraStyles = ''): HTMLElement {
     const el = document.createElement('div');
     el.className = 'cc-root';
     el.innerHTML = `
-      <div class="cc-hd"><b></b><span class="cc-total"></span><a class="cc-help" target="_blank" rel="noopener noreferrer">?</a><button class="cc-x">×</button></div>
+      <div class="cc-hd"><span class="cc-logo" aria-hidden="true">${logo}</span><b></b><a class="cc-help" target="_blank" rel="noopener noreferrer">${icons.help}</a><button type="button" class="cc-x">${icons.close}</button></div>
       <div class="cc-warn" hidden></div>
-      <div class="cc-sum">
-        <div class="cc-search"><input type="search" class="cc-q" autocomplete="off" spellcheck="false">
-          <button class="cc-ftoggle" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7"/><circle cx="11" cy="4.5" r="2"/><circle cx="5" cy="11.5" r="2"/></svg></button></div>
-        <div class="cc-filters" hidden>
-          <div class="cc-frow"><select class="cc-project"></select><select class="cc-sort"></select></div>
-          <div class="cc-frow"><span class="cc-flabel"></span>
-            <span class="cc-date"><input type="date" class="cc-since" required></span><span aria-hidden="true">–</span>
-            <span class="cc-date"><input type="date" class="cc-before" required></span>
-            <button class="cc-reset"></button></div>
-        </div>
-        <div class="cc-selrow"><div class="cc-selinfo"><span class="cc-sel"></span><span class="cc-hidden" hidden></span></div>
-          <button class="cc-inv" disabled></button><button class="cc-none" disabled></button><button class="cc-all" disabled></button></div>
-        <div class="cc-rules"></div>
-        <div class="cc-note" hidden></div>
-      </div>
+      <div class="cc-lhd"><label class="cc-allwrap"><input type="checkbox" class="cc-all" disabled><span class="cc-total"></span></label><select class="cc-sort"></select></div>
       <div class="cc-list"></div>
-      <div class="cc-ft"></div>`;
+      <div class="cc-ft" hidden></div>`;
     root.appendChild(el);
     // Text is set as text, never interpolated into markup: translations are data too.
     (el.querySelector('.cc-hd b') as HTMLElement).textContent = t('panel_title');
-    (el.querySelector('.cc-x') as HTMLElement).title = t('close');
+    const closeBtn = el.querySelector('.cc-x') as HTMLButtonElement;
+    closeBtn.title = t('close');
+    closeBtn.setAttribute('aria-label', t('close'));
     (el.querySelector('.cc-total') as HTMLElement).textContent = t('loading');
-    (el.querySelector('.cc-sel') as HTMLElement).textContent = t('selected_count', { n: 0 });
-    (el.querySelector('.cc-none') as HTMLElement).textContent = t('clear');
-    (el.querySelector('.cc-all') as HTMLElement).textContent = t('select_all');
-    (el.querySelector('.cc-inv') as HTMLElement).textContent = t('invert_selection');
-    (el.querySelector('.cc-inv') as HTMLElement).title = t('invert_title');
     const help = el.querySelector('.cc-help') as HTMLAnchorElement;
     help.href = links.issues;
     help.title = t('report_problem');
     help.setAttribute('aria-label', t('report_problem_aria'));
-    const search = el.querySelector('.cc-q') as HTMLInputElement;
-    search.placeholder = t('search_placeholder');
-    search.setAttribute('aria-label', t('search_aria'));
-    const filtersToggle = el.querySelector('.cc-ftoggle') as HTMLButtonElement;
-    filtersToggle.title = t('filters_toggle');
-    filtersToggle.setAttribute('aria-label', t('filters_toggle'));
-    const filtersEl = el.querySelector('.cc-filters') as HTMLElement;
-    const sinceInput = el.querySelector('.cc-since') as HTMLInputElement;
-    const beforeInput = el.querySelector('.cc-before') as HTMLInputElement;
-    const projectSelect = el.querySelector('.cc-project') as HTMLSelectElement;
     const sortSelect = el.querySelector('.cc-sort') as HTMLSelectElement;
-    const resetBtn = el.querySelector('.cc-reset') as HTMLButtonElement;
-    const hiddenCount = el.querySelector('.cc-hidden') as HTMLElement;
-    const invBtn = el.querySelector('.cc-inv') as HTMLButtonElement;
-    (el.querySelector('.cc-flabel') as HTMLElement).textContent = t('filter_last_active');
-    sinceInput.setAttribute('aria-label', t('filter_from'));
-    beforeInput.setAttribute('aria-label', t('filter_to'));
-    // Our own placeholder: Chrome's empty date field shows the locale mask (dd.mm.yyyy).
-    (sinceInput.parentElement as HTMLElement).dataset.ph = t('filter_from_ph');
-    (beforeInput.parentElement as HTMLElement).dataset.ph = t('filter_to_ph');
-    projectSelect.setAttribute('aria-label', t('filter_project'));
     sortSelect.setAttribute('aria-label', t('filter_sort'));
-    resetBtn.textContent = t('filters_reset_short');
+    sortSelect.title = t('filter_sort');
     for (const key of SORT_KEYS) sortSelect.append(new Option(t(`sort_${key}`), key));
-    el.querySelector('.cc-rules')!.setAttribute('aria-label', t('rules_aria'));
+
+    const bar = toolbar({
+      get: () => filter,
+      set: (next) => {
+        setFilter(next);
+        setNote('');
+        render();
+      },
+      counts: () => ({
+        age: new Map(AGE_PRESETS.map((d) => [d, ruleCount(conversations(), olderThan(d))])),
+        untitled: ruleCount(conversations(), untitled),
+      }),
+      projects: () => inventory?.projects ?? [],
+    });
+    const lhd = el.querySelector('.cc-lhd') as HTMLElement;
+    el.insertBefore(bar.el, lhd);
+
+    // The action bar keeps one info line; the buttons are rebuilt after a batch report.
+    const info = document.createElement('div');
+    info.className = 'cc-ft-info';
+    info.innerHTML = '<span class="cc-sel"></span><span class="cc-hidden" hidden></span><span class="cc-note" hidden></span>';
+    const ft = el.querySelector('.cc-ft') as HTMLElement;
     const footerButtons = () => {
       const archive = document.createElement('button');
       archive.className = 'cc-primary';
@@ -131,18 +135,20 @@ export function createUi(extraStyles = ''): HTMLElement {
       const remove = document.createElement('button');
       remove.disabled = true;
       remove.textContent = t('delete');
-      (el.querySelector('.cc-ft') as HTMLElement).replaceChildren(archive, remove);
+      const actions = document.createElement('div');
+      actions.className = 'cc-ft-btns';
+      actions.append(archive, remove);
+      ft.replaceChildren(info, actions);
       return [archive, remove];
     };
 
     const list = el.querySelector('.cc-list') as HTMLElement;
-    const summary = el.querySelector('.cc-sum') as HTMLElement;
+    const summary = bar.el;
     const total = el.querySelector('.cc-total') as HTMLElement;
-    const selCount = el.querySelector('.cc-sel') as HTMLElement;
-    const note = el.querySelector('.cc-note') as HTMLElement;
-    const clearBtn = el.querySelector('.cc-none') as HTMLButtonElement;
-    const allBtn = el.querySelector('.cc-all') as HTMLButtonElement;
-    const rulesEl = el.querySelector('.cc-rules') as HTMLElement;
+    const selCount = info.querySelector('.cc-sel') as HTMLElement;
+    const hiddenCount = info.querySelector('.cc-hidden') as HTMLElement;
+    const note = info.querySelector('.cc-note') as HTMLElement;
+    const allBox = el.querySelector('.cc-all') as HTMLInputElement;
     const warn = el.querySelector('.cc-warn') as HTMLElement;
     let [archiveBtn, deleteBtn] = footerButtons();
     let cancelReview: (() => void) | null = null;
@@ -151,9 +157,22 @@ export function createUi(extraStyles = ''): HTMLElement {
       cancelReview?.();
       detachProtectionListener();
       el.remove();
+      onEscape = null;
       openBtn.style.display = '';
     };
-    (el.querySelector('.cc-x') as HTMLElement).onclick = closePanel;
+    closeBtn.onclick = closePanel;
+    // Escape closes the topmost layer: a dialog and a menu answer it themselves, then the
+    // filters panel, then the panel. In our fields createUi's key guard calls it instead.
+    const escape = () => {
+      if (el.querySelector('.cc-dlg, .cc-menu:popover-open')) return;
+      if (bar.closeFilters()) return;
+      closePanel();
+      openBtn.focus({ preventScroll: true });
+    };
+    onEscape = escape;
+    el.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) escape();
+    });
 
     let protectedBy = new Map<string, ProtectionReason>();
     let manual = new Set<string>();
@@ -167,6 +186,10 @@ export function createUi(extraStyles = ''): HTMLElement {
     const expanded = new Set<string>();
     /** Exactly the conversations currently drawn, in draw order — what a shift-range spans. */
     let visible: Conversation[] = [];
+    /** How many conversations pass the filter (folders included, open or not). */
+    let matching = 0;
+    /** Whether the header checkbox showed "every shown chat selected" when last painted. */
+    let allChecked = false;
     /** What the list shows. Changing it never selects or deselects anything by itself. */
     let filter = defaultFilter();
     /** Folders the user closed while a filter was active (filters open every matching folder). */
@@ -181,55 +204,38 @@ export function createUi(extraStyles = ''): HTMLElement {
     let reportOpen = false;
     const canSelect = () => ready && !reportOpen && !batch.reviewing && !shared.inFlight;
 
-    /** Header and project chips. Never touches the list area. */
+    /** Toolbar, list header and action bar. Never touches the list area. */
     const paintSummary = () => {
-      total.textContent = tn('total_conversations', conversations().length);
+      const filtered = isFiltered(filter);
+      const count = conversations().length;
+      total.textContent = filtered
+        ? t('shown_of', { shown: formatNumber(matching), total: formatNumber(count) })
+        : tn('total_conversations', count);
       selCount.textContent = t('selected_count', { n: selected.size });
       summary.hidden = reportOpen;
+      lhd.hidden = reportOpen;
       summary.inert = reportOpen || batch.reviewing;
-      const filtered = isFiltered(filter);
+      lhd.inert = reportOpen || batch.reviewing;
       const shownIds = new Set(visible.map((c) => c.id));
       const notShown = [...selected].filter((id) => !shownIds.has(id)).length;
       hiddenCount.hidden = notShown === 0;
       hiddenCount.textContent = t('selected_hidden', { n: notShown });
-      clearBtn.disabled = !canSelect() || selected.size === 0;
-      allBtn.textContent = filtered ? t('select_shown', { n: visible.length }) : t('select_all');
-      allBtn.disabled = !canSelect() ||
-        (filtered ? visible.length === 0 : conversations().length === 0);
-      invBtn.disabled = !canSelect() || visible.length === 0;
-      const advanced = filter.since !== undefined || filter.before !== undefined ||
-        filter.project !== 'any' || filter.sort !== 'updated_desc';
-      filtersToggle.setAttribute('aria-pressed', String(advanced));
-      resetBtn.disabled = !isFiltered(filter) && filter.sort === 'updated_desc';
-      paintRules();
+      // The header checkbox speaks for the rows a bulk gesture would act on.
+      const pool = filtered ? visible : conversations();
+      const open = pool.filter((c) => !protectedBy.has(c.id));
+      allChecked = open.length > 0 && open.every((c) => selected.has(c.id));
+      allBox.checked = allChecked;
+      allBox.indeterminate = !allChecked && pool.some((c) => selected.has(c.id));
+      allBox.disabled = !canSelect() || pool.length === 0;
+      const label = allChecked ? t('deselect_shown')
+        : filtered ? t('select_shown', { n: visible.length }) : t('select_all');
+      allBox.setAttribute('aria-label', label);
+      allBox.title = label;
+      sortSelect.value = filter.sort;
+      // Actions appear once there is something to act on; the report owns the bar meanwhile.
+      ft.hidden = !reportOpen && selected.size === 0 && note.hidden;
+      bar.paint();
     };
-
-    function paintRules() {
-      if (!inventory) {
-        rulesEl.replaceChildren();
-        return;
-      }
-      // A chip that matches nothing cannot be used, so it is not drawn (an active one stays).
-      const buttons = allRules.filter((rule) =>
-        ruleActive(rule) || ruleCount(conversations(), rule) > 0).map((rule) => {
-        const button = document.createElement('button');
-        button.className = 'cc-chip';
-        button.type = 'button';
-        button.setAttribute('aria-pressed', String(ruleActive(rule)));
-        const count = ruleCount(conversations(), rule);
-        button.textContent = t(`rule_chip_${rule.key}`);
-        const badge = document.createElement('b');
-        badge.textContent = String(count);
-        button.append(badge);
-        button.title = t('rule_title', { rule: t(`rule_name_${rule.key}`).toLocaleLowerCase(lang()) });
-        // An active chip stays enabled so it can always be switched off.
-        button.disabled = !canSelect() || (count === 0 && !ruleActive(rule));
-        button.onclick = () => applyRule(rule);
-        return button;
-      });
-      rulesEl.replaceChildren(...buttons);
-      rulesEl.hidden = buttons.length === 0;
-    }
 
     const refreshSummary = () => {
       protectedBy = protectionMap(conversations(), manual);
@@ -265,8 +271,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       ready = false;
       archiveBtn.disabled = true;
       deleteBtn.disabled = true;
-      clearBtn.disabled = true;
-      allBtn.disabled = true;
+      allBox.disabled = true;
       warn.hidden = false;
       warn.textContent = t('storage_lost');
     };
@@ -283,21 +288,15 @@ export function createUi(extraStyles = ''): HTMLElement {
     const applyBulk = (r: { ids: string[]; skipped: number }, project?: string) => {
       if (!canSelect()) return;
       for (const id of r.ids) selected.add(id);
+      // The bar already counts the selection; the note only says what the gesture left out.
       setNote(
-        (project === undefined
-          ? tn('note_selected', r.ids.length)
-          : tn('note_selected_in', r.ids.length, { name: project })) +
-          (r.skipped ? `\n${tn('note_skipped_hint', r.skipped)}` : ''),
+        [
+          ...(project !== undefined ? [tn('note_selected_in', r.ids.length, { name: project })] : []),
+          ...(r.skipped ? [tn('note_skipped_hint', r.skipped)] : []),
+        ].join('\n'),
       );
       anchor = null;
       render();
-    };
-
-    const ageDays = (rule: CleanupRule) =>
-      rule.key.startsWith('age_') ? Number(rule.key.slice(4)) : undefined;
-    const ruleActive = (rule: CleanupRule) => {
-      const days = ageDays(rule);
-      return days === undefined ? filter.untitledOnly : filter.olderThanDays === days;
     };
 
     /** Every filter change goes through here, so dependent state cannot be forgotten. */
@@ -305,38 +304,6 @@ export function createUi(extraStyles = ''): HTMLElement {
       filter = next;
       collapsedWhileFiltered.clear();
       anchor = null;
-    };
-
-    /**
-     * A rule chip filters the list to its matches and ADDS the shown, unprotected ones to the
-     * selection — it never drops chats the user already picked. Pressing it again only removes
-     * the filter; the selection stays as it is.
-     */
-    const applyRule = (rule: CleanupRule) => {
-      if (!canSelect() || !inventory) return;
-      const days = ageDays(rule);
-      const on = !ruleActive(rule);
-      setFilter(days === undefined
-        ? { ...filter, untitledOnly: on }
-        : { ...filter, olderThanDays: on ? days : undefined });
-      if (!on) {
-        setNote('');
-        render();
-        return;
-      }
-      render(); // draws the filtered rows, so `visible` is what the user now sees
-      const before = selected.size;
-      const r = selectAll(visible, protectedBy);
-      for (const id of r.ids) selected.add(id);
-      const added = selected.size - before;
-      const name = t(`rule_name_${rule.key}`);
-      setNote(
-        (before === 0
-          ? tn('note_selected_by_rule', added, { rule: name })
-          : tn('note_added_by_rule', added, { rule: name })) +
-          (r.skipped ? `\n${tn('note_skipped', r.skipped)}` : ''),
-      );
-      render();
     };
 
     const render = () => {
@@ -356,6 +323,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       const convs = conversations();
       const filtered = isFiltered(filter);
       const rows = viewRows(convs, filter, lang());
+      matching = rows.length;
       // One Project chosen: its chats are the whole list, so a folder would only add a click.
       const flat = filter.project !== 'any' && filter.project !== 'none';
       // Otherwise loose chats first — they are the ordinary cleanup work — then one folder per
@@ -474,11 +442,26 @@ export function createUi(extraStyles = ''): HTMLElement {
       paintSummary(); // after the rows, so "shown" and "not shown" describe what is drawn
     };
 
-    /** Bulk gestures act on what is drawn when a filter is active, on everything otherwise. */
-    allBtn.onclick = () => {
-      applyBulk(selectAll(isFiltered(filter) ? visible : conversations(), protectedBy));
+    /**
+     * The header checkbox: select every shown unprotected chat, or, when they all are, deselect
+     * the shown ones. Bulk gestures act on what is drawn while filtered, on everything otherwise.
+     */
+    allBox.onchange = () => {
+      if (!canSelect()) {
+        paintSummary();
+        return;
+      }
+      const pool = isFiltered(filter) ? visible : conversations();
+      if (!allChecked) {
+        applyBulk(selectAll(pool, protectedBy));
+        return;
+      }
+      const dropped = pool.filter((c) => selected.delete(c.id)).length;
+      setNote(tn('note_deselected', dropped));
+      anchor = null;
+      render();
     };
-    invBtn.onclick = () => {
+    const invert = () => {
       if (!canSelect()) return;
       const r = invertSelection(visible, selected, protectedBy);
       for (const id of r.remove) selected.delete(id);
@@ -493,63 +476,40 @@ export function createUi(extraStyles = ''): HTMLElement {
       anchor = null;
       render();
     };
-    clearBtn.onclick = () => {
+    const clearSelection = () => {
       if (!canSelect()) return;
       selected.clear();
       anchor = null;
       setNote('');
       render();
     };
+    const more = menuButton({
+      className: 'cc-lmore',
+      label: t('selection_more'),
+      icon: icons.more,
+      items: [
+        { className: 'cc-inv', label: t('invert_selection'), title: t('invert_title'), run: invert,
+          disabled: () => !canSelect() || visible.length === 0 },
+        { className: 'cc-none', label: t('clear_selection'), run: clearSelection,
+          disabled: () => !canSelect() || selected.size === 0 },
+      ],
+    });
+    lhd.append(more.button);
+    el.append(more.menu);
 
-    const syncFilterInputs = () => {
-      search.value = filter.query;
-      sinceInput.value = '';
-      beforeInput.value = '';
-      projectSelect.value = filter.project;
-      sortSelect.value = filter.sort;
-    };
+    /** Everything back to the full list: search, filters and sort. */
     function resetFilters() {
       setFilter(defaultFilter());
-      syncFilterInputs();
+      bar.sync();
       setNote('');
       render();
     }
-    search.oninput = () => {
-      setFilter({ ...filter, query: search.value });
-      render();
-    };
-    sinceInput.onchange = () => {
-      setFilter({ ...filter, since: dayStart(sinceInput.value) });
-      render();
-    };
-    beforeInput.onchange = () => {
-      setFilter({ ...filter, before: dayEnd(beforeInput.value) });
-      render();
-    };
-    projectSelect.onchange = () => {
-      setFilter({ ...filter, project: projectSelect.value });
-      render();
-    };
     sortSelect.onchange = () => {
       // Sorting hides nothing, so folder state stays; the Shift anchor's index would now
       // point at a different row, so it resets.
       filter = { ...filter, sort: sortSelect.value as typeof filter.sort };
       anchor = null;
       render();
-    };
-    resetBtn.onclick = resetFilters;
-    filtersToggle.onclick = () => {
-      filtersEl.hidden = !filtersEl.hidden;
-      filtersToggle.setAttribute('aria-expanded', String(!filtersEl.hidden));
-    };
-    /** Project choices come from the inventory, so they are filled once it has loaded. */
-    const fillProjects = (projects: readonly { id: string; name: string }[]) => {
-      projectSelect.replaceChildren(
-        new Option(t('filter_project_any'), 'any'),
-        new Option(t('filter_project_none'), 'none'),
-        ...projects.map((p) => new Option(p.name, p.id)),
-      );
-      projectSelect.value = filter.project;
     };
 
     /**
@@ -644,8 +604,8 @@ export function createUi(extraStyles = ''): HTMLElement {
       archiveBtn = a;
       deleteBtn = d;
       render();
-      if (!allBtn.disabled) allBtn.focus();
-      else (el.querySelector('.cc-x') as HTMLButtonElement).focus();
+      if (!allBox.disabled) allBox.focus();
+      else closeBtn.focus();
     };
 
     void (async () => {
@@ -664,7 +624,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         ]);
         inventory = inv;
         manual = saved;
-        fillProjects(inv.projects);
+        bar.sync();
         ready = true;
         if (restored.invalid) showRejectedBatch(restored.invalid);
         else if (restored.batch) void batch.offerResume(restored.batch);

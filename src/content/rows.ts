@@ -2,6 +2,7 @@ import { formatAge } from '../cleanup/age.ts';
 import type { Conversation } from '../types/conversation.ts';
 import type { ProtectionReason } from '../cleanup/protections.ts';
 import { t, tn } from '../i18n.ts';
+import { icons } from './icons.ts';
 
 export function row(
   c: Conversation,
@@ -40,7 +41,8 @@ export function row(
   if (st.manual || st.protectedBy === undefined) {
     const lock = document.createElement('button');
     lock.className = 'cc-lock';
-    lock.textContent = st.manual ? '🔒' : '🔓';
+    lock.type = 'button';
+    lock.innerHTML = icons.lock; // static icon; pressed state is styled, not a second glyph
     lock.title = t(st.manual ? 'lock_remove' : 'lock_add');
     lock.setAttribute('aria-label', lock.title);
     lock.setAttribute('aria-pressed', String(st.manual));
@@ -60,8 +62,13 @@ export function row(
   if (c.archived) badges.push('archived');
   for (const b of badges) {
     const tag = document.createElement('span');
-    tag.className = 'cc-tag';
-    tag.textContent = t(`tag_${b}`);
+    // Every protection reason wears the same shield, so "bulk will not touch this" reads as one
+    // state; only the word says why. `archived` is information, not protection.
+    tag.className = b === 'archived' ? 'cc-tag cc-tag-info' : 'cc-tag';
+    if (b !== 'archived') tag.innerHTML = icons.shield;
+    const word = document.createElement('span');
+    word.textContent = t(`tag_${b}`);
+    tag.append(word);
     tag.title = t(`why_${b}`); // the badge is short; the sentence is one hover away
     el.append(tag);
   }

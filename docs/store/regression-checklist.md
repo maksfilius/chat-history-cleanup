@@ -18,10 +18,10 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] Count includes flat history and conversations inside every Project.
 - [ ] Multi-page history (>28 chats) reaches the correct total without duplicates or omissions.
 - [ ] Pinned, Project, and unknown-metadata chats show the correct protection badges.
-- [ ] Age chips 30/90/180/365 show only chats at or beyond the threshold with known dates and add
-      the shown, unprotected ones to the selection; switching a chip off keeps the selection.
-- [ ] Untitled selects only conversations with an empty title.
-- [ ] Each rule and Select all skips protected chats and reports the skipped count.
+- [ ] Last-active 30/90/180/365 shows only chats at or beyond the threshold with known dates; it
+      never changes the selection.
+- [ ] Untitled only shows only conversations with an empty title.
+- [ ] The header checkbox skips protected chats and reports the skipped count.
 - [ ] If the reported total changes while paging but the final short page yields the current full
       list, no false partial-list warning appears.
 - [ ] If the final loaded ID count is still below ChatGPT's reported total, or a Project cannot be
@@ -36,11 +36,17 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] Filters: a Last-active date range includes both chosen days; chats without a date never
       match. Project = "Not in a project" excludes chats with unknown membership.
 - [ ] Sorting by title and by date changes only the order, never the selection.
-- [ ] The filters icon shows a dot while a date, Project or sort filter is set; empty date fields
-      show From/To, not the locale mask; age chips with no matches are not shown.
-- [ ] While filtered, the button reads **Select N shown**, selects only shown unprotected chats, and
-      the counter shows how many selected chats are not shown.
-- [ ] Invert works on shown chats only and never adds protected chats.
+- [ ] The filters icon shows a dot while an age, date, Project or Untitled filter is set; each
+      active filter shows a chip whose × removes only it; empty date fields show no locale mask.
+- [ ] While filtered, the list header reads **N of M**; the header checkbox selects only shown
+      unprotected chats, shows mixed state for a partial selection, and the bar shows how many
+      selected chats are not shown.
+- [ ] **…** menu: Invert works on shown chats only and never adds protected chats; Clear selection
+      empties it. Arrow keys move in the menu; Escape closes it and focus returns to **…**.
+- [ ] Escape closes the topmost layer: menu, then filters panel, then the panel.
+- [ ] The action bar appears only while something is selected.
+- [ ] The panel follows ChatGPT's light and dark theme, including switching while open.
+- [ ] No horizontal scrolling at 360, 768 and 1440 px wide; below 600 px the panel fills the screen.
 - [ ] No-match state offers Reset filters; reset restores the full list and keeps the selection.
 - [ ] Group headers open with Enter/Space; focus stays on the header.
 - [ ] The **?** header link and the failure-report link open the GitHub issue tracker; nothing

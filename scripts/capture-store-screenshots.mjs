@@ -433,12 +433,15 @@ try {
   await waitFor("storeRoots.at(-1).querySelector('.cc-total')?.textContent === '14 conversations' && storeRoots.at(-1).querySelectorAll('.cc-row').length === 12");
   console.log('Capture: fictional inventory loaded');
   assert.equal(await evaluate("Boolean(storeRoots.at(-1).querySelector('.cc-warn:not([hidden])'))"), false);
-  await click('.cc-chip', '/^180d\\+/');
+  await click('.cc-ftoggle');
+  await click('.cc-radio input[value="180"]');
+  await click('.cc-done');
+  await click('.cc-all');
   assert.equal(await evaluate("storeRoots.at(-1).querySelector('.cc-sel').textContent"), '9 selected');
   await setCaption(
     'Chat Cleanup',
     'Select old chats by activity',
-    'Age filters surface cleanup candidates while pinned and Project chats stay protected.',
+    'Filter by last activity, then select. Pinned and Project chats stay protected.',
   );
   await capture('01-select-old-chats-1280x800.png');
 

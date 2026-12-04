@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { allRules } from '../src/cleanup/filters.ts';
+import { AGE_PRESETS } from '../src/cleanup/filters.ts';
 import { PROTECTION_REASONS } from '../src/cleanup/protections.ts';
 import { t, tn } from '../src/i18n.ts';
 
@@ -29,7 +29,7 @@ test('every literal key used in src exists in English', () => {
 
 test('every key built at runtime exists in English', () => {
   const keys = [
-    ...allRules.flatMap((r) => [`rule_chip_${r.key}`, `rule_name_${r.key}`]),
+    ...AGE_PRESETS.map((d) => `rule_name_age_${d}`),
     ...[...PROTECTION_REASONS, 'archived'].flatMap((r) => [`tag_${r}`, `why_${r}`]),
     ...['conflicting_protection', 'page_limit', 'missing_reported', 'conflicting_project',
       'project_unread', 'project_list_unread'].map((i) => `issue_${i}`),

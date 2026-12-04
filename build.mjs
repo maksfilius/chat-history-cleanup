@@ -15,6 +15,7 @@ for (const [entry, outfile] of [
     entryPoints: [entry],
     bundle: true,
     format: 'iife',
+    loader: { '.svg': 'text' },
     target: 'chrome120',
     outfile,
     logLevel: 'info',

@@ -27,7 +27,6 @@ const launchStyles = `
     background:url("data:image/svg+xml,${launchHint}") center/contain no-repeat;pointer-events:none}
   .cc-open:hover{background:#e1ffc4}
   .cc-open:focus-visible{outline:2px solid #d0f2ae;outline-offset:5px}
-  .cc-root{max-width:calc(100vw - 32px)}
   @keyframes demo-glow{50%{box-shadow:0 0 0 9px #d0f2ae0d,0 0 44px 12px #b6f07f66,0 0 96px 28px #b6f07f26,0 8px 26px #0004}}
   @media(max-width:650px){.cc-open{right:23px;bottom:124px;padding:12px 15px;font-size:13px}}
   @media(prefers-reduced-motion:reduce){.cc-open{animation:none}}

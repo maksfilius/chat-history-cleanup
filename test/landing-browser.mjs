@@ -103,52 +103,71 @@ try {
   assert.equal(await ui(`root.querySelector('.cc-total').textContent`), '30 conversations');
   assert.equal(await ui(`root.querySelectorAll('.cc-grp').length`), 1);
   assert.equal(await ui(`root.querySelector('.cc-grp').getAttribute('aria-expanded')`), 'false');
-  // Find & select: search, "Select N shown", the hidden-selection counter, invert, chips, reset.
+  // Find & select: search, the header checkbox, the hidden-selection counter, the menu, filters.
   const query = async text => {
     await ui(`(() => { const q = root.querySelector('.cc-q'); q.value = ''; q.dispatchEvent(new Event('input')); })()`);
     if (text) { await click('.cc-q'); await cdp('Input.insertText', { text }); }
     await new Promise(resolve => setTimeout(resolve, 40));
   };
+  const menu = async item => { await click('.cc-lmore'); await click(item); };
   const rows = () => ui(`root.querySelectorAll('.cc-row').length`);
+  const sel = () => ui(`root.querySelector('.cc-sel').textContent`);
+  assert.equal(await ui(`root.querySelector('.cc-ft').hidden`), true, 'no action bar before a selection');
   await query('an'); // Business plan (pinned), Japan trip (pinned), Translation, Names, Weekend plans
   assert.equal(await rows(), 5);
-  assert.equal(await ui(`root.querySelector('.cc-all').textContent`), 'Select 5 shown');
+  assert.equal(await ui(`root.querySelector('.cc-total').textContent`), '5 of 30');
+  assert.equal(await ui(`root.querySelector('.cc-all').getAttribute('aria-label')`), 'Select 5 shown');
   await click('.cc-all');
-  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '3 selected', 'protected rows stay unselected');
+  assert.equal(await sel(), '3 selected', 'protected rows stay unselected');
+  assert.equal(await ui(`root.querySelector('.cc-all').checked`), true);
   assert.equal(await ui(`root.querySelector('.cc-hidden').hidden`), true);
   await query('plan'); // Business plan (pinned), Weekend plans
   assert.equal(await ui(`root.querySelector('.cc-hidden').textContent`), '2 not shown');
-  await click('.cc-inv');
-  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '2 selected', 'invert drops Weekend plans and skips the pinned chat');
-  await click('.cc-inv');
-  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '3 selected');
+  await menu('.cc-inv');
+  assert.equal(await sel(), '2 selected', 'invert drops Weekend plans and skips the pinned chat');
+  assert.equal(await ui(`root.activeElement?.className`), 'cc-lmore', 'focus returns to the menu button');
+  await menu('.cc-inv');
+  assert.equal(await sel(), '3 selected');
   await query('zzzz');
   assert.equal(await rows(), 0);
   await click('.cc-empty-reset');
   assert.equal(await ui(`root.querySelector('.cc-q').value`), '');
-  assert.equal(await ui(`root.querySelector('.cc-all').textContent`), 'Select all');
-  await click('.cc-none');
-  const chip = `[...root.querySelectorAll('.cc-chip')].find(b => b.textContent.startsWith('180d+'))`;
-  const clickChip = async () => { await ui(`${chip}.classList.add('t-chip')`); await click('.cc-chip.t-chip'); };
-  await clickChip();
-  assert.equal(await ui(`${chip}.getAttribute('aria-pressed')`), 'true');
+  assert.equal(await ui(`root.querySelector('.cc-all').getAttribute('aria-label')`), 'Select all');
+  assert.equal(await ui(`root.querySelector('.cc-all').indeterminate`), true);
+  await menu('.cc-none');
+  assert.equal(await ui(`root.querySelector('.cc-ft').hidden`), true);
+  const allRows = await rows();
+  // Filters never select: an age filter narrows the list and leaves the selection alone.
+  await click('.cc-ftoggle');
+  assert.equal(await ui(`root.querySelector('.cc-ftoggle').getAttribute('aria-expanded')`), 'true');
+  await click('.cc-radio input[value="180"]');
   assert.equal(await rows(), 20);
-  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '20 selected');
-  await clickChip();
-  assert.equal(await ui(`${chip}.getAttribute('aria-pressed')`), 'false');
-  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '20 selected', 'turning a chip off keeps the selection');
-  await click('.cc-none');
+  assert.equal(await sel(), '0 selected');
+  assert.equal(await ui(`root.querySelector('.cc-ftoggle').getAttribute('aria-pressed')`), 'true');
   await click('.cc-all');
-  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '26 selected');
+  assert.equal(await sel(), '20 selected');
+  // Escape closes the filters panel first and keeps the panel open.
+  await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  assert.equal(await ui(`root.querySelector('.cc-filters').hidden`), true);
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-root'))`), true);
+  assert.equal(await ui(`root.querySelector('.cc-fchip span').textContent`), 'Older than 180 days');
+  await click('.cc-fchip button');
+  assert.equal(await rows(), allRows, 'removing the chip restores the list');
+  assert.equal(await ui(`root.querySelector('.cc-active').hidden`), true);
+  assert.equal(await sel(), '20 selected', 'removing a filter keeps the selection');
+  await menu('.cc-none');
+  await click('.cc-all');
+  assert.equal(await sel(), '26 selected');
   assert.match(await ui(`root.querySelector('.cc-note').textContent`), /4 protected chats skipped/);
+  assert.equal(await ui(`(() => { const p = root.querySelector('.cc-root'); return [...p.querySelectorAll('*')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).overflowX !== 'visible' || e.clientWidth === 0) && p.scrollWidth <= p.clientWidth; })()`), true, 'no horizontal overflow');
   await screenshot('desktop-review');
-  await click('.cc-none');
+  await menu('.cc-none');
   // Protected conversations remain selectable by hand, exactly like the real extension.
   await click('.cc-row.cc-prot input');
   await click('.cc-ft button:last-child');
   assert.match(await ui(`root.querySelector('.cc-dlg p').textContent`), /Includes protected conversations: 1 pinned/);
   await click('.cc-cancel');
-  await click('.cc-none');
+  await menu('.cc-none');
   // Manual protection changes bulk selection and survives a reload.
   await click('.cc-row:not(.cc-prot) .cc-lock');
   await click('.cc-all');
@@ -163,7 +182,7 @@ try {
   await click('.cc-row:nth-child(3) input');
   await click('.cc-row:nth-child(5) input', 8);
   assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '3 selected');
-  await click('.cc-none');
+  await menu('.cc-none');
   // Projects expand and have the same explicit group override/confirmation.
   await click('.cc-grp');
   await click('.cc-grp button');
@@ -171,7 +190,7 @@ try {
   await click('.cc-ft button:last-child');
   assert.match(await ui(`root.querySelector('.cc-dlg p').textContent`), /2 in a project/);
   await click('.cc-cancel');
-  await click('.cc-none');
+  await menu('.cc-none');
   await click('.cc-grp');
   await click('.cc-all');
   await click('.cc-ft button:last-child');
@@ -275,7 +294,7 @@ try {
   assert.equal(await ui(`root.querySelector('.cc-root').getBoundingClientRect().right <= innerWidth`), true);
   assert.deepEqual(failures, []);
   assert.equal(requests.some(url => /^https?:/.test(url)), false);
-  console.log('PASS: search, Select N shown, not-shown counter, invert, age chip, no-match reset, review prompt; shared product panel/dialogs, manual/pinned/project protection, shift selection, archive/delete, Stop, persisted recovery, result/Back to list, desktop/mobile and no external requests');
+  console.log('PASS: search, header checkbox, not-shown counter, menu invert/clear, filters never select, chip removal, Escape order, no horizontal overflow, no-match reset, review prompt; shared product panel/dialogs, manual/pinned/project protection, shift selection, archive/delete, Stop, persisted recovery, result/Back to list, desktop/mobile and no external requests');
 
 } finally {
   clearTimeout(deadline);
