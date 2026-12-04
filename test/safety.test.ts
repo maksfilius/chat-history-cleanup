@@ -315,7 +315,7 @@ test('an ordinary account is not protected into uselessness', () => {
 test('every protection reason has a badge and an explanation', async () => {
   // A row that is skipped must always say why. An unlabelled reason would silently render as
   // a mystery badge, which is the opposite of the point.
-  const source = await readFile(new URL('../src/content/panel.ts', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../src/content/rows.ts', import.meta.url), 'utf8');
   const reasons = ['in a project', 'pinned', 'set by you', 'metadata unavailable'];
   for (const r of reasons) {
     assert.ok(source.includes(`'${r}'`) || source.includes(`  ${r}:`), `${r} needs a badge`);
