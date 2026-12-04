@@ -81,18 +81,17 @@ export function createUi(extraStyles = ''): HTMLElement {
     const el = document.createElement('div');
     el.className = 'cc-root';
     el.innerHTML = `
-      <div class="cc-hd"><b></b><a class="cc-help" target="_blank" rel="noopener noreferrer">?</a><button class="cc-x">×</button></div>
+      <div class="cc-hd"><b></b><span class="cc-total"></span><a class="cc-help" target="_blank" rel="noopener noreferrer">?</a><button class="cc-x">×</button></div>
       <div class="cc-warn" hidden></div>
       <div class="cc-sum">
-        <div class="cc-total"></div>
         <div class="cc-search"><input type="search" class="cc-q" autocomplete="off" spellcheck="false">
-          <button class="cc-ftoggle" aria-expanded="false"></button></div>
+          <button class="cc-ftoggle" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7"/><circle cx="11" cy="4.5" r="2"/><circle cx="5" cy="11.5" r="2"/></svg></button></div>
         <div class="cc-filters" hidden>
-          <label class="cc-flabel cc-l-since" for="cc-since"></label><input type="date" id="cc-since" class="cc-since" required>
-          <label class="cc-flabel cc-l-before" for="cc-before"></label><input type="date" id="cc-before" class="cc-before" required>
-          <label class="cc-flabel cc-l-project" for="cc-project"></label><select id="cc-project" class="cc-project"></select>
-          <label class="cc-flabel cc-l-sort" for="cc-sort"></label><select id="cc-sort" class="cc-sort"></select>
-          <span></span><button class="cc-reset"></button>
+          <div class="cc-frow"><select class="cc-project"></select><select class="cc-sort"></select></div>
+          <div class="cc-frow"><span class="cc-flabel"></span>
+            <span class="cc-date"><input type="date" class="cc-since" required></span><span aria-hidden="true">–</span>
+            <span class="cc-date"><input type="date" class="cc-before" required></span>
+            <button class="cc-reset"></button></div>
         </div>
         <div class="cc-selrow"><div class="cc-selinfo"><span class="cc-sel"></span><span class="cc-hidden" hidden></span></div>
           <button class="cc-inv" disabled></button><button class="cc-none" disabled></button><button class="cc-all" disabled></button></div>
@@ -119,7 +118,8 @@ export function createUi(extraStyles = ''): HTMLElement {
     search.placeholder = t('search_placeholder');
     search.setAttribute('aria-label', t('search_aria'));
     const filtersToggle = el.querySelector('.cc-ftoggle') as HTMLButtonElement;
-    filtersToggle.textContent = t('filters_toggle');
+    filtersToggle.title = t('filters_toggle');
+    filtersToggle.setAttribute('aria-label', t('filters_toggle'));
     const filtersEl = el.querySelector('.cc-filters') as HTMLElement;
     const sinceInput = el.querySelector('.cc-since') as HTMLInputElement;
     const beforeInput = el.querySelector('.cc-before') as HTMLInputElement;
@@ -128,11 +128,15 @@ export function createUi(extraStyles = ''): HTMLElement {
     const resetBtn = el.querySelector('.cc-reset') as HTMLButtonElement;
     const hiddenCount = el.querySelector('.cc-hidden') as HTMLElement;
     const invBtn = el.querySelector('.cc-inv') as HTMLButtonElement;
-    (el.querySelector('.cc-l-since') as HTMLElement).textContent = t('filter_from');
-    (el.querySelector('.cc-l-before') as HTMLElement).textContent = t('filter_to');
-    (el.querySelector('.cc-l-project') as HTMLElement).textContent = t('filter_project');
-    (el.querySelector('.cc-l-sort') as HTMLElement).textContent = t('filter_sort');
-    resetBtn.textContent = t('filters_reset');
+    (el.querySelector('.cc-flabel') as HTMLElement).textContent = t('filter_last_active');
+    sinceInput.setAttribute('aria-label', t('filter_from'));
+    beforeInput.setAttribute('aria-label', t('filter_to'));
+    // Our own placeholder: Chrome's empty date field shows the locale mask (dd.mm.yyyy).
+    (sinceInput.parentElement as HTMLElement).dataset.ph = t('filter_from_ph');
+    (beforeInput.parentElement as HTMLElement).dataset.ph = t('filter_to_ph');
+    projectSelect.setAttribute('aria-label', t('filter_project'));
+    sortSelect.setAttribute('aria-label', t('filter_sort'));
+    resetBtn.textContent = t('filters_reset_short');
     for (const key of SORT_KEYS) sortSelect.append(new Option(t(`sort_${key}`), key));
     el.querySelector('.cc-rules')!.setAttribute('aria-label', t('rules_aria'));
     const footerButtons = () => {
@@ -213,6 +217,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       const advanced = filter.since !== undefined || filter.before !== undefined ||
         filter.project !== 'any' || filter.sort !== 'updated_desc';
       filtersToggle.setAttribute('aria-pressed', String(advanced));
+      resetBtn.disabled = !isFiltered(filter) && filter.sort === 'updated_desc';
       paintRules();
     };
 
@@ -221,10 +226,9 @@ export function createUi(extraStyles = ''): HTMLElement {
         rulesEl.replaceChildren();
         return;
       }
-      const label = document.createElement('span');
-      label.className = 'cc-rules-label';
-      label.textContent = t('rules_label');
-      const buttons = allRules.map((rule) => {
+      // A chip that matches nothing cannot be used, so it is not drawn (an active one stays).
+      const buttons = allRules.filter((rule) =>
+        ruleActive(rule) || ruleCount(conversations(), rule) > 0).map((rule) => {
         const button = document.createElement('button');
         button.className = 'cc-chip';
         button.type = 'button';
@@ -240,7 +244,8 @@ export function createUi(extraStyles = ''): HTMLElement {
         button.onclick = () => applyRule(rule);
         return button;
       });
-      rulesEl.replaceChildren(label, ...buttons);
+      rulesEl.replaceChildren(...buttons);
+      rulesEl.hidden = buttons.length === 0;
     }
 
     const refreshSummary = () => {

@@ -7,9 +7,9 @@ export const CSS = `
  background:#181818;color:#ececec;border:1px solid #333;box-shadow:0 8px 40px #000a;
  font:13px/1.5 system-ui,-apple-system,sans-serif}
 .cc-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #2c2c2c}
-.cc-hd b{flex:1;font-size:14px}
+.cc-hd b{font-size:14px}
+.cc-total{flex:1;min-width:0;color:#8b8b8b;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cc-sum{padding:10px 14px;border-bottom:1px solid #2c2c2c}
-.cc-total{font-size:14px}
 .cc-selrow{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
 .cc-selinfo{flex:1;display:flex;flex-direction:column;white-space:nowrap}
 .cc-sel{color:#9b9b9b}
@@ -17,29 +17,39 @@ export const CSS = `
 .cc-selrow button,.cc-search button,.cc-filters button,.cc-empty button{background:#272727;border:1px solid #424242;border-radius:7px;color:#e0e0e0;
  cursor:pointer;padding:5px 10px;font:inherit;transition:background .15s,border-color .15s}
 .cc-selrow button:not(:disabled):hover,.cc-search button:hover,.cc-filters button:hover,.cc-empty button:hover{background:#343434;border-color:#626262}
+.cc-selrow :is(.cc-inv,.cc-none){background:none;border-color:transparent;color:#b4b4b4}
+.cc-selrow :is(.cc-inv,.cc-none):not(:disabled):hover{background:#262626;border-color:transparent;color:#ececec}
 .cc-selrow .cc-all{background:var(--cc-accent-soft);border-color:var(--cc-accent-border);color:var(--cc-accent)}
 .cc-selrow .cc-all:not(:disabled):hover{background:#d0f2ae24;border-color:var(--cc-accent)}
 .cc-selrow button:disabled{opacity:.4;cursor:not-allowed}
 .cc-rules{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
-.cc-rules-label{color:#8b8b8b;font-size:12px;margin-right:2px}
+.cc-rules[hidden]{display:none}
 .cc-root :is(button,input,select,a,.cc-grp):focus-visible,.cc-open:focus-visible{outline:2px solid var(--cc-accent);outline-offset:3px}
 .cc-hd .cc-help{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;
  border:1px solid #3a3a3a;color:#9b9b9b;text-decoration:none;font-size:12px;line-height:1}
 .cc-hd .cc-help:hover{color:#ececec;border-color:#626262}
-.cc-search{display:flex;gap:6px;margin-top:8px}
-.cc-search input{flex:1;min-width:0;box-sizing:border-box;padding:6px 9px;border-radius:7px;
+.cc-search{display:flex;gap:6px}
+.cc-search input{flex:1;min-width:0;box-sizing:border-box;height:32px;padding:0 9px;border-radius:7px;
  border:1px solid #3a3a3a;background:#202020;color:#ececec;font:inherit}
 .cc-search input::placeholder{color:#7a7a7a}
-.cc-search button[aria-pressed="true"]{border-color:var(--cc-accent-border);color:var(--cc-accent)}
-.cc-filters{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;
- margin-top:8px;padding:8px;border:1px solid #2f2f2f;border-radius:8px;font-size:12px;color:#9b9b9b}
+.cc-search .cc-ftoggle{position:relative;flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;color:#b4b4b4}
+.cc-search .cc-ftoggle[aria-expanded="true"]{background:#303030;color:#ececec}
+.cc-ftoggle[aria-pressed="true"]::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--cc-accent)}
+.cc-filters{display:grid;gap:6px;margin-top:6px;font-size:12px;color:#9b9b9b}
+.cc-frow{display:flex;align-items:center;gap:6px;min-width:0}
 .cc-filters[hidden]{display:none}
 .cc-filters input,.cc-filters select{min-width:0;box-sizing:border-box;height:28px;padding:0 6px;border-radius:6px;
  border:1px solid #3a3a3a;background:#202020;color:#ececec;font:inherit;color-scheme:dark}
-.cc-filters select{width:100%}
-.cc-filters .cc-reset{justify-self:start}
-.cc-filters input[type=date]{justify-self:start;width:150px;cursor:text}
-.cc-filters input:invalid{color:#7a7a7a}
+.cc-filters select{flex:1;cursor:pointer}
+.cc-flabel{white-space:nowrap}
+.cc-date{position:relative;display:flex}
+.cc-filters input[type=date]{width:118px;cursor:text}
+.cc-filters input[type=date]:invalid:not(:focus)::-webkit-datetime-edit{color:transparent}
+.cc-date:has(input:invalid:not(:focus))::before{content:attr(data-ph);position:absolute;left:7px;top:50%;
+ transform:translateY(-50%);color:#7a7a7a;pointer-events:none}
+.cc-filters .cc-reset{margin-left:auto;background:none;border-color:transparent;color:#b4b4b4;padding:4px 6px}
+.cc-filters .cc-reset:not(:disabled):hover{background:#262626;border-color:transparent;color:#ececec}
+.cc-filters .cc-reset:disabled{opacity:.4;cursor:default}
 .cc-filters ::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
 .cc-filters ::-webkit-calendar-picker-indicator:hover{opacity:1}
 .cc-hidden{color:#c8a15a;font-size:12px}

@@ -354,6 +354,7 @@ try {
       await evaluate('writes = []; holdWrites = true; inventorySize = 4');
       await click('.cc-x');
       await click('.cc-open');
+      await waitFor(`testRoots.at(-1).querySelectorAll('.cc-row').length === 4`);
       await click('.cc-all');
       await click('.cc-ft button:last-child');
       await click('.cc-ok');

@@ -36,6 +36,8 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] Filters: a Last-active date range includes both chosen days; chats without a date never
       match. Project = "Not in a project" excludes chats with unknown membership.
 - [ ] Sorting by title and by date changes only the order, never the selection.
+- [ ] The filters icon shows a dot while a date, Project or sort filter is set; empty date fields
+      show From/To, not the locale mask; age chips with no matches are not shown.
 - [ ] While filtered, the button reads **Select N shown**, selects only shown unprotected chats, and
       the counter shows how many selected chats are not shown.
 - [ ] Invert works on shown chats only and never adds protected chats.
