@@ -3,6 +3,7 @@ import type { OpKind, Operation } from './operationQueue.ts';
 import { MAX_ATTEMPTS, validOperations } from './operationQueue.ts';
 
 const KEY = 'activeBatch';
+const STORAGE_UNAVAILABLE = 'Local recovery storage is unavailable; cleanup stopped';
 
 export interface PersistedBatch {
   kind: OpKind;
@@ -40,7 +41,7 @@ export const clearBatch = (): Promise<boolean> => removeKey(KEY);
  */
 export async function loadBatch(): Promise<PersistedBatch | null> {
   const stored = await readKeyState<unknown>(KEY);
-  if (!stored.ok) throw new Error('Local recovery storage is unavailable; cleanup stopped');
+  if (!stored.ok) throw new Error(STORAGE_UNAVAILABLE);
   const value = stored.value;
   if (value === undefined) return null;
   if (!value || typeof value !== 'object') throw new Error('Invalid saved batch; cleanup stopped');
@@ -74,7 +75,7 @@ export interface RestorePoint {
   /** A batch that validated and may be offered for resume. */
   batch: PersistedBatch | null;
   /** Why a stored record was refused, when one was. */
-  invalid: string | null;
+  invalid: 'storage_unavailable' | 'invalid_record' | null;
 }
 
 /**
@@ -86,6 +87,9 @@ export async function loadRestorePoint(): Promise<RestorePoint> {
   try {
     return { batch: await loadBatch(), invalid: null };
   } catch (err) {
-    return { batch: null, invalid: String((err as Error)?.message ?? err) };
+    // The two refusals differ in what the user can do: storage comes back after a reload,
+    // an invalid record never becomes valid.
+    const unavailable = String((err as Error)?.message ?? err) === STORAGE_UNAVAILABLE;
+    return { batch: null, invalid: unavailable ? 'storage_unavailable' : 'invalid_record' };
   }
 }

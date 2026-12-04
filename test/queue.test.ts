@@ -45,7 +45,7 @@ test('a 2xx write that the detail endpoint does not confirm is NOT counted as su
   assert.equal(q.done, 0);
   assert.equal(q.failed.length, 1);
   assert.equal(adapter.calls.length, MAX_ATTEMPTS);
-  assert.match(q.failed[0].error!, /did not take effect/);
+  assert.match(q.failed[0].error!, /^no_effect:/);
 });
 
 test('rate limit is retried with backoff, then succeeds', async () => {
@@ -74,7 +74,7 @@ test('a permanent error fails immediately without burning retries', async () => 
   await q.run();
   assert.equal(q.failed.length, 1);
   assert.equal(adapter.calls.length, 1); // no retry storm on a hopeless op
-  assert.match(q.failed[0].error!, /no longer exists/);
+  assert.equal(q.failed[0].error, 'not_found');
 });
 
 test('deleting an already-deleted conversation counts as done, never as a retry', async () => {
@@ -236,7 +236,7 @@ test('an unrelated verify error still retries, then fails just that conversation
   await q.run();
   assert.equal(q.haltedBy, null);
   assert.equal(q.failed.length, 2);
-  assert.match(q.failed[0].error!, /could not confirm \(500\)/);
+  assert.equal(q.failed[0].error, 'unresolved:unconfirmed:500');
 });
 
 

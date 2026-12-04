@@ -16,7 +16,7 @@ export interface Operation {
   readonly kind: OpKind;
   state: OpState;
   attempts: number;
-  /** Why it failed, in words a user can act on. */
+  /** Why it failed, as a code the UI words (`errorText`). Batches saved by 0.2 hold English text. */
   error?: string;
 }
 
@@ -225,7 +225,7 @@ export class OperationQueue {
         // Only the exact deleted error satisfies deletion. It cannot prove an archive.
         if (e.status === 404 && e.code === 'conversation_deleted') {
           return op.kind === 'remove' ? this.settle(op, 'done')
-            : this.settle(op, 'failed', 'conversation was deleted; it was not archived');
+            : this.settle(op, 'failed', 'deleted_not_archived');
         }
         // Signed out: every following operation would fail the same way.
         if (e.code === 'account_changed' || e.code === 'account_context_missing') {
@@ -315,7 +315,7 @@ export class OperationQueue {
       this.halt(op, v.code === 429 ? 'rate-limit' : 'signed-out', true);
       return false;
     }
-    this.settle(op, 'failed', `outcome could not be established; not repeated (${unconfirmed(op.kind, v)})`);
+    this.settle(op, 'failed', `unresolved:${unconfirmed(op.kind, v)}`);
     return false;
   }
 
@@ -337,17 +337,21 @@ export function settledOk(kind: OpKind, v: VerifyResult): boolean {
   return v.state === 'present' && v.archived === true;
 }
 
+/**
+ * Failure reasons are stored as codes (`code` or `code:detail`) and worded by the UI, so a saved
+ * batch reads correctly in whatever language Chrome uses when it is reopened.
+ */
 function unconfirmed(kind: OpKind, v: VerifyResult): string {
-  if (kind === 'archive' && v.state === 'deleted') return 'conversation was deleted; it was not archived';
-  if (v.state === 'missing') return 'conversation not found';
-  if (v.state === 'error') return `could not confirm (${v.code})`;
-  return `${kind} did not take effect`;
+  if (kind === 'archive' && v.state === 'deleted') return 'deleted_not_archived';
+  if (v.state === 'missing') return 'missing';
+  if (v.state === 'error') return `unconfirmed:${v.code}`;
+  return `no_effect:${kind}`;
 }
 
 function describe(status: number, code?: string): string {
-  if (code === 'conversation_not_found') return 'conversation no longer exists';
-  if (status === 401 || status === 403) return 'signed out — reload ChatGPT';
-  if (status === 429) return 'rate limited, gave up after retries';
-  if (status === 0) return 'network error';
-  return `HTTP ${status}`;
+  if (code === 'conversation_not_found') return 'not_found';
+  if (status === 401 || status === 403) return 'signed_out';
+  if (status === 429) return 'rate_limited';
+  if (status === 0) return 'network';
+  return `http:${status}`;
 }

@@ -107,9 +107,7 @@ test('listAll pages, dedupes, excludes gaps, and explains an incomplete inventor
   // 6 of the third page's ids overlap page 2 (an item shifting pages mid-run), so 56 unique.
   assert.equal(inv.conversations.length, 56);
   assert.equal(inv.complete, false);
-  assert.deepEqual(inv.issues, [
-    'ChatGPT did not return every conversation reported by the history list.',
-  ]);
+  assert.deepEqual(inv.issues, ['missing_reported']);
 });
 
 test('a moving total is accepted when pagination reaches the current complete list', async () => {
@@ -221,7 +219,7 @@ test('a project that cannot be read makes the inventory incomplete and is named'
   const inv = await listAll();
   assert.equal(inv.complete, false);
   assert.deepEqual(inv.unreadProjects, ['Project Two']);
-  assert.deepEqual(inv.issues, ['Some Project conversations could not be read and were excluded.']);
+  assert.deepEqual(inv.issues, ['project_unread']);
 });
 
 function json(body: unknown) {

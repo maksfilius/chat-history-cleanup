@@ -22,3 +22,4 @@ for (const [entry, outfile] of [
 }
 cpSync('public/manifest.json', 'dist/manifest.json');
 cpSync('public/icons', 'dist/icons', { recursive: true });
+cpSync('public/_locales', 'dist/_locales', { recursive: true });

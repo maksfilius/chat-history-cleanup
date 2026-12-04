@@ -1,37 +1,11 @@
 import { formatAge } from '../cleanup/age.ts';
 import type { Conversation } from '../types/conversation.ts';
-import { plural } from './messages.ts';
-
-/**
- * Every reason a conversation is skipped by bulk selection, as a short badge plus the
- * sentence behind it. There are exactly four; anything else would be a bug, so an unknown
- * reason falls back to a visible `protected` rather than disappearing.
- *
- * `locked` deliberately echoes the padlock control that sets it — the earlier `you` named the
- * owner of the decision instead of the state, which told the reader nothing.
- */
-const PROTECTION_TAG: Record<string, { tag: string; why: string }> = {
-  'in a project': {
-    tag: 'project',
-    why: 'In a ChatGPT Project. Bulk selection skips it — you can still tick it by hand.',
-  },
-  pinned: {
-    tag: 'pinned',
-    why: 'Pinned in ChatGPT. Bulk selection skips it — you can still tick it by hand.',
-  },
-  'set by you': {
-    tag: 'locked',
-    why: 'You locked this chat here. Click the padlock to unlock it.',
-  },
-  'metadata unavailable': {
-    tag: 'unverified',
-    why: 'ChatGPT did not report whether this chat is pinned or in a Project, so it is skipped to be safe.',
-  },
-};
+import type { ProtectionReason } from '../cleanup/protections.ts';
+import { t, tn } from '../i18n.ts';
 
 export function row(
   c: Conversation,
-  st: { checked: boolean; protectedBy?: string; manual: boolean; inGroup?: boolean },
+  st: { checked: boolean; protectedBy?: ProtectionReason; manual: boolean; inGroup?: boolean },
   onToggle: (on: boolean, shift: boolean) => void,
   onLock: () => void,
 ): HTMLElement {
@@ -52,7 +26,7 @@ export function row(
 
   const title = document.createElement('span');
   title.className = 'cc-t';
-  title.textContent = c.title || '(untitled)';
+  title.textContent = c.title || t('untitled');
 
   const age = document.createElement('span');
   age.className = 'cc-age';
@@ -67,7 +41,7 @@ export function row(
     const lock = document.createElement('button');
     lock.className = 'cc-lock';
     lock.textContent = st.manual ? '🔒' : '🔓';
-    lock.title = st.manual ? 'Remove your protection' : 'Protect this conversation';
+    lock.title = t(st.manual ? 'lock_remove' : 'lock_add');
     lock.setAttribute('aria-pressed', String(st.manual));
     lock.onclick = (e) => {
       e.preventDefault(); // the row is a <label>; do not toggle the checkbox
@@ -76,18 +50,19 @@ export function row(
     el.append(lock);
   }
 
-  // One badge says why a row is skipped by bulk gestures; `archived` is informational.
-  // Inside a folder the `project` badge only repeats the heading above it.
-  const reason = st.inGroup && st.protectedBy === 'in a project' ? '' : st.protectedBy;
-  const badges: { tag: string; why: string }[] = [];
-  if (reason) badges.push(PROTECTION_TAG[reason] ?? { tag: 'protected', why: reason });
-  if (c.archived) badges.push({ tag: 'archived', why: 'Already archived in ChatGPT.' });
+  // One badge says why a row is skipped by bulk gestures (`tag_<reason>`, with the sentence
+  // behind it in `why_<reason>`); `archived` is informational. `locked` deliberately echoes the
+  // padlock that sets it. Inside a folder the `project` badge only repeats the heading above it.
+  const reason = st.inGroup && st.protectedBy === 'project' ? undefined : st.protectedBy;
+  const badges: string[] = [];
+  if (reason) badges.push(reason);
+  if (c.archived) badges.push('archived');
   for (const b of badges) {
-    const t = document.createElement('span');
-    t.className = 'cc-tag';
-    t.textContent = b.tag;
-    t.title = b.why; // the badge is short; the sentence is one hover away
-    el.append(t);
+    const tag = document.createElement('span');
+    tag.className = 'cc-tag';
+    tag.textContent = t(`tag_${b}`);
+    tag.title = t(`why_${b}`); // the badge is short; the sentence is one hover away
+    el.append(tag);
   }
   el.append(age);
   return el;
@@ -109,7 +84,7 @@ export function groupHeader(
   el.className = 'cc-grp';
   el.setAttribute('role', 'button');
   el.setAttribute('aria-expanded', String(open));
-  el.title = open ? `Collapse "${g.name}"` : `Show the chats in "${g.name}"`;
+  el.title = t(open ? 'group_collapse' : 'group_show_title', { name: g.name });
   el.onclick = onToggle;
 
   // Drawn with a border rather than a glyph: ▸ renders as a near-invisible speck at this size,
@@ -123,8 +98,8 @@ export function groupHeader(
 
   const meta = document.createElement('span');
   meta.className = 'cc-grp-meta';
-  meta.textContent =
-    `${plural(g.ids.length, 'chat')} · protected` + (chosen ? ` · ${chosen} selected` : '');
+  meta.textContent = tn('group_meta', g.ids.length) +
+    (chosen ? ` · ${t('group_selected', { n: chosen })}` : '');
 
   el.append(chev, name, meta);
 
@@ -133,10 +108,10 @@ export function groupHeader(
     // folder read as a single action, and hid the fact that you can look inside first.
     const act = document.createElement('button');
     const all = chosen === g.ids.length;
-    act.textContent = all ? 'Deselect all' : `Select all ${g.ids.length}`;
+    act.textContent = all ? t('group_deselect_all') : t('group_select_all', { n: g.ids.length });
     act.title = all
-      ? `Deselect the chats in "${g.name}"`
-      : `Select all ${plural(g.ids.length, 'chat')} in "${g.name}"`;
+      ? t('group_deselect_title', { name: g.name })
+      : tn('group_select_title', g.ids.length, { name: g.name });
     act.onclick = (e) => {
       e.stopPropagation(); // the heading toggles the folder; this button does not
       onSelect();
@@ -145,7 +120,7 @@ export function groupHeader(
   } else {
     const hint = document.createElement('span');
     hint.className = 'cc-grp-hint';
-    hint.textContent = 'Show';
+    hint.textContent = t('group_show');
     el.append(hint);
   }
   return el;

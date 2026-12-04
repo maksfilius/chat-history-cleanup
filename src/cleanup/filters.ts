@@ -8,19 +8,15 @@ import { protectionMap } from './protections.ts';
  * and the UI has to justify every suggestion.
  */
 export interface CleanupRule {
+  /** Also the message suffix: `rule_chip_<key>`, `rule_name_<key>`. */
   key: string;
-  label: string;
   describe(c: Conversation, now: number): string | null;
 }
 
 export const AGE_PRESETS = [30, 90, 180, 365] as const;
 
-const ageLabel = (days: number) =>
-  days === 365 ? 'Older than 1 year' : `Older than ${days} days`;
-
 export const olderThan = (days: number): CleanupRule => ({
-  key: `age-${days}`,
-  label: ageLabel(days),
+  key: `age_${days}`,
   describe(c, now) {
     const d = daysSince(c.updatedAt, now);
     // Unknown age never matches. Fail safe: we do not guess that a chat is old.
@@ -36,7 +32,6 @@ export const olderThan = (days: number): CleanupRule => ({
  */
 export const untitled: CleanupRule = {
   key: 'untitled',
-  label: 'Untitled',
   describe: (c) => (c.title.trim() === '' ? 'never given a title' : null),
 };
 

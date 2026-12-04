@@ -1,3 +1,5 @@
+import { t } from '../i18n.ts';
+
 /**
  * In-panel confirmation. Deliberately not window.confirm(): a native dialog blocks the page,
  * and the count has to be readable in the same surface as the list it refers to.
@@ -31,11 +33,11 @@ export function confirmDialog(
     (dlg.querySelector('h3') as HTMLElement).textContent = o.title;
     (dlg.querySelector('p') as HTMLElement).textContent = o.body;
     (dlg.querySelector('.cc-ok') as HTMLElement).textContent = o.ok;
-    (dlg.querySelector('.cc-cancel') as HTMLElement).textContent = o.cancel ?? 'Cancel';
+    (dlg.querySelector('.cc-cancel') as HTMLElement).textContent = o.cancel ?? t('cancel');
     if (o.items?.length) {
       const items = document.createElement('ol');
       items.className = 'cc-dlg-items';
-      items.setAttribute('aria-label', 'Conversations in this batch');
+      items.setAttribute('aria-label', t('batch_items_aria'));
       for (const value of o.items) {
         const item = document.createElement('li');
         item.textContent = value;

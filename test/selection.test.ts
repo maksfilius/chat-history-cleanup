@@ -12,7 +12,7 @@ const chat = (id: string, projectId: string | null = null): Conversation => ({
 const convs = [chat('a'), chat('b'), chat('c'), chat('d'), chat('e')];
 const prot = new Map([
   ['b', 'pinned'],
-  ['d', 'in a project'],
+  ['d', 'project'],
 ]);
 
 test('select all takes every unprotected conversation and reports what it skipped', () => {
@@ -63,7 +63,7 @@ test('a shift-range spans what is rendered, not the whole inventory', () => {
   // With folders collapsed, render order and inventory order differ. A range computed over the
   // inventory would sweep up rows the user cannot see — the opposite of predictable.
   const rendered = [chat('loose-1'), chat('loose-2'), chat('p1', 'g-p-1')];
-  const r = selectRange(rendered, 0, 2, new Map([['p1', 'in a project']]));
+  const r = selectRange(rendered, 0, 2, new Map([['p1', 'project']]));
   assert.deepEqual(r.ids, ['loose-1', 'loose-2'], 'only visible, unprotected rows');
   assert.equal(r.skipped, 1);
 });

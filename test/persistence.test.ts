@@ -166,7 +166,7 @@ test('a dispatched write with an unknowable outcome is reported, never repeated'
   await q.run();
   assert.deepEqual(calls, [], 'an unresolvable operation is never written again');
   assert.equal(q.failed.length, 1);
-  assert.match(q.failed[0].error!, /outcome could not be established/);
+  assert.match(q.failed[0].error!, /^unresolved:/);
 });
 
 test('already deleted satisfies delete, but must never be reported as archived', async () => {

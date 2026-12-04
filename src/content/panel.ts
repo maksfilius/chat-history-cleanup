@@ -3,7 +3,7 @@ import {
 } from '../chatgpt/api.ts';
 import { removeRow } from '../chatgpt/dom.ts';
 import { allRules, reviewSet, ruleCount, type CleanupRule } from '../cleanup/filters.ts';
-import { protectionMap, protectionSummary } from '../cleanup/protections.ts';
+import { protectionCounts, protectionMap, type ProtectionReason } from '../cleanup/protections.ts';
 import { projectGroups, selectAll, selectRange } from '../cleanup/selection.ts';
 import { extensionAlive, onKeyChange, readKeyState, writeKey } from '../storage/local.ts';
 import { loadProtected, setProtected } from '../storage/protectedChats.ts';
@@ -14,7 +14,8 @@ import {
 import { clearBatch, loadRestorePoint, saveBatch } from '../queue/persistence.ts';
 import type { Conversation } from '../types/conversation.ts';
 import { confirmDialog } from './dialog.ts';
-import { loadFailure, plural } from './messages.ts';
+import { loadFailure } from './messages.ts';
+import { formatList, lang, t, tn } from '../i18n.ts';
 import { progressView } from './progress.ts';
 import { groupHeader, row } from './rows.ts';
 import { CSS } from './styles.ts';
@@ -44,7 +45,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       }
     }, { capture: true });
   }
-  root.innerHTML = `<style>${CSS}${extraStyles}</style><button class="cc-open">Clean up</button>`;
+  root.innerHTML = `<style>${CSS}${extraStyles}</style><button class="cc-open"></button>`;
 
   const selected = new Set<string>();
   /** Identifies this panel as a batch owner, so two tabs cannot run the same work. */
@@ -59,6 +60,7 @@ export function createUi(extraStyles = ''): HTMLElement {
   let inventory: Inventory | null = null;
 
   const openBtn = root.querySelector('.cc-open') as HTMLButtonElement;
+  openBtn.textContent = t('launcher');
   openBtn.onclick = () => open();
 
   function open() {
@@ -66,18 +68,37 @@ export function createUi(extraStyles = ''): HTMLElement {
     const el = document.createElement('div');
     el.className = 'cc-root';
     el.innerHTML = `
-      <div class="cc-hd"><b>Chat Cleanup</b><button class="cc-x" title="Close">×</button></div>
+      <div class="cc-hd"><b></b><button class="cc-x">×</button></div>
       <div class="cc-warn" hidden></div>
       <div class="cc-sum">
-        <div class="cc-total">Loading…</div>
-        <div class="cc-selrow"><span class="cc-sel">0 selected</span>
-          <button class="cc-none" disabled>Clear</button><button class="cc-all" disabled>Select all</button></div>
-        <div class="cc-rules" aria-label="Select cleanup candidates by rule"></div>
+        <div class="cc-total"></div>
+        <div class="cc-selrow"><span class="cc-sel"></span>
+          <button class="cc-none" disabled></button><button class="cc-all" disabled></button></div>
+        <div class="cc-rules"></div>
         <div class="cc-note" hidden></div>
       </div>
       <div class="cc-list"></div>
-      <div class="cc-ft"><button class="cc-primary" disabled>Archive</button><button disabled>Delete…</button></div>`;
+      <div class="cc-ft"></div>`;
     root.appendChild(el);
+    // Text is set as text, never interpolated into markup: translations are data too.
+    (el.querySelector('.cc-hd b') as HTMLElement).textContent = t('panel_title');
+    (el.querySelector('.cc-x') as HTMLElement).title = t('close');
+    (el.querySelector('.cc-total') as HTMLElement).textContent = t('loading');
+    (el.querySelector('.cc-sel') as HTMLElement).textContent = t('selected_count', { n: 0 });
+    (el.querySelector('.cc-none') as HTMLElement).textContent = t('clear');
+    (el.querySelector('.cc-all') as HTMLElement).textContent = t('select_all');
+    el.querySelector('.cc-rules')!.setAttribute('aria-label', t('rules_aria'));
+    const footerButtons = () => {
+      const archive = document.createElement('button');
+      archive.className = 'cc-primary';
+      archive.disabled = true;
+      archive.textContent = t('archive');
+      const remove = document.createElement('button');
+      remove.disabled = true;
+      remove.textContent = t('delete');
+      (el.querySelector('.cc-ft') as HTMLElement).replaceChildren(archive, remove);
+      return [archive, remove];
+    };
 
     const list = el.querySelector('.cc-list') as HTMLElement;
     const summary = el.querySelector('.cc-sum') as HTMLElement;
@@ -88,7 +109,7 @@ export function createUi(extraStyles = ''): HTMLElement {
     const allBtn = el.querySelector('.cc-all') as HTMLButtonElement;
     const rulesEl = el.querySelector('.cc-rules') as HTMLElement;
     const warn = el.querySelector('.cc-warn') as HTMLElement;
-    let [archiveBtn, deleteBtn] = [...el.querySelectorAll('.cc-ft button')] as HTMLButtonElement[];
+    let [archiveBtn, deleteBtn] = footerButtons();
     let cancelReview: (() => void) | null = null;
     let detachProtectionListener = () => {};
     const closePanel = () => {
@@ -99,7 +120,7 @@ export function createUi(extraStyles = ''): HTMLElement {
     };
     (el.querySelector('.cc-x') as HTMLElement).onclick = closePanel;
 
-    let protectedBy = new Map<string, string>();
+    let protectedBy = new Map<string, ProtectionReason>();
     let manual = new Set<string>();
     // A previous opening's inventory must not enable actions before this opening's storage
     // and protection reads succeed, especially when a persisted batch fails validation.
@@ -125,8 +146,8 @@ export function createUi(extraStyles = ''): HTMLElement {
 
     /** Header and project chips. Never touches the list area. */
     const paintSummary = () => {
-      total.textContent = plural(conversations().length, 'conversation');
-      selCount.textContent = `${selected.size} selected`;
+      total.textContent = tn('total_conversations', conversations().length);
+      selCount.textContent = t('selected_count', { n: selected.size });
       summary.hidden = reportOpen;
       summary.inert = reportOpen || reviewing;
       clearBtn.disabled = !canSelect() || selected.size === 0;
@@ -141,23 +162,18 @@ export function createUi(extraStyles = ''): HTMLElement {
       }
       const label = document.createElement('span');
       label.className = 'cc-rules-label';
-      label.textContent = 'Select:';
+      label.textContent = t('rules_label');
       const buttons = allRules.map((rule) => {
         const button = document.createElement('button');
         button.className = 'cc-chip';
         button.type = 'button';
         button.setAttribute('aria-pressed', String(activeRuleKey === rule.key));
         const count = ruleCount(conversations(), rule);
-        const short = rule.key === 'age-30' ? '30d+'
-          : rule.key === 'age-90' ? '90d+'
-            : rule.key === 'age-180' ? '180d+'
-              : rule.key === 'age-365' ? '1y+'
-                : rule.label;
-        button.textContent = short;
+        button.textContent = t(`rule_chip_${rule.key}`);
         const badge = document.createElement('b');
         badge.textContent = String(count);
         button.append(badge);
-        button.title = `Select ${rule.label.toLowerCase()} (protected chats stay unselected)`;
+        button.title = t('rule_title', { rule: t(`rule_name_${rule.key}`).toLocaleLowerCase(lang()) });
         button.disabled = !canSelect() || count === 0;
         button.onclick = () => applyRule(rule, count);
         return button;
@@ -202,9 +218,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       clearBtn.disabled = true;
       allBtn.disabled = true;
       warn.hidden = false;
-      warn.textContent =
-        'Local safety state is unavailable, so cleanup has been disabled. Reload the page before ' +
-        'selecting, archiving or deleting chats.';
+      warn.textContent = t('storage_lost');
     };
 
     const setNote = (text: string) => {
@@ -216,13 +230,15 @@ export function createUi(extraStyles = ''): HTMLElement {
      * Bulk gestures report what they left alone. Silently skipping 27 conversations would
      * look like a bug; saying so turns it into a safety feature the user can see.
      */
-    const applyBulk = (r: { ids: string[]; skipped: number }, what: string) => {
+    const applyBulk = (r: { ids: string[]; skipped: number }, project?: string) => {
       if (!canSelect()) return;
       activeRuleKey = null;
       for (const id of r.ids) selected.add(id);
       setNote(
-        `${plural(r.ids.length, 'chat')} selected${what}` +
-          (r.skipped ? `\n${plural(r.skipped, 'protected chat')} skipped — tick them by hand to include them` : ''),
+        (project === undefined
+          ? tn('note_selected', r.ids.length)
+          : tn('note_selected_in', r.ids.length, { name: project })) +
+          (r.skipped ? `\n${tn('note_skipped_hint', r.skipped)}` : ''),
       );
       anchor = null;
       render();
@@ -236,8 +252,8 @@ export function createUi(extraStyles = ''): HTMLElement {
       activeRuleKey = rule.key;
       const skipped = matched - review.suggested.size;
       setNote(
-        `${plural(review.suggested.size, 'chat')} selected by “${rule.label}”` +
-          (skipped ? `\n${plural(skipped, 'protected chat')} skipped` : ''),
+        tn('note_selected_by_rule', review.suggested.size, { rule: t(`rule_name_${rule.key}`) }) +
+          (skipped ? `\n${tn('note_skipped', skipped)}` : ''),
       );
       anchor = null;
       render();
@@ -252,8 +268,8 @@ export function createUi(extraStyles = ''): HTMLElement {
       const blocked = selected.size === 0 || !canSelect();
       archiveBtn.disabled = blocked;
       deleteBtn.disabled = blocked;
-      archiveBtn.textContent = selected.size ? `Archive ${selected.size}` : 'Archive';
-      deleteBtn.textContent = selected.size ? `Delete ${selected.size}…` : 'Delete…';
+      archiveBtn.textContent = selected.size ? t('archive_n', { n: selected.size }) : t('archive');
+      deleteBtn.textContent = selected.size ? t('delete_n', { n: selected.size }) : t('delete');
 
       // Loose chats first — they are the ordinary cleanup work — then one folder per project.
       const convs = conversations();
@@ -285,7 +301,7 @@ export function createUi(extraStyles = ''): HTMLElement {
                 // The range spans what the user can actually see, not the underlying
                 // inventory: with folders collapsed the two orders are different, and a
                 // range that swept up hidden rows would be a nasty surprise.
-                applyBulk(selectRange(visible, anchor, index, protectedBy), '');
+                applyBulk(selectRange(visible, anchor, index, protectedBy));
                 return;
               }
               on ? selected.add(c.id) : selected.delete(c.id);
@@ -332,13 +348,13 @@ export function createUi(extraStyles = ''): HTMLElement {
             if (chosenHere === g.ids.length) {
               activeRuleKey = null;
               for (const id of g.ids) selected.delete(id);
-              setNote(`Deselected ${plural(g.ids.length, 'chat')} in "${g.name}"`);
+              setNote(tn('note_deselected_in', g.ids.length, { name: g.name }));
               anchor = null;
               render();
             } else {
               // Chats in a project are protected, so choosing the folder by name is an
               // explicit override. The confirmation still spells that out before anything runs.
-              applyBulk({ ids: g.ids, skipped: 0 }, ` in "${g.name}"`);
+              applyBulk({ ids: g.ids, skipped: 0 }, g.name);
             }
           }),
         );
@@ -350,12 +366,12 @@ export function createUi(extraStyles = ''): HTMLElement {
 
       list.replaceChildren(...nodes);
       if (!convs.length) {
-        list.innerHTML = '<div class="cc-empty"><b>You’re all caught up</b>No chats left in this list.</div>';
+        list.replaceChildren(emptyState(t('empty_title'), t('empty_body')));
       }
     };
 
     allBtn.onclick = () => {
-      applyBulk(selectAll(conversations(), protectedBy), '');
+      applyBulk(selectAll(conversations(), protectedBy));
     };
     clearBtn.onclick = () => {
       if (!canSelect()) return;
@@ -370,16 +386,15 @@ export function createUi(extraStyles = ''): HTMLElement {
      * A saved batch we refuse to trust. Never resumed, never silently deleted: the user is
      * told what happened and discards it deliberately.
      */
-    function showRejectedBatch(reason: string) {
+    function showRejectedBatch(
+      reason: 'storage_unavailable' | 'invalid_record' | 'other_account',
+    ) {
       warn.hidden = false;
-      warn.replaceChildren(
-        document.createTextNode(
-          `A saved cleanup batch could not be verified and will not be resumed (${reason}) ` +
-            'Nothing was changed. Cleanup still works; discard the record to hide this. ',
-        ),
-      );
+      warn.replaceChildren(document.createTextNode(
+        `${t('batch_rejected', { reason: t(`batch_rejected_${reason}`) })} `,
+      ));
       const discard = document.createElement('button');
-      discard.textContent = 'Discard saved batch';
+      discard.textContent = t('discard_batch');
       discard.style.cssText =
         'background:none;border:none;color:#ffb782;text-decoration:underline;cursor:pointer;padding:0;font:inherit';
       discard.onclick = async () => {
@@ -391,7 +406,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         // Storage is gone (usually an extension update orphaned this page). Saying "discarded"
         // when the record is still there would be a lie the user discovers on the next open.
         discard.disabled = true;
-        discard.textContent = 'Could not discard — reload the page and try again';
+        discard.textContent = t('discard_failed');
       };
       warn.append(discard);
     }
@@ -400,10 +415,7 @@ export function createUi(extraStyles = ''): HTMLElement {
      * An interrupted batch is never resumed on its own — the user decides. Discarding only
      * forgets the record; it never undoes what already happened.
      */
-    const verificationDisclosure =
-      'To verify each result, Chat Cleanup downloads that conversation’s detail response from ' +
-      'ChatGPT. The response may contain message content; message content is not stored, analyzed ' +
-      'or sent to the developer.';
+    const verificationDisclosure = t('verification_disclosure');
 
     async function ensureDataConsent(): Promise<'allowed' | 'declined' | 'blocked'> {
       const stored = await readKeyState<unknown>(CONSENT_KEY);
@@ -413,16 +425,10 @@ export function createUi(extraStyles = ''): HTMLElement {
       }
       if (stored.value === CONSENT_VERSION) return 'allowed';
       const allowed = await confirmDialog(el, {
-        title: 'Allow access to your ChatGPT history?',
-        body:
-          'Chat Cleanup reads conversation titles, dates, pinned/Project status, your ChatGPT ' +
-          'account ID and session authentication to show and process your history. It stores ' +
-          'protected conversation IDs and unfinished batch titles/IDs in this Chrome profile.\n\n' +
-          'Data is sent only to ChatGPT, never to the developer. After you approve a batch, ' +
-          'verification may download conversation details containing messages; message content ' +
-          'is not stored or analyzed.',
-        ok: 'Allow and continue',
-        cancel: 'Close',
+        title: t('consent_title'),
+        body: t('consent_body'),
+        ok: t('consent_ok'),
+        cancel: t('close'),
         danger: false,
       }, (cancel) => { cancelReview = cancel; });
       cancelReview = null;
@@ -468,21 +474,19 @@ export function createUi(extraStyles = ''): HTMLElement {
         return;
       }
       if (!inventory || b.accountId !== inventory.accountId) {
-        showRejectedBatch('the saved batch belongs to a different ChatGPT account or workspace');
+        showRejectedBatch('other_account');
         return;
       }
       const settled = b.ops.length - left;
-      const verb = b.kind === 'archive' ? 'archiving' : 'deleting';
-      const when = b.startedAt ? ` from ${new Date(b.startedAt).toLocaleString()}` : '';
       const pending = b.ops.filter((o) => o.state !== 'done' && o.state !== 'failed');
       const resume = await reviewConfirmation({
-        title: `Resume ${verb} ${plural(left, 'conversation')}?`,
+        title: tn(`resume_${b.kind}_title`, left),
         body:
-          `An unfinished batch${when} was interrupted. ` +
-          `${settled} of ${b.ops.length} already finished and will not be repeated.\n\n` +
-          verificationDisclosure,
-        ok: `Resume ${left}`,
-        cancel: 'Not now',
+          t('resume_body', {
+            date: new Date(b.startedAt).toLocaleString(lang()), settled, total: b.ops.length,
+          }) + `\n\n${verificationDisclosure}`,
+        ok: t('resume_ok', { n: left }),
+        cancel: t('not_now'),
         danger: b.kind === 'remove',
         items: pending.map((op) => op.title || op.id),
       });
@@ -491,11 +495,9 @@ export function createUi(extraStyles = ''): HTMLElement {
         // separate, explicit action after the user has declined to resume.
         if (el.isConnected) {
           warn.hidden = false;
-          warn.replaceChildren(document.createTextNode(
-            'The unfinished batch was kept. Reopen the panel to resume it, or discard only its saved recovery record. ',
-          ));
+          warn.replaceChildren(document.createTextNode(`${t('batch_kept')} `));
           const discard = document.createElement('button');
-          discard.textContent = 'Discard saved batch';
+          discard.textContent = t('discard_batch');
           discard.style.cssText =
             'background:none;border:none;color:#ffb782;text-decoration:underline;cursor:pointer;padding:0;font:inherit';
           discard.onclick = async () => {
@@ -504,7 +506,7 @@ export function createUi(extraStyles = ''): HTMLElement {
               warn.textContent = '';
             } else {
               discard.disabled = true;
-              discard.textContent = 'Could not discard — reload the page and try again';
+              discard.textContent = t('discard_failed');
             }
           };
           warn.append(discard);
@@ -525,8 +527,10 @@ export function createUi(extraStyles = ''): HTMLElement {
 
     /** Appends an explicit warning when the user hand-picked protected conversations. */
     const withOverride = (body: string, picked: { id: string }[]) => {
-      const summary = protectionSummary(picked.map((p) => p.id), protectedBy);
-      return summary ? `${body}\n\nIncludes protected conversations: ${summary}.` : body;
+      const counts = protectionCounts(picked.map((p) => p.id), protectedBy);
+      if (!counts.length) return body;
+      const list = formatList(counts.map(([why, n]) => tn(`override_${why}`, n)));
+      return `${body}\n\n${t('override_note', { list })}`;
     };
 
     async function protectionsStillMatchReview(
@@ -547,9 +551,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       for (const item of newlyProtected) selected.delete(item.id);
       activeRuleKey = null;
       warn.hidden = false;
-      warn.textContent =
-        `${plural(newlyProtected.length, 'conversation')} became protected while you were ` +
-        'reviewing. They were removed from the selection; review the list again.';
+      warn.textContent = tn('became_protected', newlyProtected.length);
       refresh();
       return false;
     }
@@ -560,13 +562,9 @@ export function createUi(extraStyles = ''): HTMLElement {
       if (!picked.length) return;
       const manualAtReview = new Set(manual);
       const yes = await reviewConfirmation({
-        title: `Archive ${plural(picked.length, 'conversation')}?`,
-        body: withOverride(
-          'Archived chats stay in your account and can be restored from ChatGPT settings.\n\n' +
-            verificationDisclosure,
-          picked,
-        ),
-        ok: `Archive ${picked.length}`,
+        title: tn('archive_title', picked.length),
+        body: withOverride(`${t('archive_body')}\n\n${verificationDisclosure}`, picked),
+        ok: t('archive_n', { n: picked.length }),
         danger: false,
         items: picked.map((item) => item.title || item.id),
       });
@@ -581,12 +579,9 @@ export function createUi(extraStyles = ''): HTMLElement {
       if (!picked.length) return;
       const manualAtReview = new Set(manual);
       const yes = await reviewConfirmation({
-        title: `Delete ${plural(picked.length, 'conversation')} permanently?`,
-        body: withOverride(
-          `Deleted chats cannot be recovered.\n\n${verificationDisclosure}`,
-          picked,
-        ),
-        ok: `Delete ${picked.length}`,
+        title: tn('delete_title', picked.length),
+        body: withOverride(`${t('delete_body')}\n\n${verificationDisclosure}`, picked),
+        ok: t('delete_confirm_n', { n: picked.length }),
         danger: true,
         items: picked.map((item) => item.title || item.id),
       });
@@ -598,9 +593,7 @@ export function createUi(extraStyles = ''): HTMLElement {
     const restoreList = () => {
       reportOpen = false;
       queueView = null;
-      (el.querySelector('.cc-ft') as HTMLElement).innerHTML =
-        '<button class="cc-primary" disabled>Archive</button><button disabled>Delete…</button>';
-      const [a, d] = [...el.querySelectorAll('.cc-ft button')] as HTMLButtonElement[];
+      const [a, d] = footerButtons();
       a.onclick = archiveBtn.onclick;
       d.onclick = deleteBtn.onclick;
       archiveBtn = a;
@@ -633,18 +626,14 @@ export function createUi(extraStyles = ''): HTMLElement {
       // overwrite each other's progress and could send the same delete twice.
       if (batchInFlight) {
         warn.hidden = false;
-        warn.textContent =
-          'A cleanup is already running in this tab. Wait for it to finish or stop it first — ' +
-          'nothing was started twice.';
+        warn.textContent = t('already_running_here');
         return;
       }
       try {
         await assertAccountContext(accountId);
       } catch {
         warn.hidden = false;
-        warn.textContent =
-          'The ChatGPT account or workspace changed after review. Reload and review the list ' +
-          'again. Nothing was changed.';
+        warn.textContent = t('account_changed_review');
         return;
       }
       let leaseBusy = false;
@@ -677,7 +666,7 @@ export function createUi(extraStyles = ''): HTMLElement {
           }
         } catch (err) {
           warn.hidden = false;
-          warn.textContent = `Cleanup stopped after an unexpected error: ${String(err)}`;
+          warn.textContent = t('unexpected_error', { error: String(err) });
           await saveBatch({ kind, startedAt, accountId, ops: queue.ops });
         } finally {
           clearInterval(heartbeat);
@@ -690,9 +679,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       });
       if (!locked.acquired || leaseBusy) {
         warn.hidden = false;
-        warn.textContent =
-          'Another ChatGPT tab is already running a cleanup. Finish or stop it there, then ' +
-          'reopen this panel. Nothing was changed here.';
+        warn.textContent = t('other_tab_running');
       }
     }
 
@@ -731,7 +718,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       try {
         const [inv, saved, restored] = await Promise.all([
           listAll((loaded) => {
-            total.textContent = `Loading ${loaded} conversations…`;
+            total.textContent = tn('loading_count', loaded);
           }),
           loadProtected(),
           // Settles either way: a record we refuse to trust must not brick the panel.
@@ -745,12 +732,13 @@ export function createUi(extraStyles = ''): HTMLElement {
         if (!extensionAlive()) warnStorageLost();
         if (!inv.complete) {
           warn.hidden = false;
-          warn.textContent =
-            `ChatGPT returned a partial list. ${plural(inv.total, 'verified conversation')} ` +
-            `loaded; unavailable chats were excluded and cannot be selected. ` +
-            inv.issues.join(' ') +
-            (inv.unreadProjects.length ? ` Unread: ${inv.unreadProjects.join(', ')}.` : '') +
-            ' Close and reopen Chat Cleanup to retry.';
+          warn.textContent = [
+            tn('partial_list', inv.total),
+            ...inv.issues.map((issue) => t(`issue_${issue}`)),
+            ...(inv.unreadProjects.length
+              ? [t('partial_unread', { names: formatList(inv.unreadProjects) })] : []),
+            t('partial_retry'),
+          ].join(' ');
         }
         refresh();
       } catch (err) {
@@ -762,4 +750,13 @@ export function createUi(extraStyles = ''): HTMLElement {
   }
 
   return host;
+}
+
+function emptyState(title: string, body: string): HTMLElement {
+  const box = document.createElement('div');
+  box.className = 'cc-empty';
+  const heading = document.createElement('b');
+  heading.textContent = title;
+  box.append(heading, body);
+  return box;
 }

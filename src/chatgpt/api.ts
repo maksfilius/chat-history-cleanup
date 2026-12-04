@@ -337,6 +337,10 @@ export async function listProjectConversations(gizmoId: string, accountId?: stri
   throw new ApiError(422, 'project_page_limit_reached');
 }
 
+export type InventoryIssue =
+  | 'conflicting_protection' | 'page_limit' | 'missing_reported'
+  | 'conflicting_project' | 'project_unread' | 'project_list_unread';
+
 export interface Inventory {
   accountId: string;
   conversations: Conversation[];
@@ -344,8 +348,8 @@ export interface Inventory {
   total: number;
   /** False when a source could not be read to the end. Loaded records remain safe to review. */
   complete: boolean;
-  /** User-safe explanations for every detected gap. Never leave a partial read unexplained. */
-  issues: string[];
+  /** Every detected gap, as a code the UI words. Never leave a partial read unexplained. */
+  issues: InventoryIssue[];
   /** Projects whose conversations could not be fetched, by name. Surfaced to the user. */
   unreadProjects: string[];
   /** Projects that were read, so the panel can offer "select all chats in this project". */
@@ -396,7 +400,7 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
   const { accountId } = await getAccountContext(true);
   const seen = new Map<string, Conversation>();
   const unsafeIds = new Set<string>();
-  const issues = new Set<string>();
+  const issues = new Set<InventoryIssue>();
   const unreadProjects: string[] = [];
   const readProjects: Project[] = [];
 
@@ -418,7 +422,7 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
         // Never keep one arbitrary version of conflicting protection metadata.
         seen.delete(c.id);
         unsafeIds.add(c.id);
-        issues.add('Chats with conflicting protection metadata were excluded.');
+        issues.add('conflicting_protection');
       } else {
         seen.set(c.id, c);
       }
@@ -432,9 +436,9 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
       break;
     }
   }
-  if (!reachedFlatEnd) issues.add('The conversation history exceeded the supported page limit.');
+  if (!reachedFlatEnd) issues.add('page_limit');
   if (seen.size < reported) {
-    issues.add('ChatGPT did not return every conversation reported by the history list.');
+    issues.add('missing_reported');
   }
 
   // A project we cannot read is a hole in the inventory, never a silent omission.
@@ -448,7 +452,7 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
           if (prior && prior.projectId !== c.projectId) {
             seen.delete(c.id);
             unsafeIds.add(c.id);
-            issues.add('Chats with conflicting Project metadata were excluded.');
+            issues.add('conflicting_project');
             continue;
           }
           seen.set(c.id, c);
@@ -457,12 +461,11 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
         onProgress?.(seen.size);
       } catch {
         unreadProjects.push(project.name);
-        issues.add('Some Project conversations could not be read and were excluded.');
+        issues.add('project_unread');
       }
     }
   } catch {
-    unreadProjects.push('(project list unavailable)');
-    issues.add('The Project list could not be read, so Project conversations were excluded.');
+    issues.add('project_list_unread');
   }
 
   return {
