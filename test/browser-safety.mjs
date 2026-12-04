@@ -457,6 +457,68 @@ try {
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').checkVisibility()`), false);
     await snapshot('cleanup-paused');
     console.log('PASS: partial failure and Stop show truthful reports; archive success, reduced motion and empty list work');
+
+    // Safeguards that live in the panel's batch code, pinned before that code moves.
+    const writesBefore = await evaluate('writes.length');
+    const noProgress = `!testRoots.at(-1).querySelector('.cc-prog')`;
+    // "Not now" keeps the unfinished batch; Discard forgets only the record and sends nothing.
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Resume')`);
+    await click('.cc-cancel');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('was kept')`);
+    assert.equal(await evaluate(`mem.activeBatch.ops.filter(op => op.state === 'queued').length`), 2,
+      'Not now keeps the saved batch');
+    const savedBatch = await evaluate('mem.activeBatch');
+    await click('.cc-warn button');
+    assert.equal(await evaluate(`'activeBatch' in mem`), false, 'Discard removes the record');
+    assert.equal(await evaluate('writes.length'), writesBefore, 'declining and discarding send nothing');
+    // A saved batch from another account is refused, never offered, and kept until discarded.
+    await evaluate(`mem.activeBatch = ${JSON.stringify({ ...savedBatch, accountId: 'other-account' })}`);
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('different ChatGPT account')`);
+    assert.equal(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-dlg'))`), false);
+    assert.equal(await evaluate(`mem.activeBatch.accountId`), 'other-account');
+    await click('.cc-warn button');
+    assert.equal(await evaluate(`'activeBatch' in mem`), false);
+    // Protection added (e.g. in another tab) between review and confirmation stops the batch.
+    const firstId = '00000000-0000-4000-8000-000000000001';
+    await waitFor(`testRoots.at(-1).querySelectorAll('.cc-row').length === 4`);
+    await click('.cc-row input');
+    await click('.cc-ft button:last-child');
+    await evaluate(`mem.protectedChats = ['${firstId}']`);
+    await click('.cc-ok');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('became protected')`);
+    assert.equal(await evaluate('writes.length'), writesBefore, 'a newly protected chat is never sent');
+    assert.equal(await evaluate(noProgress), true);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sel').textContent`), '0 selected');
+    await evaluate('mem.protectedChats = []');
+    // A cleanup running in another tab (live lease) blocks this one before any write.
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelectorAll('.cc-row').length === 4`);
+    await evaluate(`mem.batchLease = { owner: 'another-tab', renewedAt: Date.now() }`);
+    await click('.cc-row input');
+    await click('.cc-ft button:last-child');
+    await click('.cc-ok');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('Another ChatGPT tab')`);
+    assert.equal(await evaluate('writes.length'), writesBefore, 'a held lease prevents every write');
+    assert.equal(await evaluate(noProgress), true);
+    assert.equal(await evaluate(`'activeBatch' in mem`), false, 'and nothing is recorded as started');
+    await evaluate('delete mem.batchLease');
+    // Declining the data-access disclosure closes the panel without reading history.
+    await evaluate(`delete mem.privacyConsentVersion; globalThis.listCalls = 0;
+      { const real = fetch; fetch = (path, init) => {
+        if (String(path).includes('/conversations?')) listCalls++; return real(path, init); }; }`);
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Allow access')`);
+    await click('.cc-cancel');
+    await waitFor(`!testRoots.at(-1).querySelector('.cc-root')`);
+    assert.equal(await evaluate('listCalls'), 0, 'no history request without consent');
+    assert.equal(await evaluate(`'privacyConsentVersion' in mem`), false);
+    console.log('PASS: Not now keeps and Discard forgets a batch; other-account record refused; protection changed during review, a held lease and declined consent all prevent action');
   }
 } finally {
   clearTimeout(deadline);
