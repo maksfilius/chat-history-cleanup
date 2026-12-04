@@ -32,6 +32,8 @@ WHAT YOU CAN DO
 • Select all eligible conversations at once
 • Find chats last active at least 30, 90, 180, or 365 days ago
 • Find untitled conversations
+• Search titles and filter by last-active dates or Project
+• Sort by date or title, select only what is shown, or invert the selection
 • Review the exact batch before anything changes
 • Bulk archive or permanently delete the selected chats
 • Stop an active batch and resume it after reloading the page
@@ -55,7 +57,7 @@ same action.
 HOW IT WORKS
 
 1. Open ChatGPT and click the Clean up button.
-2. Select conversations manually or filter them by last activity.
+2. Search, filter by last activity, or select conversations manually.
 3. Review the exact list of chats.
 4. Choose Archive or Delete and follow the visible progress.
 

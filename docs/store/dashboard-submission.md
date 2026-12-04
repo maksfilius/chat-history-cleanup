@@ -1,6 +1,6 @@
 # Chrome Web Store dashboard submission
 
-Use this checklist for version `0.2.0`. Keep these answers consistent with `listing.md` and
+Use this checklist for version `0.3.0`. Keep these answers consistent with `listing.md` and
 `PRIVACY.md`.
 
 ## 1. Package
@@ -8,13 +8,13 @@ Use this checklist for version `0.2.0`. Keep these answers consistent with `list
 - Open the existing published item `ldaeofnbfjlljghcfflkalndgfkdeahi`. On Package, choose
   **Upload New Package** and upload `chat-cleanup.zip`. Do not create a second Store item.
 - Confirm name: `Bulk Delete & Archive ChatGPT Chats — Chat Cleanup`.
-- Confirm version: `0.2.0`.
+- Confirm version: `0.3.0`.
 - Confirm the package declares only `storage` and `https://chatgpt.com/*`.
 
 Expected SHA-256:
 
 ```text
-414227752b0e3896916f69c4c697b7755d233789e7c743c44619ffa4461b72bf
+b94d68709dfb6457f08b723451367b512ef92b3d9d170d21b380e9e7fac1b8f6
 ```
 
 ## 2. Store listing

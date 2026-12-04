@@ -23,6 +23,10 @@ and prepared [permission request](docs/openai-permission-request.md).
 - Loads the complete flat history and conversations inside Projects.
 - Selects conversations manually, by range, all at once, or with deterministic age presets:
   30, 90, 180, or 365 days. An untitled rule is also available.
+- Searches titles and filters by last-active dates or Project; sorts by date or title. Bulk
+  selection and Invert act only on the chats shown, and the counter names selected chats that a
+  filter hides.
+- English UI strings live in `public/_locales/en/messages.json`, ready for translation.
 - Protects pinned chats, Project chats, manually protected chats, and records whose protection
   metadata is unknown from rule-based and global bulk selection.
 - Shows the exact titles in a review dialog before archive or permanent deletion.
