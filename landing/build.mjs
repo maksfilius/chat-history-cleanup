@@ -5,6 +5,7 @@ import { cpSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const panel = resolve(root, 'src/content/panel.ts');
+const batch = resolve(root, 'src/content/batch.ts');
 // Inline a symbol so the mark renders even when the demo is opened as a local file.
 const logo = readFileSync(resolve(root, 'public/branding/logo.svg'), 'utf8');
 const paths = logo.slice(logo.indexOf('>') + 1, logo.lastIndexOf('</svg>')).trim();
@@ -29,7 +30,7 @@ const result = await build({
         const target = resolve(args.resolveDir, args.path);
         // Use the exact production UI, selection, protection, queue and recovery modules.
         // Substitute only the platform boundaries in this separately built demo.
-        if (args.importer === panel && (
+        if ((args.importer === panel || args.importer === batch) && (
           target === resolve(root, 'src/chatgpt/api.ts') ||
           target === resolve(root, 'src/chatgpt/dom.ts')
         )) return { path: resolve(root, 'landing/environment.ts') };

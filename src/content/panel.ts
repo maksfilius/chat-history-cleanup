@@ -1,29 +1,20 @@
-import {
-  apiAdapterFor, asApiError, assertAccountContext, listAll, verify, type ApiError, type Inventory,
-} from '../chatgpt/api.ts';
-import { removeRow } from '../chatgpt/dom.ts';
+import { asApiError, listAll, type Inventory } from '../chatgpt/api.ts';
 import { allRules, ruleCount, type CleanupRule } from '../cleanup/filters.ts';
 import { dayEnd, dayStart, defaultFilter, isFiltered, SORT_KEYS, viewRows } from '../cleanup/view.ts';
-import { protectionCounts, protectionMap, type ProtectionReason } from '../cleanup/protections.ts';
+import { protectionMap, type ProtectionReason } from '../cleanup/protections.ts';
 import { invertSelection, projectGroups, selectAll, selectRange } from '../cleanup/selection.ts';
-import { extensionAlive, onKeyChange, readKeyState, writeKey } from '../storage/local.ts';
+import { extensionAlive, onKeyChange } from '../storage/local.ts';
 import { loadProtected, setProtected } from '../storage/protectedChats.ts';
-import { OperationQueue, type OpKind, type Operation, type QueueDeps } from '../queue/operationQueue.ts';
-import {
-  acquireLease, HEARTBEAT_MS, newOwnerId, releaseLease, renewLease, withExclusiveBatchLock,
-} from '../queue/lease.ts';
-import { clearBatch, loadRestorePoint, saveBatch } from '../queue/persistence.ts';
+import type { OpKind } from '../queue/operationQueue.ts';
+import { newOwnerId } from '../queue/lease.ts';
+import { clearBatch, loadRestorePoint } from '../queue/persistence.ts';
 import type { Conversation } from '../types/conversation.ts';
-import { confirmDialog } from './dialog.ts';
+import { batchController, type BatchShared } from './batch.ts';
 import { links, loadFailure } from './messages.ts';
 import { formatList, lang, t, tn } from '../i18n.ts';
 import { progressView } from './progress.ts';
 import { groupHeader, row } from './rows.ts';
 import { CSS } from './styles.ts';
-
-const CONSENT_KEY = 'privacyConsentVersion';
-const CONSENT_VERSION = 1;
-const FEEDBACK_KEY = 'feedback';
 
 /**
  * The user can select manually or start from a deterministic age/untitled rule. Rules never
@@ -61,15 +52,8 @@ export function createUi(extraStyles = ''): HTMLElement {
   root.innerHTML = `<style>${CSS}${extraStyles}</style><button class="cc-open"></button>`;
 
   const selected = new Set<string>();
-  /** Identifies this panel as a batch owner, so two tabs cannot run the same work. */
-  const ownerId = newOwnerId();
-  /**
-   * Guards the same page against itself. The lease stops a *different* tab, but closing and
-   * reopening the panel reuses this closure and its owner id, so the lease would happily be
-   * re-taken and a second worker would run over the first. This outlives an opening because it
-   * lives here rather than inside open().
-   */
-  let batchInFlight = false;
+  /** Outlives an opening: a batch keeps running after the panel is closed. */
+  const shared: BatchShared = { ownerId: newOwnerId(), inFlight: false };
   let inventory: Inventory | null = null;
 
   const openBtn = root.querySelector('.cc-open') as HTMLButtonElement;
@@ -195,15 +179,14 @@ export function createUi(extraStyles = ''): HTMLElement {
      * report the user has not dismissed yet, so every path checks this one flag.
      */
     let reportOpen = false;
-    let reviewing = false;
-    const canSelect = () => ready && !reportOpen && !reviewing && !batchInFlight;
+    const canSelect = () => ready && !reportOpen && !batch.reviewing && !shared.inFlight;
 
     /** Header and project chips. Never touches the list area. */
     const paintSummary = () => {
       total.textContent = tn('total_conversations', conversations().length);
       selCount.textContent = t('selected_count', { n: selected.size });
       summary.hidden = reportOpen;
-      summary.inert = reportOpen || reviewing;
+      summary.inert = reportOpen || batch.reviewing;
       const filtered = isFiltered(filter);
       const shownIds = new Set(visible.map((c) => c.id));
       const notShown = [...selected].filter((id) => !shownIds.has(id)).length;
@@ -570,16 +553,12 @@ export function createUi(extraStyles = ''): HTMLElement {
     };
 
     /**
-     * A saved batch we refuse to trust. Never resumed, never silently deleted: the user is
-     * told what happened and discards it deliberately.
+     * A warning about a saved batch, with the one control that forgets its record. Never
+     * resumed, never silently deleted: the user discards it deliberately.
      */
-    function showRejectedBatch(
-      reason: 'storage_unavailable' | 'invalid_record' | 'other_account',
-    ) {
+    function warnWithDiscard(text: string) {
       warn.hidden = false;
-      warn.replaceChildren(document.createTextNode(
-        `${t('batch_rejected', { reason: t(`batch_rejected_${reason}`) })} `,
-      ));
+      warn.replaceChildren(document.createTextNode(`${text} `));
       const discard = document.createElement('button');
       discard.textContent = t('discard_batch');
       discard.style.cssText =
@@ -597,188 +576,68 @@ export function createUi(extraStyles = ''): HTMLElement {
       };
       warn.append(discard);
     }
-
-    /**
-     * An interrupted batch is never resumed on its own — the user decides. Discarding only
-     * forgets the record; it never undoes what already happened.
-     */
-    const verificationDisclosure = t('verification_disclosure');
-
-    async function ensureDataConsent(): Promise<'allowed' | 'declined' | 'blocked'> {
-      const stored = await readKeyState<unknown>(CONSENT_KEY);
-      if (!stored.ok) {
-        warnStorageLost();
-        return 'blocked';
-      }
-      if (stored.value === CONSENT_VERSION) return 'allowed';
-      const allowed = await confirmDialog(el, {
-        title: t('consent_title'),
-        body: t('consent_body'),
-        ok: t('consent_ok'),
-        cancel: t('close'),
-        danger: false,
-      }, (cancel) => { cancelReview = cancel; });
-      cancelReview = null;
-      if (!allowed || !el.isConnected) return 'declined';
-      if (!(await writeKey(CONSENT_KEY, CONSENT_VERSION))) {
-        warnStorageLost();
-        return 'blocked';
-      }
-      return 'allowed';
-    }
-
-    async function reviewConfirmation(o: {
-      title: string;
-      body: string;
-      ok: string;
-      danger: boolean;
-      cancel?: string;
-      items: string[];
-    }): Promise<boolean> {
-      if (reviewing || batchInFlight || !el.isConnected) return false;
-      reviewing = true;
-      summary.inert = true;
-      list.inert = true;
-      archiveBtn.disabled = true;
-      deleteBtn.disabled = true;
-      const answer = await confirmDialog(el, o, (cancel) => { cancelReview = cancel; });
-      cancelReview = null;
-      reviewing = false;
-      list.inert = false;
-      if (el.isConnected && !reportOpen) render();
-      return answer && el.isConnected;
-    }
-
-    async function offerResume(b: {
-      kind: OpKind;
-      startedAt: number;
-      accountId: string;
-      ops: Operation[];
-    }) {
-      const left = b.ops.filter((o) => o.state !== 'done' && o.state !== 'failed').length;
-      if (left === 0) {
-        await clearBatch();
-        return;
-      }
-      if (!inventory || b.accountId !== inventory.accountId) {
-        showRejectedBatch('other_account');
-        return;
-      }
-      const settled = b.ops.length - left;
-      const pending = b.ops.filter((o) => o.state !== 'done' && o.state !== 'failed');
-      const resume = await reviewConfirmation({
-        title: tn(`resume_${b.kind}_title`, left),
-        body:
-          t('resume_body', {
-            date: new Date(b.startedAt).toLocaleString(lang()), settled, total: b.ops.length,
-          }) + `\n\n${verificationDisclosure}`,
-        ok: t('resume_ok', { n: left }),
-        cancel: t('not_now'),
-        danger: b.kind === 'remove',
-        items: pending.map((op) => op.title || op.id),
-      });
-      if (!resume) {
-        // Closing the panel or pressing Escape must never discard recovery state. Offer a
-        // separate, explicit action after the user has declined to resume.
-        if (el.isConnected) {
-          warn.hidden = false;
-          warn.replaceChildren(document.createTextNode(`${t('batch_kept')} `));
-          const discard = document.createElement('button');
-          discard.textContent = t('discard_batch');
-          discard.style.cssText =
-            'background:none;border:none;color:#ffb782;text-decoration:underline;cursor:pointer;padding:0;font:inherit';
-          discard.onclick = async () => {
-            if (await clearBatch()) {
-              warn.hidden = true;
-              warn.textContent = '';
-            } else {
-              discard.disabled = true;
-              discard.textContent = t('discard_failed');
-            }
-          };
-          warn.append(discard);
-        }
-        return;
-      }
-      await runQueue(
-        OperationQueue.restore(b.kind, b.ops, queueDeps(b.kind, b.startedAt, b.accountId)),
-        b.kind,
-        b.startedAt,
-        b.accountId,
-      );
-    }
+    const showRejectedBatch = (reason: 'storage_unavailable' | 'invalid_record' | 'other_account') =>
+      warnWithDiscard(t('batch_rejected', { reason: t(`batch_rejected_${reason}`) }));
 
     const chosen = () =>
       (inventory?.conversations ?? []).filter((c) => selected.has(c.id))
         .map((c) => ({ id: c.id, title: c.title }));
 
-    /** Appends an explicit warning when the user hand-picked protected conversations. */
-    const withOverride = (body: string, picked: { id: string }[]) => {
-      const counts = protectionCounts(picked.map((p) => p.id), protectedBy);
-      if (!counts.length) return body;
-      const list = formatList(counts.map(([why, n]) => tn(`override_${why}`, n)));
-      return `${body}\n\n${t('override_note', { list })}`;
-    };
+    const batch = batchController(shared, {
+      el,
+      inventory: () => inventory,
+      dropConversation: (id) => {
+        if (inventory) {
+          inventory = { ...inventory, conversations: inventory.conversations.filter((c) => c.id !== id) };
+        }
+      },
+      selected,
+      protectedBy: () => protectedBy,
+      manual: () => manual,
+      setManual: (ids) => { manual = ids; },
+      warn: (text, discard) => {
+        if (discard) return warnWithDiscard(text);
+        warn.hidden = false;
+        warn.textContent = text;
+      },
+      storageLost: warnStorageLost,
+      setCancelReview: (cancel) => { cancelReview = cancel; },
+      reviewStarted: () => {
+        summary.inert = true;
+        list.inert = true;
+        archiveBtn.disabled = true;
+        deleteBtn.disabled = true;
+      },
+      reviewEnded: () => {
+        list.inert = false;
+        if (el.isConnected && !reportOpen) render();
+      },
+      isReportOpen: () => reportOpen,
+      openReport: (kind: OpKind, ids: string[]) => {
+        reportOpen = true;
+        setNote('');
+        anchor = null;
+        const view = progressView(el, kind, ids.length, restoreList);
+        ids.forEach((id) => selected.delete(id));
+        paintSummary();
+        return view;
+      },
+      refresh,
+      refreshSummary,
+    });
 
-    async function protectionsStillMatchReview(
-      picked: { id: string }[],
-      manualAtReview: ReadonlySet<string>,
-    ): Promise<boolean> {
-      let latest: Set<string>;
-      try {
-        latest = await loadProtected();
-      } catch {
-        warnStorageLost();
-        return false;
-      }
-      const newlyProtected = picked.filter((item) =>
-        latest.has(item.id) && !manualAtReview.has(item.id));
-      manual = latest;
-      if (!newlyProtected.length) return true;
-      for (const item of newlyProtected) selected.delete(item.id);
-      warn.hidden = false;
-      warn.textContent = tn('became_protected', newlyProtected.length);
-      refresh();
-      return false;
-    }
-
-    archiveBtn.onclick = async () => {
+    /** Selection is the panel's; everything from review onwards is the batch controller's. */
+    const startBatch = (kind: OpKind) => {
       if (!canSelect() || !inventory) return;
       const picked = chosen();
       if (!picked.length) return;
-      const manualAtReview = new Set(manual);
-      const yes = await reviewConfirmation({
-        title: tn('archive_title', picked.length),
-        body: withOverride(`${t('archive_body')}\n\n${verificationDisclosure}`, picked),
-        ok: t('archive_n', { n: picked.length }),
-        danger: false,
-        items: picked.map((item) => item.title || item.id),
-      });
-      if (yes && await protectionsStillMatchReview(picked, manualAtReview)) {
-        await runBatch(picked, 'archive');
-      }
+      void batch.confirmAndRun(kind, picked);
     };
-
-    deleteBtn.onclick = async () => {
-      if (!canSelect() || !inventory) return;
-      const picked = chosen();
-      if (!picked.length) return;
-      const manualAtReview = new Set(manual);
-      const yes = await reviewConfirmation({
-        title: tn('delete_title', picked.length),
-        body: withOverride(`${t('delete_body')}\n\n${verificationDisclosure}`, picked),
-        ok: t('delete_confirm_n', { n: picked.length }),
-        danger: true,
-        items: picked.map((item) => item.title || item.id),
-      });
-      if (yes && await protectionsStillMatchReview(picked, manualAtReview)) {
-        await runBatch(picked, 'remove');
-      }
-    };
+    archiveBtn.onclick = () => startBatch('archive');
+    deleteBtn.onclick = () => startBatch('remove');
 
     const restoreList = () => {
       reportOpen = false;
-      queueView = null;
       const [a, d] = footerButtons();
       a.onclick = archiveBtn.onclick;
       d.onclick = deleteBtn.onclick;
@@ -789,152 +648,8 @@ export function createUi(extraStyles = ''): HTMLElement {
       else (el.querySelector('.cc-x') as HTMLButtonElement).focus();
     };
 
-    async function runBatch(picked: { id: string; title: string }[], kind: OpKind) {
-      if (!inventory) return;
-      const startedAt = Date.now();
-      const accountId = inventory.accountId;
-      await runQueue(
-        new OperationQueue(picked, kind, queueDeps(kind, startedAt, accountId)),
-        kind,
-        startedAt,
-        accountId,
-      );
-    }
-
-    /** Shared by a fresh batch and a resumed one, so both persist and report identically. */
-    async function runQueue(
-      queue: OperationQueue,
-      kind: OpKind,
-      startedAt: number,
-      accountId: string,
-    ) {
-      // One writer at a time across every tab. Two panels running the same restored batch would
-      // overwrite each other's progress and could send the same delete twice.
-      if (batchInFlight) {
-        warn.hidden = false;
-        warn.textContent = t('already_running_here');
-        return;
-      }
-      try {
-        await assertAccountContext(accountId);
-      } catch {
-        warn.hidden = false;
-        warn.textContent = t('account_changed_review');
-        return;
-      }
-      let leaseBusy = false;
-      const locked = await withExclusiveBatchLock(async () => {
-        if (!(await acquireLease(ownerId))) {
-          leaseBusy = true;
-          return;
-        }
-        batchInFlight = true;
-        const heartbeat = setInterval(() => {
-          void renewLease(ownerId).then((held) => {
-            if (!held) queue.stop(); // someone took over; stop rather than double-write
-          });
-        }, HEARTBEAT_MS);
-
-        reportOpen = true;
-        setNote('');
-        anchor = null;
-        const view = progressView(el, kind, queue.ops.length, restoreList);
-        queueView = view;
-        queue.ops.forEach((o) => selected.delete(o.id));
-        paintSummary();
-        view.onStop(() => queue.stop());
-        try {
-          await queue.run();
-          // Finalize storage while this queue still owns both locks, after every worker/save.
-          if (queue.pending === 0) await clearBatch();
-          else if (!(await saveBatch({ kind, startedAt, accountId, ops: queue.ops }))) {
-            warnStorageLost();
-          }
-        } catch (err) {
-          warn.hidden = false;
-          warn.textContent = t('unexpected_error', { error: String(err) });
-          await saveBatch({ kind, startedAt, accountId, ops: queue.ops });
-        } finally {
-          clearInterval(heartbeat);
-          await releaseLease(ownerId);
-          batchInFlight = false;
-        }
-        // Leave the report standing until the user dismisses it with "Back to list".
-        view.finish(queue.done, queue.failed, queue.haltedBy);
-        refreshSummary();
-        if (queue.done === queue.ops.length && !queue.haltedBy) void askForReview();
-      });
-      if (!locked.acquired || leaseBusy) {
-        warn.hidden = false;
-        warn.textContent = t('other_tab_running');
-      }
-    }
-
-    let queueView: { update: (ops: readonly Operation[]) => void } | null = null;
-
-    /**
-     * After the second fully successful batch, one quiet line in the report asks for a Store
-     * review. Either answer ends it for good. Never after a failure, a halt or a refusal, and
-     * silent when storage is unavailable.
-     */
-    async function askForReview() {
-      const stored = await readKeyState<unknown>(FEEDBACK_KEY);
-      if (!stored.ok) return;
-      const prior = stored.value && typeof stored.value === 'object'
-        ? stored.value as { successes?: unknown; dismissed?: unknown } : {};
-      if (prior.dismissed === true) return;
-      const successes = (Number.isSafeInteger(prior.successes) ? prior.successes as number : 0) + 1;
-      if (!(await writeKey(FEEDBACK_KEY, { successes, dismissed: false }))) return;
-      const result = el.querySelector('.cc-result');
-      if (successes < 2 || !result || !reportOpen) return;
-      const box = document.createElement('div');
-      box.className = 'cc-review';
-      const text = document.createElement('span');
-      text.textContent = t('review_prompt');
-      const rate = document.createElement('a');
-      rate.href = links.reviews;
-      rate.target = '_blank';
-      rate.rel = 'noopener noreferrer';
-      rate.textContent = t('review_rate');
-      const later = document.createElement('button');
-      later.textContent = t('not_now');
-      const done = () => {
-        box.remove();
-        void writeKey(FEEDBACK_KEY, { successes, dismissed: true });
-      };
-      rate.onclick = done;
-      later.onclick = done;
-      box.append(text, rate, later);
-      result.append(box);
-    }
-
-    function queueDeps(kind: OpKind, startedAt: number, accountId: string): QueueDeps {
-      return {
-        adapter: apiAdapterFor(accountId),
-        verify: (id) => verify(id, accountId),
-        concurrency: kind === 'remove' ? 2 : 1,
-        // Awaited before each write: an intent we could not record is one we could not tell
-        // from an unsent write on the next open, and the queue stops rather than risk that.
-        persist: (ops: readonly Operation[]) =>
-          saveBatch({ kind, startedAt, accountId, ops: [...ops] }),
-        onChange: (ops: readonly Operation[]) => {
-          queueView?.update(ops);
-          // The queue owns ordered persistence; UI writes could overwrite newer snapshots.
-        },
-        // Do not simulate a sidebar update for archive: detail confirmation can precede
-        // list visibility. Let ChatGPT render its own archive state; the report explains it.
-        onSettled: (id: string) => {
-          if (kind === 'remove') removeRow(id);
-          selected.delete(id);
-          if (inventory) {
-            inventory = { ...inventory, conversations: inventory.conversations.filter((c) => c.id !== id) };
-          }
-        },
-      };
-    }
-
     void (async () => {
-      const consent = await ensureDataConsent();
+      const consent = await batch.ensureDataConsent();
       if (consent === 'declined') closePanel();
       if (consent !== 'allowed') return;
       detachProtectionListener = onKeyChange('protectedChats', protectionChange);
@@ -952,7 +667,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         fillProjects(inv.projects);
         ready = true;
         if (restored.invalid) showRejectedBatch(restored.invalid);
-        else if (restored.batch) void offerResume(restored.batch);
+        else if (restored.batch) void batch.offerResume(restored.batch);
         if (!extensionAlive()) warnStorageLost();
         if (!inv.complete) {
           warn.hidden = false;
