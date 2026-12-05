@@ -43,6 +43,8 @@ export async function initialize() {
   // The landing contains fictional local data, so the production first-run data disclosure
   // does not apply to this demo surface.
   await writeKey('privacyConsentVersion', 1);
+  // Visitors have no earlier version to compare with.
+  await writeKey('newsSeen', '0.3.0');
 }
 
 export const visibleConversations = (): Conversation[] =>

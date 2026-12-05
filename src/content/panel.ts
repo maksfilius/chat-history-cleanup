@@ -3,13 +3,13 @@ import { AGE_PRESETS, olderThan, ruleCount, untitled } from '../cleanup/filters.
 import { defaultFilter, isFiltered, SORT_KEYS, viewRows } from '../cleanup/view.ts';
 import { protectionMap, type ProtectionReason } from '../cleanup/protections.ts';
 import { invertSelection, projectGroups, selectAll, selectRange } from '../cleanup/selection.ts';
-import { extensionAlive, onKeyChange } from '../storage/local.ts';
+import { extensionAlive, onKeyChange, readKeyState, writeKey } from '../storage/local.ts';
 import { loadProtected, setProtected } from '../storage/protectedChats.ts';
 import type { OpKind } from '../queue/operationQueue.ts';
 import { newOwnerId } from '../queue/lease.ts';
 import { clearBatch, loadRestorePoint } from '../queue/persistence.ts';
 import type { Conversation } from '../types/conversation.ts';
-import { batchController, type BatchShared } from './batch.ts';
+import { batchController, CONSENT_KEY, type BatchShared } from './batch.ts';
 import { links, loadFailure } from './messages.ts';
 import { formatList, formatNumber, lang, t, tn } from '../i18n.ts';
 import { progressView } from './progress.ts';
@@ -87,6 +87,7 @@ export function createUi(extraStyles = ''): HTMLElement {
     el.innerHTML = `
       <div class="cc-hd"><span class="cc-logo" aria-hidden="true">${logo}</span><b></b><a class="cc-help" target="_blank" rel="noopener noreferrer">${icons.help}</a><button type="button" class="cc-x">${icons.close}</button></div>
       <div class="cc-tabs" role="tablist"></div>
+      <div class="cc-news" role="note" hidden><span></span><button type="button"></button></div>
       <div class="cc-warn" hidden></div>
       <div class="cc-lhd"><label class="cc-allwrap"><input type="checkbox" class="cc-all" disabled><span class="cc-total"></span></label><select class="cc-sort"></select></div>
       <div class="cc-list"></div>
@@ -725,17 +726,46 @@ export function createUi(extraStyles = ''): HTMLElement {
     }
     paintTabs();
 
+    /**
+     * One line about what changed, once per announced release, for people who used an earlier
+     * version. A first run has nothing to compare with, so it only records the release.
+     */
+    async function whatsNew(returning: boolean) {
+      const seen = await readKeyState<unknown>(NEWS_KEY);
+      if (!seen.ok || seen.value === NEWS_RELEASE) return;
+      if (!returning) {
+        await writeKey(NEWS_KEY, NEWS_RELEASE);
+        return;
+      }
+      const news = el.querySelector('.cc-news') as HTMLElement;
+      const dismiss = news.querySelector('button') as HTMLButtonElement;
+      (news.querySelector('span') as HTMLElement).textContent = t('news_030');
+      dismiss.textContent = t('news_dismiss');
+      dismiss.onclick = () => {
+        news.hidden = true;
+        void writeKey(NEWS_KEY, NEWS_RELEASE);
+      };
+      news.hidden = false;
+    }
+
     void (async () => {
+      const prior = await readKeyState<unknown>(CONSENT_KEY);
+      const returning = prior.ok && prior.value !== undefined;
       const consent = await batch.ensureDataConsent();
       if (consent === 'declined') closePanel();
       if (consent !== 'allowed') return;
       detachProtectionListener = onKeyChange('protectedChats', protectionChange);
+      void whatsNew(returning);
       await loadSection(true);
     })();
   }
 
   return host;
 }
+
+/** The release the "what's new" line announces; bump it only when there is news to tell. */
+const NEWS_RELEASE = '0.3.0';
+const NEWS_KEY = 'newsSeen';
 
 function emptyState(title: string, body: string): HTMLElement {
   const box = document.createElement('div');

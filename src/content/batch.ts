@@ -13,7 +13,7 @@ import { confirmDialog } from './dialog.ts';
 import { links } from './messages.ts';
 import type { progressView } from './progress.ts';
 
-const CONSENT_KEY = 'privacyConsentVersion';
+export const CONSENT_KEY = 'privacyConsentVersion';
 const CONSENT_VERSION = 1;
 const FEEDBACK_KEY = 'feedback';
 

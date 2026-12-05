@@ -174,6 +174,13 @@ export const CSS = `
 .cc-ft .cc-primary:not(:disabled):hover,.cc-ft .cc-back:hover,.cc-dlg-btns .cc-ok:not(.cc-danger):hover{
  background:var(--cc-accent-hover);border-color:var(--cc-accent-hover)}
 
+.cc-news{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:var(--cc-accent-soft);
+ color:var(--cc-text-2);border-bottom:1px solid var(--cc-line);font-size:12px}
+.cc-news[hidden]{display:none}
+.cc-news span{flex:1;min-width:0}
+.cc-news button{flex:none;padding:3px 8px;border:1px solid var(--cc-accent-border);border-radius:6px;background:none;
+ color:var(--cc-accent-text);font:inherit;cursor:pointer}
+.cc-news button:hover{background:var(--cc-accent-soft-hover)}
 .cc-warn{padding:8px 14px;background:var(--cc-warn-bg);color:var(--cc-warn-fg);border-bottom:1px solid var(--cc-warn-edge)}
 .cc-warn[hidden]{display:none}
 .cc-dlg{position:absolute;inset:0;z-index:2;background:var(--cc-overlay);display:flex;align-items:center;justify-content:center;padding:20px}

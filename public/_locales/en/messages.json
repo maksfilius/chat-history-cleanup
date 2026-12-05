@@ -19,6 +19,8 @@
   "section_chats": { "message": "Chats", "description": "Tab with the ordinary ChatGPT history. Short." },
   "section_archive": { "message": "Archive", "description": "Tab with the chats archived in ChatGPT. Short." },
   "sections_aria": { "message": "Sections" },
+  "news_030": { "message": "New: an Archive tab to unarchive or delete archived chats, simpler filters and a light theme." },
+  "news_dismiss": { "message": "Got it" },
   "selected_count": { "message": "{n} selected", "description": "Number of selected chats. Short." },
   "select_all": { "message": "Select all", "description": "Button: select every chat that is not protected." },
   "select_shown": { "message": "Select {n} shown", "description": "Button: select the chats currently visible after search/filters (protected ones are skipped)." },

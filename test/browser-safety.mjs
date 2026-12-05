@@ -244,6 +244,8 @@ try {
     throw error;
   }
   assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-row").length'), 2);
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-news').hidden`), true, 'no news on a first run');
+  await waitFor(`mem.newsSeen === '0.3.0'`);
   assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').textContent`),
     /partial list.*2 verified conversations.*cannot be selected/i);
   assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-ftoggle').disabled`), false,
@@ -326,9 +328,14 @@ try {
     // A saved record we refuse to trust must not be resumed — and must not disable the panel
     // either. Refusing the record and refusing to work are different answers; a user cannot
     // reach chrome.storage, so an unusable record has to be dismissible from here.
-    await evaluate('mem.activeBatch = { version: 99 }');
+    await evaluate('mem.activeBatch = { version: 99 }; delete mem.newsSeen');
     await click('.cc-x');
     await click('.cc-open');
+    // A returning user (consent already given) sees the release line once, until dismissed.
+    await waitFor(`!testRoots.at(-1).querySelector('.cc-news').hidden`);
+    await click('.cc-news button');
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-news').hidden`), true);
+    await waitFor(`mem.newsSeen === '0.3.0'`);
     // Opening loads asynchronously; wait for the notice instead of assuming one tick suffices.
     await waitFor(`testRoots.at(-1).querySelector('.cc-warn').textContent.includes('could not be verified')`);
     assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').textContent`), /could not be verified/);

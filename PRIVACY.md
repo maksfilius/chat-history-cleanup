@@ -1,6 +1,6 @@
 # Privacy Policy — Chat Cleanup
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 ## Summary
 
@@ -17,22 +17,23 @@ The extension reads:
 
 - ChatGPT account/workspace ID and session authentication token;
 - conversation IDs, titles, creation/update dates, archive and pinned status, temporary-chat
-  status when present, and Project membership;
+  status when present, and Project membership, for your history and, when you open the Archive
+  tab, for your archived chats;
 - Project IDs and names;
 - full conversation detail responses after you confirm a batch, solely to verify the identity
-  and final archive/deletion state of each selected conversation.
+  and final archive/unarchive/deletion state of each selected conversation.
 
 A detail response can contain message content. Chat Cleanup does not inspect message text for
 classification, index it, retain it, or send it to the developer. The confirmation dialog repeats
-this disclosure before each archive/delete batch.
+this disclosure before each archive/unarchive/delete batch.
 
 ## How data is used and transmitted
 
-The data is used only to list cleanup candidates, apply protection rules, perform the actions you
+The data is used only to list your conversations and archived chats, apply protection rules, perform the actions you
 approve, verify their results, and recover an interrupted batch.
 
 Requests go only to `https://chatgpt.com` over HTTPS. They can include conversation or Project IDs,
-the requested archive/delete flag, the ChatGPT account ID, session cookies, and a bearer token.
+the requested archive/unarchive/delete flag, the ChatGPT account ID, session cookies, and a bearer token.
 Backend requests reject redirects. Requests made from the ChatGPT page may include its
 referrer according to the page’s browser policy. No ChatGPT data is transmitted to the
 extension developer or to another service.
@@ -45,6 +46,7 @@ The extension stores the following in `chrome.storage.local` for this Chrome pro
 - conversation IDs you manually protect;
 - temporary batch ownership information while a cleanup is running, to prevent overlapping batches;
 - a count of fully successful batches and whether you dismissed the one-time review request;
+- the release whose one-line "what's new" note you have seen;
 - for an unfinished batch: schema version, ChatGPT account/workspace ID, action type, start time,
   and each selected conversation's ID, title, state, attempt count, and optional error.
 
