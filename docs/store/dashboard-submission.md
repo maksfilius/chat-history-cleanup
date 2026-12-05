@@ -10,11 +10,13 @@ Use this checklist for version `0.3.0`. Keep these answers consistent with `list
 - Confirm name: `Bulk Delete & Archive ChatGPT Chats — Chat Cleanup`.
 - Confirm version: `0.3.0`.
 - Confirm the package declares only `storage` and `https://chatgpt.com/*`.
+- The package contains `_locales` for en, de, ja, ko, ru and zh_TW; the dashboard then offers
+  those languages for localized listings.
 
 Expected SHA-256:
 
 ```text
-d2f313bc8af9ae7cf0955845dee3622b28299cfb310313267d3ec2e51355a42c
+373bc444fc8404abf784f9906d0d0bb19f5c3b2e9e969363fcca3e4485381c76
 ```
 
 ## 2. Store listing
@@ -22,6 +24,8 @@ d2f313bc8af9ae7cf0955845dee3622b28299cfb310313267d3ec2e51355a42c
 - Primary language: `English`.
 - Category: `Productivity`.
 - Detailed description: copy the complete **Detailed description** section from `listing.md`.
+- Localized listings (de, ja, ko, ru, zh_TW): description from `listing-localized.md`. Name and
+  summary come from the package's `_locales` automatically. The English screenshots may be reused.
 - Store icon, if the dashboard asks for it: `public/icons/icon128.png`.
 - Screenshots, in order:
   1. `docs/store/assets/01-select-old-chats-1280x800.png`
@@ -31,27 +35,23 @@ d2f313bc8af9ae7cf0955845dee3622b28299cfb310313267d3ec2e51355a42c
 - Promo video: leave empty.
 - Marquee promo tile: leave empty.
 - Official URL: leave empty until the publisher controls a verified product domain.
-- Homepage URL: leave empty until the product landing page is current.
+- Homepage URL: `https://chatcleanup.com/` (deploy the updated `pages/` first).
 - Support URL: `https://github.com/maksfilius/chat-history-cleanup/issues`.
 - Contact email: `chatcleanup.support@gmail.com`.
 - Mature content: `No` / unchecked.
 
-The currently published short description is read from `manifest.json`:
+The short description comes from the package (`ext_description` in `_locales`):
 
 ```text
-Select, review, archive, or delete multiple ChatGPT chats safely. Protect important conversations and resume interrupted batches.
+Manage ChatGPT history safely: bulk delete, archive or unarchive chats, filter by age, protect important chats, review every action.
 ```
-
-For the next package, use the more search-oriented 128-character summary prepared in `listing.md`.
-Changing this summary requires a new package because it is part of the manifest. The expanded
-detailed description can be updated separately in the Store listing dashboard.
 
 ## 3. Privacy practices
 
 ### Single purpose
 
 ```text
-Chat Cleanup lets a user review and bulk-archive or bulk-delete conversations in their own ChatGPT history.
+Chat Cleanup lets a user review and bulk-archive, bulk-unarchive or bulk-delete conversations in their own ChatGPT history and archive.
 ```
 
 ### Permission justifications
@@ -65,7 +65,7 @@ Stores the disclosure-consent version, manually protected conversation IDs, and 
 Host access / `https://chatgpt.com/*`:
 
 ```text
-Runs the cleanup interface on chatgpt.com and sends user-approved list, archive, delete, and verification requests only to ChatGPT. The extension does not access any other website.
+Runs the Chat Cleanup panel on chatgpt.com and sends user-approved list, archive, unarchive, delete, and verification requests only to ChatGPT. The extension does not access any other website.
 ```
 
 ### Remote code
@@ -131,10 +131,11 @@ Prerequisite: Sign in to https://chatgpt.com/ with a reviewer-owned ChatGPT acco
 
 1. Open https://chatgpt.com/ and click the Clean up button in the lower-right corner.
 2. Review the data-access disclosure and click Allow and continue.
-3. Select conversations manually, with Select all, or with an age preset.
+3. Select conversations manually or with the list checkbox; the filters panel narrows the list by age, date, Project or untitled chats.
 4. Click Archive, review the exact titles and count, and confirm. Progress and the completion report remain visible. The report attributes archive confirmation to ChatGPT; its sidebar and Archived chats list may update later. Wait for the lists to update before repeating the action.
 5. To test deletion, select a disposable conversation, click Delete, review the permanent-action confirmation, and confirm.
 6. To test recovery, begin a batch with several disposable conversations, click Stop, reload the page, reopen Chat Cleanup, and choose Resume.
+7. To test the Archive tab, switch to Archive, select an archived disposable conversation, click Unarchive and confirm; it returns to the history. Delete is also available there.
 
 Pinned conversations, conversations inside Projects, manually protected conversations, and conversations with unknown protection metadata are excluded from automatic selection. A reviewer can still select a protected conversation explicitly; the confirmation identifies the override.
 
