@@ -9,7 +9,7 @@
     <title>Bulk Delete &amp; Archive ChatGPT Chats — Chat Cleanup for Chrome</title>
     <meta
       name="description"
-      content="Bulk delete or archive selected ChatGPT chats. Filter by last activity, review each batch, and skip protected chats by default. Free Chrome extension."
+      content="Bulk delete, archive or unarchive ChatGPT chats. Filter by last activity, review each batch, and skip protected chats by default. Free Chrome extension."
     />
 
     <!-- Swap these absolute URLs when the custom domain goes live. -->
@@ -20,7 +20,7 @@
     <meta property="og:title" content="Bulk delete and archive ChatGPT chats — safely" />
     <meta
       property="og:description"
-      content="Select multiple ChatGPT chats, filter by last activity, and review the exact batch before archiving or deleting. Free Chrome extension."
+      content="Select multiple ChatGPT chats, filter by last activity, review the exact batch, then archive, unarchive or delete. Free Chrome extension."
     />
     <meta property="og:image" content="https://chatcleanup.com/assets/shot-select.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -585,16 +585,16 @@
               <p>Move selected chats out of regular history without deleting them. Restore them from ChatGPT settings.</p>
             </div>
             <div class="card" data-reveal style="--d: 160ms">
-              <h3>Age filters</h3>
-              <p>Find eligible chats last active at least 30, 90, 180 or 365 days ago.</p>
+              <h3>Search and filters</h3>
+              <p>Search titles. Filter by last activity, a date range, Project or untitled chats.</p>
             </div>
             <div class="card" data-reveal style="--d: 80ms">
               <h3>Protected by default</h3>
               <p>Pinned chats, Project chats and your own marked chats stay out of bulk selection.</p>
             </div>
             <div class="card" data-reveal style="--d: 160ms">
-              <h3>Shift-click ranges</h3>
-              <p>Select a run of conversations the way you would in a file manager.</p>
+              <h3>Archive manager</h3>
+              <p>See every archived chat, unarchive several at once, or delete the ones you no longer need.</p>
             </div>
             <div class="card" data-reveal style="--d: 240ms">
               <h3>Resumable batches</h3>
@@ -685,8 +685,16 @@
             <details>
               <summary>What is the difference between archiving and deleting a ChatGPT chat?</summary>
               <div class="answer">
-                <p>Archiving moves a conversation out of regular history without deleting it. You can unarchive it in ChatGPT under Settings → Data controls → Archived chats. List updates may be delayed.</p>
+                <p>Archiving moves a conversation out of regular history without deleting it. You can unarchive it in ChatGPT under Settings → Data controls → Archived chats, or several at once in Chat Cleanup’s Archive tab. List updates may be delayed.</p>
                 <p>Deleting is permanent and cannot be undone. If you may need a conversation again, choose Archive.</p>
+              </div>
+            </details>
+
+            <details>
+              <summary>Can I unarchive many ChatGPT chats at once?</summary>
+              <div class="answer">
+                <p>Yes. Open Chat Cleanup and switch to the Archive tab. It lists every archived chat, including chats from Projects, with the same search and filters. Select the chats and choose Unarchive; after you confirm, they return to your history.</p>
+                <p>You can also permanently delete archived chats there. ChatGPT’s sidebar may take a few minutes to show unarchived chats.</p>
               </div>
             </details>
 
@@ -847,7 +855,7 @@
             "operatingSystem": "Chrome",
             "url": "https://chatcleanup.com/",
             "installUrl": "https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi",
-            "description": "Chrome extension that adds multi-select, age filters, bulk archive and bulk delete to ChatGPT conversation history, with pinned and Project chats protected and a review step before every destructive batch.",
+            "description": "Chrome extension that adds search, filters, bulk archive, bulk unarchive and bulk delete to ChatGPT conversation history and archive, with pinned and Project chats protected and a review step before every batch.",
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -908,7 +916,15 @@
                 "name": "What is the difference between archiving and deleting a ChatGPT chat?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Archiving moves a conversation out of regular history without deleting it. You can unarchive it in ChatGPT under Settings → Data controls → Archived chats. List updates may be delayed. Deleting is permanent and cannot be undone. If you may need a conversation again, choose Archive."
+                  "text": "Archiving moves a conversation out of regular history without deleting it. You can unarchive it in ChatGPT under Settings → Data controls → Archived chats, or several at once in Chat Cleanup’s Archive tab. List updates may be delayed. Deleting is permanent and cannot be undone. If you may need a conversation again, choose Archive."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I unarchive many ChatGPT chats at once?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Open Chat Cleanup and switch to the Archive tab. It lists every archived chat, including chats from Projects, with the same search and filters. Select the chats and choose Unarchive; after you confirm, they return to your history. You can also permanently delete archived chats there. ChatGPT’s sidebar may take a few minutes to show unarchived chats."
                 }
               },
               {

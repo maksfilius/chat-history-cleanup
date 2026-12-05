@@ -56,3 +56,49 @@ test('placeholders are filled once, so a title cannot expand another placeholder
   assert.equal(tn('total_conversations', 1), '1 conversation');
   assert.equal(tn('total_conversations', 1234), '1,234 conversations');
 });
+
+/**
+ * Translations: complete, the same placeholders as English, every plural form the language
+ * needs, nothing Chrome would mangle, and Store metadata within its limits.
+ */
+test('every translation is complete and structurally matches English', async () => {
+  const dirs = (await readdir(new URL('public/_locales/', root), { withFileTypes: true }))
+    .filter((d) => d.isDirectory() && d.name !== 'en').map((d) => d.name);
+  const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+  const plural = /_(zero|one|two|few|many|other)$/;
+  const bases = new Set(Object.keys(en).filter((k) => plural.test(k)).map((k) => k.replace(plural, '')));
+  for (const dir of dirs) {
+    const file = new URL(`public/_locales/${dir}/messages.json`, root);
+    const msgs = JSON.parse(await readFile(file, 'utf8')) as Record<string, { message: string }>;
+    const locale = dir.replace('_', '-');
+    assert.equal(msgs.locale?.message, locale, `${dir}: "locale" must be ${locale}`);
+    for (const key of Object.keys(msgs)) {
+      const base = key.replace(plural, '');
+      assert.ok(key in en || bases.has(base), `${dir}: unknown key ${key}`);
+      assert.ok(!msgs[key].message.includes('$'), `${dir}: "$" in ${key}`);
+      assert.ok(msgs[key].message.trim(), `${dir}: empty ${key}`);
+    }
+    for (const key of Object.keys(en)) {
+      if (plural.test(key)) continue;
+      assert.ok(key in msgs, `${dir}: missing ${key}`);
+      assert.equal(placeholders(msgs[key].message), placeholders(en[key].message), `${dir}: placeholders of ${key}`);
+    }
+    const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
+    for (const base of bases) {
+      const want = placeholders(en[`${base}_other`].message);
+      for (const form of categories) {
+        const key = `${base}_${form}`;
+        assert.ok(key in msgs, `${dir}: missing plural ${key}`);
+        // A form may drop {n} where the language spells the number out ("one"), never add others.
+        const got = placeholders(msgs[key].message).split(',').filter(Boolean);
+        for (const name of got) assert.ok(want.split(',').includes(name), `${dir}: ${key} adds {${name}}`);
+        if (form === 'other' || form === 'many' || form === 'few') {
+          assert.equal(placeholders(msgs[key].message), want, `${dir}: placeholders of ${key}`);
+        }
+      }
+    }
+    assert.ok(msgs.ext_name.message.length <= 75, `${dir}: ext_name too long`);
+    assert.ok(msgs.ext_name.message.includes('Chat Cleanup'), `${dir}: ext_name keeps the product name`);
+    assert.ok(msgs.ext_description.message.length <= 132, `${dir}: ext_description too long`);
+  }
+});

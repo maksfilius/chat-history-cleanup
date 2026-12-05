@@ -223,7 +223,7 @@ try {
         }
       },
     } });
-    globalThis.storeMemory = { privacyConsentVersion: 1 };
+    globalThis.storeMemory = { privacyConsentVersion: 1, newsSeen: '0.3.0' };
     globalThis.chrome = { runtime: { id: 'store-capture-extension' }, storage: { local: {
       get: async key => {
         if (key === null || key === undefined) return structuredClone(storeMemory);
