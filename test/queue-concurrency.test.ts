@@ -20,7 +20,7 @@ function harness() {
   const index = (id: string) => items.findIndex((item) => item.id === id);
   const adapter: ConversationAdapter = {
     name: 'fake', listVisibleConversations: async () => [],
-    archive: async (id) => { writes.push(id); await actions[index(id)].promise; },
+    archive: async (id) => { writes.push(id); await actions[index(id)].promise; }, unarchive: async (id) => { writes.push(id); await actions[index(id)].promise; },
     remove: async (id) => { writes.push(id); await actions[index(id)].promise; },
   };
   const verify = async (id: string) => { reads.push(id); return checks[index(id)].promise; };

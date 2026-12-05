@@ -1,4 +1,4 @@
-import { asApiError, listAll, type Inventory } from '../chatgpt/api.ts';
+import { asApiError, listAll, listArchived, type Inventory } from '../chatgpt/api.ts';
 import { AGE_PRESETS, olderThan, ruleCount, untitled } from '../cleanup/filters.ts';
 import { defaultFilter, isFiltered, SORT_KEYS, viewRows } from '../cleanup/view.ts';
 import { protectionMap, type ProtectionReason } from '../cleanup/protections.ts';
@@ -86,6 +86,7 @@ export function createUi(extraStyles = ''): HTMLElement {
     el.className = 'cc-root';
     el.innerHTML = `
       <div class="cc-hd"><span class="cc-logo" aria-hidden="true">${logo}</span><b></b><a class="cc-help" target="_blank" rel="noopener noreferrer">${icons.help}</a><button type="button" class="cc-x">${icons.close}</button></div>
+      <div class="cc-tabs" role="tablist"></div>
       <div class="cc-warn" hidden></div>
       <div class="cc-lhd"><label class="cc-allwrap"><input type="checkbox" class="cc-all" disabled><span class="cc-total"></span></label><select class="cc-sort"></select></div>
       <div class="cc-list"></div>
@@ -127,11 +128,16 @@ export function createUi(extraStyles = ''): HTMLElement {
     info.className = 'cc-ft-info';
     info.innerHTML = '<span class="cc-sel"></span><span class="cc-hidden" hidden></span><span class="cc-note" hidden></span>';
     const ft = el.querySelector('.cc-ft') as HTMLElement;
+    /** The panel's sections. Each lists one ChatGPT place; the primary action moves chats out. */
+    type Section = 'chats' | 'archive';
+    let section: Section = 'chats';
+    /** Archive moves a history chat away; unarchive brings an archived one back. */
+    const primaryKind = (): OpKind => (section === 'archive' ? 'unarchive' : 'archive');
     const footerButtons = () => {
       const archive = document.createElement('button');
       archive.className = 'cc-primary';
       archive.disabled = true;
-      archive.textContent = t('archive');
+      archive.textContent = t(primaryKind());
       const remove = document.createElement('button');
       remove.disabled = true;
       remove.textContent = t('delete');
@@ -150,6 +156,7 @@ export function createUi(extraStyles = ''): HTMLElement {
     const note = info.querySelector('.cc-note') as HTMLElement;
     const allBox = el.querySelector('.cc-all') as HTMLInputElement;
     const warn = el.querySelector('.cc-warn') as HTMLElement;
+    const tabs = el.querySelector('.cc-tabs') as HTMLElement;
     let [archiveBtn, deleteBtn] = footerButtons();
     let cancelReview: (() => void) | null = null;
     let detachProtectionListener = () => {};
@@ -210,10 +217,12 @@ export function createUi(extraStyles = ''): HTMLElement {
       const count = conversations().length;
       total.textContent = filtered
         ? t('shown_of', { shown: formatNumber(matching), total: formatNumber(count) })
-        : tn('total_conversations', count);
+        : tn(section === 'archive' ? 'total_archived' : 'total_conversations', count);
       selCount.textContent = t('selected_count', { n: selected.size });
       summary.hidden = reportOpen;
       lhd.hidden = reportOpen;
+      tabs.hidden = reportOpen;
+      tabs.inert = batch.reviewing;
       summary.inert = reportOpen || batch.reviewing;
       lhd.inert = reportOpen || batch.reviewing;
       const shownIds = new Set(visible.map((c) => c.id));
@@ -317,7 +326,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       const blocked = selected.size === 0 || !canSelect();
       archiveBtn.disabled = blocked;
       deleteBtn.disabled = blocked;
-      archiveBtn.textContent = selected.size ? t('archive_n', { n: selected.size }) : t('archive');
+      archiveBtn.textContent = selected.size ? t(`${primaryKind()}_n`, { n: selected.size }) : t(primaryKind());
       deleteBtn.textContent = selected.size ? t('delete_n', { n: selected.size }) : t('delete');
 
       const convs = conversations();
@@ -354,6 +363,7 @@ export function createUi(extraStyles = ''): HTMLElement {
               protectedBy: protectedBy.get(c.id),
               manual: manual.has(c.id),
               inGroup,
+              inArchive: section === 'archive',
             },
             (on, shift) => {
               if (!canSelect()) return;
@@ -427,7 +437,9 @@ export function createUi(extraStyles = ''): HTMLElement {
       }
 
       if (!convs.length) {
-        list.replaceChildren(emptyState(t('empty_title'), t('empty_body')));
+        list.replaceChildren(section === 'archive'
+          ? emptyState(t('empty_archive_title'), t('empty_archive_body'))
+          : emptyState(t('empty_title'), t('empty_body')));
       } else if (!rows.length) {
         const empty = emptyState(t('no_match_title'), t('no_match_body'));
         const reset = document.createElement('button');
@@ -593,7 +605,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       if (!picked.length) return;
       void batch.confirmAndRun(kind, picked);
     };
-    archiveBtn.onclick = () => startBatch('archive');
+    archiveBtn.onclick = () => startBatch(primaryKind());
     deleteBtn.onclick = () => startBatch('remove');
 
     const restoreList = () => {
@@ -608,28 +620,62 @@ export function createUi(extraStyles = ''): HTMLElement {
       else closeBtn.focus();
     };
 
-    void (async () => {
-      const consent = await batch.ensureDataConsent();
-      if (consent === 'declined') closePanel();
-      if (consent !== 'allowed') return;
-      detachProtectionListener = onKeyChange('protectedChats', protectionChange);
+    /** Section tabs. Two places to manage: ChatGPT's history and its archive. */
+    const tabButtons = (['chats', 'archive'] as const).map((key) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'cc-tab';
+      tab.dataset.section = key;
+      tab.setAttribute('role', 'tab');
+      tab.textContent = t(`section_${key}`);
+      tab.onclick = () => switchSection(key);
+      return tab;
+    });
+    tabs.setAttribute('aria-label', t('sections_aria'));
+    tabs.append(...tabButtons);
+    tabs.onkeydown = (event) => {
+      const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      const at = tabButtons.findIndex((b) => b.dataset.section === section);
+      // Not .click(): the root's trusted-event guard rightly drops synthetic clicks.
+      switchSection(tabButtons[(at + move + tabButtons.length) % tabButtons.length].dataset.section as Section);
+    };
+    const paintTabs = () => {
+      for (const tab of tabButtons) {
+        const on = tab.dataset.section === section;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      }
+      bar.search.placeholder = t(section === 'archive' ? 'search_archive_placeholder' : 'search_placeholder');
+    };
+
+    /** A load warning belongs to the list it describes; a batch warning outlives a switch. */
+    let loadWarning = false;
+    /** Only the latest load may install its result: switching tabs quickly must not mix lists. */
+    let loadSeq = 0;
+    async function loadSection(first: boolean) {
+      const seq = ++loadSeq;
+      const reading = section;
       try {
         const [inv, saved, restored] = await Promise.all([
-          listAll((loaded) => {
-            total.textContent = tn('loading_count', loaded);
+          (reading === 'archive' ? listArchived : listAll)((loaded) => {
+            if (seq === loadSeq) total.textContent = tn('loading_count', loaded);
           }),
           loadProtected(),
           // Settles either way: a record we refuse to trust must not brick the panel.
-          loadRestorePoint(),
+          first ? loadRestorePoint() : Promise.resolve(null),
         ]);
+        if (seq !== loadSeq || !el.isConnected) return;
         inventory = inv;
         manual = saved;
         bar.sync();
         ready = true;
-        if (restored.invalid) showRejectedBatch(restored.invalid);
-        else if (restored.batch) void batch.offerResume(restored.batch);
+        if (restored?.invalid) showRejectedBatch(restored.invalid);
+        else if (restored?.batch) void batch.offerResume(restored.batch);
         if (!extensionAlive()) warnStorageLost();
         if (!inv.complete) {
+          loadWarning = true;
           warn.hidden = false;
           warn.textContent = [
             tn('partial_list', inv.total),
@@ -641,10 +687,50 @@ export function createUi(extraStyles = ''): HTMLElement {
         }
         refresh();
       } catch (err) {
+        if (seq !== loadSeq) return;
         total.textContent = '';
+        loadWarning = true;
         warn.hidden = false;
         warn.textContent = loadFailure(asApiError(err));
       }
+    }
+
+    /** Another list: nothing selected carries over, and filters start fresh. */
+    function switchSection(next: Section) {
+      if (next === section || reportOpen || batch.reviewing || !el.isConnected) return;
+      section = next;
+      selected.clear();
+      anchor = null;
+      expanded.clear();
+      setFilter(defaultFilter());
+      setNote('');
+      if (loadWarning) {
+        warn.hidden = true;
+        warn.textContent = '';
+        loadWarning = false;
+      }
+      // Until the new list arrives nothing may be selected or acted on.
+      if (ready) ready = false;
+      inventory = null;
+      visible = [];
+      list.replaceChildren();
+      total.textContent = t('loading');
+      archiveBtn.textContent = t(primaryKind());
+      archiveBtn.disabled = true;
+      deleteBtn.disabled = true;
+      paintTabs();
+      paintSummary();
+      tabButtons.find((b) => b.dataset.section === next)?.focus({ preventScroll: true });
+      void loadSection(false);
+    }
+    paintTabs();
+
+    void (async () => {
+      const consent = await batch.ensureDataConsent();
+      if (consent === 'declined') closePanel();
+      if (consent !== 'allowed') return;
+      detachProtectionListener = onKeyChange('protectedChats', protectionChange);
+      await loadSection(true);
     })();
   }
 

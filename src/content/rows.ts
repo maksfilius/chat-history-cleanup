@@ -6,7 +6,7 @@ import { icons } from './icons.ts';
 
 export function row(
   c: Conversation,
-  st: { checked: boolean; protectedBy?: ProtectionReason; manual: boolean; inGroup?: boolean },
+  st: { checked: boolean; protectedBy?: ProtectionReason; manual: boolean; inGroup?: boolean; inArchive?: boolean },
   onToggle: (on: boolean, shift: boolean) => void,
   onLock: () => void,
 ): HTMLElement {
@@ -59,7 +59,7 @@ export function row(
   const reason = st.inGroup && st.protectedBy === 'project' ? undefined : st.protectedBy;
   const badges: string[] = [];
   if (reason) badges.push(reason);
-  if (c.archived) badges.push('archived');
+  if (c.archived && !st.inArchive) badges.push('archived'); // in the Archive tab it says nothing
   for (const b of badges) {
     const tag = document.createElement('span');
     // Every protection reason wears the same shield, so "bulk will not touch this" reads as one

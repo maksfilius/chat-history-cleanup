@@ -2,6 +2,16 @@ import type { OpKind, Operation } from '../queue/operationQueue.ts';
 import { t, tn } from '../i18n.ts';
 import { errorText, links } from './messages.ts';
 
+/** Result wording per operation. Archive and unarchive add a note: listings lag writes. */
+const WORDS = {
+  archive: { kicker: 'result_kicker_archive_done', stat: 'result_archived', complete: 'result_archive_complete',
+    partial: 'result_archive_partial', notice: ['notice_title', 'notice_body'] },
+  unarchive: { kicker: 'result_kicker_unarchive_done', stat: 'result_unarchived', complete: 'result_unarchive_complete',
+    partial: 'result_unarchive_partial', notice: ['notice_unarchive_title', 'notice_unarchive_body'] },
+  remove: { kicker: 'result_kicker_done', stat: 'result_deleted', complete: 'result_delete_complete',
+    partial: 'result_delete_partial', notice: null },
+} as const;
+
 /** Replaces the list with live batch progress; restores nothing — the caller re-renders. */
 export function progressView(host: HTMLElement, kind: OpKind, total: number, onBack: () => void) {
   const body = host.querySelector('.cc-list') as HTMLElement;
@@ -18,6 +28,7 @@ export function progressView(host: HTMLElement, kind: OpKind, total: number, onB
   const bar = el.querySelector('.cc-bar > i') as HTMLElement;
   const fails = el.querySelector('.cc-fail') as HTMLElement;
   let stopping = false;
+  const words = WORDS[kind];
 
   return {
     update(ops: readonly Operation[]) {
@@ -52,28 +63,28 @@ export function progressView(host: HTMLElement, kind: OpKind, total: number, onB
           ${complete ? '<path class="cc-check" d="m20 32 8 8 16-17"/>' : '<path d="M32 20v15m0 9h.01"/>'}
         </svg></div><p class="cc-result-kicker"></p>`;
       (result.querySelector('.cc-result-kicker') as HTMLElement).textContent =
-        t(complete ? (kind === 'archive' ? 'result_kicker_archive_done' : 'result_kicker_done')
+        t(complete ? words.kicker
           : left || haltedBy ? 'result_kicker_paused' : 'result_kicker_attention');
-      stat.textContent = tn(kind === 'archive' ? 'result_archived' : 'result_deleted', done);
+      stat.textContent = tn(words.stat, done);
       result.append(stat);
       const copy = document.createElement('p');
       copy.className = 'cc-result-copy';
       copy.textContent = complete
-        ? t(kind === 'archive' ? 'result_archive_complete' : 'result_delete_complete')
+        ? t(words.complete)
         : [
-          t(kind === 'archive' ? 'result_archive_partial' : 'result_delete_partial', { done, total }),
+          t(words.partial, { done, total }),
           ...(failed.length ? [t('result_failed', { n: failed.length })] : []),
           ...(left ? [t('result_left', { n: left })] : []),
         ].join(' ');
       result.append(copy);
-      if (kind === 'archive' && done > 0) {
+      if (words.notice && done > 0) {
         const notice = document.createElement('div');
         notice.className = 'cc-result-notice';
         notice.setAttribute('role', 'note');
         const heading = document.createElement('strong');
-        heading.textContent = t('notice_title');
+        heading.textContent = t(words.notice[0]);
         const detail = document.createElement('span');
-        detail.textContent = t('notice_body');
+        detail.textContent = t(words.notice[1]);
         notice.append(heading, detail);
         result.append(notice);
       }

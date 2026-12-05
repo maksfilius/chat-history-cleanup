@@ -188,11 +188,14 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
   /** Review the exact list, re-check protection, then run. The only way a batch starts. */
   async function confirmAndRun(kind: OpKind, picked: Picked[]) {
     const manualAtReview = new Set(ui.manual());
-    const yes = await reviewConfirmation(kind === 'archive'
+    const yes = await reviewConfirmation(kind !== 'remove'
       ? {
-        title: tn('archive_title', picked.length),
-        body: withOverride(`${t('archive_body')}\n\n${verificationDisclosure}`, picked),
-        ok: t('archive_n', { n: picked.length }),
+        title: tn(`${kind}_title`, picked.length),
+        // Restoring a chat cannot lose anything, so protection needs no override note there.
+        body: kind === 'unarchive'
+          ? `${t('unarchive_body')}\n\n${verificationDisclosure}`
+          : withOverride(`${t('archive_body')}\n\n${verificationDisclosure}`, picked),
+        ok: t(`${kind}_n`, { n: picked.length }),
         danger: false,
         items: picked.map((item) => item.title || item.id),
       }

@@ -261,6 +261,32 @@ try {
   assert.equal(await ui(`Boolean(root.querySelector('.cc-review'))`), false);
   assert.equal(await evaluate(`JSON.parse(sessionStorage.getItem('chat-cleanup-demo-v2:feedback')).dismissed`), true);
   assert.equal(await evaluate(`document.querySelector('#history-count').textContent`), '4');
+  // Archive tab: the archived chats, Unarchive as the primary action, nothing carried over.
+  await click('.cc-back');
+  await click('.cc-row:nth-child(1) input');
+  await click('.cc-tab[data-section="archive"]');
+  await waitUi(`root.querySelector('.cc-total').textContent === '26 archived chats'`);
+  assert.equal(await ui(`root.querySelector('.cc-tab[data-section="archive"]').getAttribute('aria-selected')`), 'true');
+  assert.equal(await ui(`root.querySelector('.cc-q').placeholder`), 'Search archived titles');
+  assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '0 selected', 'a selection never crosses sections');
+  assert.equal(await ui(`root.querySelectorAll('.cc-tag-info').length`), 0, 'no "archived" badge inside the archive');
+  await click('.cc-row:not(.cc-prot) input');
+  assert.equal(await ui(`root.querySelector('.cc-ft-btns .cc-primary').textContent`), 'Unarchive 1');
+  await click('.cc-ft-btns .cc-primary');
+  assert.equal(await ui(`root.querySelector('.cc-dlg h3').textContent`), 'Unarchive 1 conversation?');
+  assert.match(await ui(`root.querySelector('.cc-dlg p').textContent`), /^Unarchived chats return to your ChatGPT history\./);
+  assert.equal(await ui(`root.querySelector('.cc-ok').classList.contains('cc-danger')`), false);
+  await click('.cc-ok');
+  await waitUi(`root.querySelector('.cc-back') && root.querySelector('.cc-stat').textContent === '1 chat unarchived'`);
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-tabs:not([hidden])'))`), false, 'tabs step aside for the report');
+  await screenshot('desktop-unarchived');
+  await click('.cc-back');
+  assert.equal(await ui(`root.querySelector('.cc-total').textContent`), '25 archived chats');
+  // Arrow keys move between tabs, as in any tab list.
+  await ui(`root.querySelector('.cc-tab[aria-selected="true"]').focus()`);
+  await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+  await waitUi(`root.querySelector('.cc-total').textContent === '5 conversations'`);
+  assert.equal(await ui(`root.activeElement?.dataset.section`), 'chats');
   await click('.cc-x');
   await click('#reset-button');
   await click('#demo-prompt');
@@ -294,7 +320,7 @@ try {
   assert.equal(await ui(`root.querySelector('.cc-root').getBoundingClientRect().right <= innerWidth`), true);
   assert.deepEqual(failures, []);
   assert.equal(requests.some(url => /^https?:/.test(url)), false);
-  console.log('PASS: search, header checkbox, not-shown counter, menu invert/clear, filters never select, chip removal, Escape order, no horizontal overflow, no-match reset, review prompt; shared product panel/dialogs, manual/pinned/project protection, shift selection, archive/delete, Stop, persisted recovery, result/Back to list, desktop/mobile and no external requests');
+  console.log('PASS: search, header checkbox, not-shown counter, menu invert/clear, filters never select, chip removal, Escape order, no horizontal overflow, no-match reset, review prompt; shared product panel/dialogs, manual/pinned/project protection, shift selection, archive/delete, Archive tab with unarchive, Stop, persisted recovery, result/Back to list, desktop/mobile and no external requests');
 
 } finally {
   clearTimeout(deadline);

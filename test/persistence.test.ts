@@ -103,7 +103,7 @@ test('a resume never repeats a write whose outcome the server already shows', as
   const adapter: ConversationAdapter = {
     name: 'fake',
     listVisibleConversations: async () => [],
-    archive: async () => {},
+    archive: async () => {}, unarchive: async () => {},
     remove: async (id) => void calls.push(id),
   };
   await saveBatch({
@@ -130,7 +130,7 @@ test('a dispatched write that provably did NOT land is sent, once', async () => 
   const adapter: ConversationAdapter = {
     name: 'fake',
     listVisibleConversations: async () => [],
-    archive: async () => {},
+    archive: async () => {}, unarchive: async () => {},
     remove: async (id) => void calls.push(id),
   };
   await saveBatch({ kind: 'remove', startedAt: 1, accountId, ops: [op('c', 'running')] });
@@ -153,7 +153,7 @@ test('a dispatched write with an unknowable outcome is reported, never repeated'
   const adapter: ConversationAdapter = {
     name: 'fake',
     listVisibleConversations: async () => [],
-    archive: async () => {},
+    archive: async () => {}, unarchive: async () => {},
     remove: async (id) => void calls.push(id),
   };
   await saveBatch({ kind: 'remove', startedAt: 1, accountId, ops: [op('c', 'running')] });
@@ -169,13 +169,16 @@ test('a dispatched write with an unknowable outcome is reported, never repeated'
   assert.match(q.failed[0].error!, /^unresolved:/);
 });
 
-test('already deleted satisfies delete, but must never be reported as archived', async () => {
+test('already deleted satisfies delete, but must never be reported as archived or unarchived', async () => {
   // Deleting an already-deleted chat, and archiving one that someone deleted elsewhere.
-  for (const kind of ['remove', 'archive'] as const) {
+  for (const kind of ['remove', 'archive', 'unarchive'] as const) {
     const adapter: ConversationAdapter = {
       name: 'fake',
       listVisibleConversations: async () => [],
       archive: async () => {
+        throw new ApiError(404, 'conversation_deleted');
+      },
+      unarchive: async () => {
         throw new ApiError(404, 'conversation_deleted');
       },
       remove: async () => {
@@ -189,7 +192,8 @@ test('already deleted satisfies delete, but must never be reported as archived',
     });
     await q.run();
     assert.equal(q.done, kind === 'remove' ? 1 : 0);
-    assert.equal(q.failed.length, kind === 'archive' ? 1 : 0);
+    assert.equal(q.failed.length, kind === 'remove' ? 0 : 1);
+    if (kind !== 'remove') assert.equal(q.failed[0].error, `deleted_not_${kind}d`);
   }
 });
 
@@ -212,4 +216,19 @@ test('storage works normally while the extension context is alive', async () => 
   assert.deepEqual(await loadProtected(), new Set(['x']));
   assert.equal(await setProtected('x', false).then((r) => r.saved), true);
   assert.deepEqual(await loadProtected(), new Set());
+});
+
+test('an unarchive batch round-trips; a kind the extension does not know is refused', async () => {
+  const mem = stubStorage();
+  const unarchiveOp = { ...op('u', 'queued', 0), kind: 'unarchive' as const };
+  assert.equal(await saveBatch({ kind: 'unarchive', startedAt: 1, accountId, ops: [unarchiveOp] }), true);
+  const loaded = await loadBatch();
+  assert.equal(loaded?.kind, 'unarchive');
+  assert.equal(loaded?.ops[0].kind, 'unarchive');
+  // Mixed kinds, or a kind from a future version, must not be restored.
+  const saved = mem.activeBatch as { kind: string; ops: { kind: string }[] };
+  mem.activeBatch = { ...saved, ops: [{ ...saved.ops[0], kind: 'archive' }] };
+  await assert.rejects(loadBatch(), /Invalid or unsupported saved batch/);
+  mem.activeBatch = { ...saved, kind: 'move', ops: [{ ...saved.ops[0], kind: 'move' }] };
+  await assert.rejects(loadBatch(), /Invalid or unsupported saved batch/);
 });

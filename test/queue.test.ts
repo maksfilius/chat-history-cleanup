@@ -17,7 +17,7 @@ function fakeAdapter(script: Record<string, () => Promise<void>> = {}): Conversa
     calls.push(id);
     await (script[id] ?? (async () => {}))();
   };
-  return { name: 'fake', calls, listVisibleConversations: async () => [], archive: act, remove: act };
+  return { name: 'fake', calls, listVisibleConversations: async () => [], archive: act, unarchive: act, remove: act };
 }
 
 test('happy path: every op runs once and is confirmed', async () => {
@@ -270,4 +270,52 @@ test('a write that threw is still reconciled before it is ever re-sent', async (
   await q.run();
   assert.equal(q.done, 1);
   assert.ok(reads >= 2, 'the throwing write must be reconciled, then verified');
+});
+
+test('unarchive calls only unarchive and is confirmed only by is_archived false', async () => {
+  const calls: string[] = [];
+  const adapter: ConversationAdapter = {
+    name: 'fake', listVisibleConversations: async () => [],
+    archive: async (id) => { calls.push(`archive:${id}`); },
+    unarchive: async (id) => { calls.push(`unarchive:${id}`); },
+    remove: async (id) => { calls.push(`remove:${id}`); },
+  };
+  const ok = new OperationQueue(items(2), 'unarchive', {
+    adapter, verify: async () => ({ state: 'present', archived: false }), sleep: noSleep,
+  });
+  await ok.run();
+  assert.equal(ok.done, 2);
+  assert.deepEqual(calls, ['c0', 'c1'].map((c) => `unarchive:${chatId(c)}`));
+
+  calls.length = 0;
+  const stuck = new OperationQueue(items(1), 'unarchive', {
+    adapter, verify: async () => ({ state: 'present', archived: true }), sleep: noSleep,
+  });
+  await stuck.run();
+  assert.equal(stuck.done, 0);
+  assert.equal(stuck.failed[0].error, 'no_effect:unarchive');
+  assert.equal(calls.length, MAX_ATTEMPTS);
+});
+
+test('settledOk keeps archive and unarchive apart', () => {
+  assert.equal(settledOk('archive', { state: 'present', archived: true }), true);
+  assert.equal(settledOk('archive', { state: 'present', archived: false }), false);
+  assert.equal(settledOk('unarchive', { state: 'present', archived: false }), true);
+  assert.equal(settledOk('unarchive', { state: 'present', archived: true }), false);
+  assert.equal(settledOk('unarchive', { state: 'deleted' }), false);
+  assert.equal(settledOk('unarchive', { state: 'present' }), false, 'an unknown flag proves nothing');
+});
+
+test('a lost unarchive response is reconciled by reading, not resent, when it already landed', async () => {
+  let reads = 0;
+  const adapter = fakeAdapter({ c0: async () => { throw new ApiError(502); } });
+  const q = new OperationQueue(items(1), 'unarchive', {
+    adapter,
+    verify: async () => { reads++; return { state: 'present', archived: false }; },
+    sleep: noSleep,
+  });
+  await q.run();
+  assert.equal(q.done, 1);
+  assert.equal(adapter.calls.length, 1, 'no second write');
+  assert.equal(reads, 1);
 });

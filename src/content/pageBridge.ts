@@ -10,7 +10,7 @@ import { isConversationId } from '../types/identifiers.ts';
  * working competitor. The precise server-side cause still needs a controlled live regression;
  * execution world alone does not prove that Chrome sends a different Origin header.
  *
- * Only archiving goes through here, deliberately. Any script on the page can post to this
+ * Only archiving and unarchiving go through here, deliberately. Any script on the page can post to this
  * bridge, so whatever it exposes is exposed to chatgpt.com itself; archiving is reversible from
  * ChatGPT's own settings, and deleting is not. Deleting stays in the isolated world, where it
  * works and where the page cannot reach it.
@@ -26,7 +26,7 @@ const TIMEOUT_MS = 18_000;
 
 interface Request {
   channel: typeof CHANNEL;
-  type: 'archive';
+  type: 'archive' | 'unarchive';
   requestId: string;
   id: string;
   accountId: string;
@@ -39,7 +39,7 @@ const validAccountId = (value: unknown): value is string =>
 
 const isRequest = (value: unknown): value is Request => {
   const m = value as Partial<Request> | null;
-  return !!m && m.channel === CHANNEL && m.type === 'archive' &&
+  return !!m && m.channel === CHANNEL && (m.type === 'archive' || m.type === 'unarchive') &&
     typeof m.requestId === 'string' && m.requestId.length > 0 && m.requestId.length <= 64 &&
     isConversationId(m.id) && validAccountId(m.accountId);
 };
@@ -53,7 +53,9 @@ const failure = async (res: Response): Promise<Outcome> => {
     retryAfterMs: Number.isFinite(delay) ? Math.max(0, Math.min(delay, 300_000)) : undefined };
 };
 
-async function archive(id: string, accountId: string, signal: AbortSignal, retried = false): Promise<Outcome> {
+async function archive(
+  id: string, accountId: string, archived: boolean, signal: AbortSignal, retried = false,
+): Promise<Outcome> {
   const session = await pageFetch('/api/auth/session', {
     credentials: 'include', cache: 'no-store', redirect: 'error', signal,
   });
@@ -77,9 +79,9 @@ async function archive(id: string, accountId: string, signal: AbortSignal, retri
     signal,
     headers: { Authorization: `Bearer ${token}`, 'ChatGPT-Account-ID': accountId,
       'Content-Type': 'application/json' },
-    body: JSON.stringify({ is_archived: true }),
+    body: JSON.stringify({ is_archived: archived }),
   });
-  if (res.status === 401 && !retried) return archive(id, accountId, signal, true);
+  if (res.status === 401 && !retried) return archive(id, accountId, archived, signal, true);
   if (!res.ok) return failure(res);
   const result = await res.json().catch(() => null);
   if (result?.success !== true) return { ok: false, status: 422, code: 'invalid_write_response' };
@@ -91,12 +93,12 @@ async function archive(id: string, accountId: string, signal: AbortSignal, retri
 window.addEventListener('message', (event: MessageEvent) => {
   // Same-window only: a message from a frame or another origin is not ours.
   if (event.source !== window || event.origin !== window.location.origin || !isRequest(event.data)) return;
-  const { requestId, id, accountId } = event.data;
+  const { requestId, id, accountId, type } = event.data;
   const reply = (result: Outcome) =>
     window.postMessage({ channel: CHANNEL, type: 'result', requestId, ...result }, '/');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  archive(id, accountId, controller.signal)
+  archive(id, accountId, type === 'archive', controller.signal)
     .then(reply, () => reply({ ok: false, status: 0,
       code: controller.signal.aborted ? 'request_timeout' : 'bridge_error' }))
     .finally(() => clearTimeout(timer));

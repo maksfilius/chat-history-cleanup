@@ -54,6 +54,17 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] The review prompt appears only after the second fully successful batch, never after a
       failure or Stop, and either answer hides it for good.
 
+## Archive (0.3.0)
+
+- [ ] The Archive tab lists exactly ChatGPT's archived chats (compare the count with Settings → Data
+      controls → Archived chats), Project chats included and grouped; no "archived" badge inside it.
+- [ ] Switching tabs clears the selection and filters; a partial-list warning belongs to its tab.
+- [ ] Arrow keys move between tabs; tabs are hidden during a batch report.
+- [ ] Unarchive: the dialog lists the exact chats, is not red, and after reload the chats are in the
+      history and gone from the archive. Record IDs and timestamps; restore nothing twice.
+- [ ] Delete from the Archive tab uses the permanent-deletion dialog and verifies `conversation_deleted`.
+- [ ] An interrupted unarchive batch offers "Resume unarchiving" after reload, in the same account only.
+
 ## Selection and review
 
 - [ ] Individual, Shift-range, Clear, Select all, and Project-group selection behave as labelled.

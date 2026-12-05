@@ -75,7 +75,7 @@ test('a write is never sent before the intent is durably recorded', async () => 
   const adapter: ConversationAdapter = {
     name: 'fake',
     listVisibleConversations: async () => [],
-    archive: async () => {},
+    archive: async () => {}, unarchive: async () => {},
     remove: async () => void order.push('write'),
   };
   const q = new OperationQueue([{ id: chatId(1), title: 't' }], 'remove', {
@@ -97,7 +97,7 @@ test('work stops when the intent cannot be recorded, instead of writing blindly'
   const adapter: ConversationAdapter = {
     name: 'fake',
     listVisibleConversations: async () => [],
-    archive: async () => {},
+    archive: async () => {}, unarchive: async () => {},
     remove: async (id) => void calls.push(id),
   };
   const q = new OperationQueue(

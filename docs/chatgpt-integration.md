@@ -1,5 +1,34 @@
 # ChatGPT Integration Notes
 
+## 2026-12-05 — Archive listing spike (read-only, live account)
+
+Read-only probe on the publisher's logged-in account; no write was sent and no title or message
+content was recorded, only counts, flags and field names.
+
+```text
+GET /backend-api/conversations?offset&limit=28&order=updated&is_archived=true
+```
+
+- Same response shape as the history listing: `{ items, total, limit, offset }`, same item fields
+  (`mapping` and `snippet` are null). Every item has `is_archived: true`. `VERIFIED`
+- 96 archived conversations over four pages (28/28/28/12); all IDs unique, pages disjoint. `VERIFIED`
+- `total` is **not a count**: while more pages exist it reads `offset + items + 1` (29, 57, 85),
+  and only the final short page reports the true number (96). The history listing behaves the same
+  (limit 3 → total 4). The short page remains the only end marker, as `readListing` already does.
+- Project chats **are** included (`gizmo_id: g-p-…`), unlike the history listing, so the archive
+  needs no per-project reads; Projects are fetched only for folder names.
+- Pin fields are present and null (`is_starred: null`, `pinned_time: null`) → read as not pinned.
+
+Implementation: `listArchived()` reuses the history pager with `is_archived=true` and drops any
+item not flagged archived. `unarchive` is the archive write with `{ "is_archived": false }`, sent
+through the same MAIN-world bridge (reversible, so exposing it to page scripts adds no risk) and
+confirmed only by the detail endpoint reporting `is_archived: false`. Deleting an archived chat
+uses the existing isolated-world delete (earlier spike: archived → deleted → `conversation_deleted`).
+
+**Still to verify live before release (needs the publisher's go-ahead and disposable chats):**
+unarchive of an archived disposable chat through the exact ZIP, its detail confirmation, history
+visibility after reload, and deleting an archived disposable chat from the Archive tab.
+
 ## 2026-09-08 — deletion throughput investigation
 
 The user reports more than 90 seconds for 22 deletions (over 4 seconds per chat).

@@ -48,6 +48,22 @@ export async function initialize() {
 export const visibleConversations = (): Conversation[] =>
   conversations.filter((chat) => !chat.deleted && !chat.archived).map((chat) => ({ ...chat }));
 
+const inventoryOf = (list: Conversation[]): Inventory => ({
+  conversations: list,
+  total: list.length,
+  complete: true,
+  issues: [],
+  unreadProjects: [],
+  projects,
+  accountId: DEMO_ACCOUNT_ID,
+});
+
+export async function listArchived(onProgress?: (loaded: number) => void): Promise<Inventory> {
+  const archived = conversations.filter((chat) => !chat.deleted && chat.archived).map((chat) => ({ ...chat }));
+  onProgress?.(archived.length);
+  return inventoryOf(archived);
+}
+
 export async function listAll(onProgress?: (loaded: number) => void): Promise<Inventory> {
   const visible = visibleConversations();
   onProgress?.(visible.length);
@@ -66,15 +82,15 @@ export async function assertAccountContext(expectedAccountId: string) {
   if (expectedAccountId !== DEMO_ACCOUNT_ID) throw new ApiError(409, 'account_changed');
 }
 
-async function act(id: string, kind: 'archive' | 'remove') {
+async function act(id: string, kind: 'archive' | 'unarchive' | 'remove') {
   const chat = conversations.find((item) => item.id === id);
   if (!chat) throw new ApiError(404, 'conversation_not_found');
   if (chat.deleted) throw new ApiError(404, 'conversation_deleted');
   activeRequests++;
   try {
     await delay();
-    if (kind === 'archive') chat.archived = true;
-    else chat.deleted = true;
+    if (kind === 'remove') chat.deleted = true;
+    else chat.archived = kind === 'archive';
     await writeKey('conversations', conversations);
     // The fictional platform owns archive sidebar updates, as ChatGPT now does in production.
     if (kind === 'archive') removeRow(id);
@@ -85,6 +101,7 @@ export const apiAdapter: ConversationAdapter = {
   name: 'fictional-demo',
   listVisibleConversations: async () => visibleConversations(),
   archive: (id) => act(id, 'archive'),
+  unarchive: (id) => act(id, 'unarchive'),
   remove: (id) => act(id, 'remove'),
 };
 

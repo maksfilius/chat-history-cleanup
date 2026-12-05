@@ -17,7 +17,7 @@ const b = chatId('B');
 const item = (id = a) => ({ id, title: '<img src=x onerror=alert(1)>' });
 const operation = (id = a): Operation => ({ ...item(id), kind: 'remove', state: 'queued', attempts: 0 });
 const adapter: ConversationAdapter = {
-  name: 'synthetic', listVisibleConversations: async () => [], archive: async () => {}, remove: async () => {},
+  name: 'synthetic', listVisibleConversations: async () => [], archive: async () => {}, unarchive: async () => {}, remove: async () => {},
 };
 const deps = { adapter, verify: async () => ({ state: 'deleted' as const }), sleep: async () => {} };
 

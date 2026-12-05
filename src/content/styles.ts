@@ -46,6 +46,14 @@ export const CSS = `
  padding:0;border-radius:7px;border:0;background:none;color:var(--cc-text-2);cursor:pointer;text-decoration:none}
 .cc-hd :is(.cc-help,.cc-x):hover,.cc-lmore:hover,.cc-lmore[aria-expanded="true"]{background:var(--cc-raised);color:var(--cc-text)}
 
+.cc-hd:has(+ .cc-tabs:not([hidden])){border-bottom:0;padding-bottom:2px}
+.cc-tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--cc-line)}
+.cc-tabs[hidden]{display:none}
+.cc-tab{margin-bottom:-1px;padding:7px 8px 8px;border:0;border-bottom:2px solid transparent;background:none;
+ color:var(--cc-muted);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.cc-tab:hover{color:var(--cc-text)}
+.cc-tab[aria-selected="true"]{color:var(--cc-text);border-bottom-color:var(--cc-accent-text)}
+.cc-tab:focus-visible{outline-offset:-2px}
 .cc-sum{padding:10px 12px;border-bottom:1px solid var(--cc-line)}
 .cc-search{position:relative;display:flex;gap:6px}
 .cc-search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;color:var(--cc-muted);pointer-events:none}

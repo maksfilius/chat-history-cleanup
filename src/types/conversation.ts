@@ -19,5 +19,7 @@ export interface ConversationAdapter {
   readonly name: string;
   listVisibleConversations(): Promise<Conversation[]>;
   archive(id: string): Promise<void>;
+  /** Moves an archived conversation back to the history. */
+  unarchive(id: string): Promise<void>;
   remove(id: string): Promise<void>;
 }
