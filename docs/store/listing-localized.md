@@ -41,7 +41,7 @@ ChatGPT になじむデザイン
 
 使い方
 
-1. ChatGPT を開き、「整理する」ボタンをクリックします。
+1. ChatGPT を開き、「チャット管理」ボタンをクリックします。
 2. 「チャット」または「アーカイブ」を選び、検索、フィルター、選択を行います。
 3. 対象となるチャットの一覧を正確に確認します。
 4. アーカイブ、アーカイブ解除、または削除を実行し、表示される進行状況を確認します。
@@ -91,7 +91,7 @@ ChatGPT에 자연스럽게
 
 사용 방법
 
-1. ChatGPT를 열고 정리하기 버튼을 클릭합니다.
+1. ChatGPT를 열고 채팅 관리 버튼을 클릭합니다.
 2. 채팅 또는 보관함을 선택한 다음 검색, 필터링 또는 선택합니다.
 3. 대상 채팅의 정확한 목록을 검토합니다.
 4. 보관, 보관 해제 또는 삭제를 실행하고 표시되는 진행 상황을 확인합니다.
@@ -141,7 +141,7 @@ ChatGPT 接受封存或取消封存要求後，側邊欄可能需要幾分鐘才
 
 使用方式
 
-1. 開啟 ChatGPT，點選「清理」按鈕。
+1. 開啟 ChatGPT，點選「管理對話」按鈕。
 2. 選擇「對話」或「封存」，然後搜尋、篩選或選取。
 3. 確認要處理的對話清單。
 4. 封存、取消封存或刪除，並查看顯示的進度。
@@ -191,7 +191,7 @@ Das Panel folgt dem hellen oder dunklen Design von ChatGPT und ist auf Deutsch, 
 
 SO FUNKTIONIERT'S
 
-1. Öffne ChatGPT und klicke auf „Aufräumen“.
+1. Öffne ChatGPT und klicke auf „Chats verwalten“.
 2. Wähle „Chats“ oder „Archiv“, dann suche, filtere oder wähle aus.
 3. Prüfe die genaue Liste der Chats.
 4. Archiviere, hol aus dem Archiv oder lösche – und verfolge den angezeigten Fortschritt.
@@ -241,7 +241,7 @@ Chat Cleanup добавляет на chatgpt.com боковую панель. И
 
 КАК ЭТО РАБОТАЕТ
 
-1. Откройте ChatGPT и нажмите кнопку «Очистить».
+1. Откройте ChatGPT и нажмите кнопку «Управление чатами».
 2. Выберите «Чаты» или «Архив», затем воспользуйтесь поиском, фильтрами или выберите чаты.
 3. Проверьте точный список чатов.
 4. Архивируйте, разархивируйте или удалите их и следите за прогрессом.

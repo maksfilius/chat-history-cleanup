@@ -59,7 +59,7 @@ Korean, Russian and Traditional Chinese.
 
 HOW IT WORKS
 
-1. Open ChatGPT and click the Clean up button.
+1. Open ChatGPT and click the Manage chats button.
 2. Choose Chats or Archive, then search, filter or select.
 3. Review the exact list of chats.
 4. Archive, unarchive or delete, and follow the visible progress.

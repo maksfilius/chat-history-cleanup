@@ -107,7 +107,7 @@ try {
   await click('.cc-hmore');
   await click('.cc-lang-de');
   await waitUi(`root.querySelector('.cc-total').textContent === '30 Unterhaltungen'`);
-  assert.equal(await ui(`root.querySelector('.cc-open').textContent`), 'Aufräumen');
+  assert.equal(await ui(`root.querySelector('.cc-open').textContent`), 'Chats verwalten');
   await click('.cc-hmore');
   assert.equal(await ui(`root.querySelector('.cc-lang-de').getAttribute('aria-checked')`), 'true');
   await screenshot('desktop-language-menu');

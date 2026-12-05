@@ -4,7 +4,7 @@
   "ext_name": { "message": "ChatGPT チャット一括削除・アーカイブ — Chat Cleanup" },
   "ext_description": { "message": "ChatGPT の履歴を安全に整理：チャットの一括削除・アーカイブ・アーカイブ解除、期間で絞り込み、重要なチャットを保護、実行前に必ず確認。" },
 
-  "launcher": { "message": "整理する" },
+  "launcher": { "message": "チャット管理" },
   "panel_title": { "message": "Chat Cleanup" },
   "close": { "message": "閉じる" },
   "cancel": { "message": "キャンセル" },

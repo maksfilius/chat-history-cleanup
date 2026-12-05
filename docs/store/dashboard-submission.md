@@ -16,7 +16,7 @@ Use this checklist for version `0.3.0`. Keep these answers consistent with `list
 Expected SHA-256:
 
 ```text
-3c37270baaff08a2fdacb73ffc0962c5eb30213d1976595a6a7dfa4045319e3f
+7627508201a53e75f5051ab8872a45bbeb2566100359b06beebef4b66821e62b
 ```
 
 ## 2. Store listing
@@ -129,7 +129,7 @@ No test credentials are supplied. Paste:
 ```text
 Prerequisite: Sign in to https://chatgpt.com/ with a reviewer-owned ChatGPT account that has at least two disposable conversations. Chat Cleanup has no separate account, backend, payment, or credentials.
 
-1. Open https://chatgpt.com/ and click the Clean up button in the lower-right corner.
+1. Open https://chatgpt.com/ and click the Manage chats button in the lower-right corner.
 2. Review the data-access disclosure and click Allow and continue.
 3. Select conversations manually or with the list checkbox; the filters panel narrows the list by age, date, Project or untitled chats.
 4. Click Archive, review the exact titles and count, and confirm. Progress and the completion report remain visible. The report attributes archive confirmation to ChatGPT; its sidebar and Archived chats list may update later. Wait for the lists to update before repeating the action.

@@ -112,9 +112,11 @@ export const CSS = `
 .cc-allwrap input{margin:0;flex:none;cursor:pointer;accent-color:var(--cc-accent-text)}
 .cc-allwrap input:disabled{cursor:default}
 .cc-total{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cc-sort{flex:0 1 auto;min-width:0;max-width:50%;height:28px;padding:0 8px;border:0;border-radius:7px;
- background:none;color:var(--cc-text-2);font:inherit;cursor:pointer;text-overflow:ellipsis}
-.cc-sort:hover{background:var(--cc-raised);color:var(--cc-text)}
+.cc-sort{flex:0 1 auto;min-width:0;max-width:50%;height:28px;padding:0 28px 0 10px;border:0;border-radius:7px;
+ appearance:none;background:no-repeat linear-gradient(45deg,transparent 50%,currentColor 50%) right 15px center/5px 5px,
+ no-repeat linear-gradient(135deg,currentColor 50%,transparent 50%) right 10px center/5px 5px;
+ color:var(--cc-text-2);font:inherit;cursor:pointer;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.cc-sort:hover{background-color:var(--cc-raised);color:var(--cc-text)}
 
 .cc-menu{position:fixed;inset:auto;margin:0;min-width:190px;max-width:min(300px,calc(100vw - 24px));padding:4px;
  border:1px solid var(--cc-line-strong);border-radius:10px;background:var(--cc-elevated);color:var(--cc-text);

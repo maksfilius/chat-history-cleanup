@@ -4,7 +4,7 @@
   "ext_name": { "message": "ChatGPT-Chats in Massen löschen & archivieren — Chat Cleanup" },
   "ext_description": { "message": "ChatGPT-Verlauf sicher verwalten: Chats in Massen löschen, archivieren oder aus dem Archiv holen, filtern, schützen, alles prüfen." },
 
-  "launcher": { "message": "Aufräumen" },
+  "launcher": { "message": "Chats verwalten" },
   "panel_title": { "message": "Chat Cleanup" },
   "close": { "message": "Schließen" },
   "cancel": { "message": "Abbrechen" },

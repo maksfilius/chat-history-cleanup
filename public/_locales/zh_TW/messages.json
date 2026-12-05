@@ -4,7 +4,7 @@
   "ext_name": { "message": "ChatGPT 對話批次刪除與封存 — Chat Cleanup" },
   "ext_description": { "message": "安全管理 ChatGPT 對話紀錄：批次刪除、封存或取消封存對話，依時間篩選，保護重要對話，每次操作前都可確認。" },
 
-  "launcher": { "message": "清理" },
+  "launcher": { "message": "管理對話" },
   "panel_title": { "message": "Chat Cleanup" },
   "close": { "message": "關閉" },
   "cancel": { "message": "取消" },
