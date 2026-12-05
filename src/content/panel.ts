@@ -3,7 +3,7 @@ import { AGE_PRESETS, olderThan, ruleCount, untitled } from '../cleanup/filters.
 import { defaultFilter, isFiltered, SORT_KEYS, viewRows } from '../cleanup/view.ts';
 import { protectionMap, type ProtectionReason } from '../cleanup/protections.ts';
 import { invertSelection, projectGroups, selectAll, selectRange } from '../cleanup/selection.ts';
-import { extensionAlive, onKeyChange, readKeyState, writeKey } from '../storage/local.ts';
+import { extensionAlive, onKeyChange, readKey, readKeyState, removeKey, writeKey } from '../storage/local.ts';
 import { loadProtected, setProtected } from '../storage/protectedChats.ts';
 import type { OpKind } from '../queue/operationQueue.ts';
 import { newOwnerId } from '../queue/lease.ts';
@@ -11,7 +11,7 @@ import { clearBatch, loadRestorePoint } from '../queue/persistence.ts';
 import type { Conversation } from '../types/conversation.ts';
 import { batchController, CONSENT_KEY, type BatchShared } from './batch.ts';
 import { links, loadFailure } from './messages.ts';
-import { formatList, formatNumber, lang, t, tn } from '../i18n.ts';
+import { chosenLanguage, formatList, formatNumber, lang, LANGUAGES, setLanguage, t, tn, type Language } from '../i18n.ts';
 import { progressView } from './progress.ts';
 import { icons } from './icons.ts';
 import { menuButton } from './menu.ts';
@@ -79,13 +79,18 @@ export function createUi(extraStyles = ''): HTMLElement {
   const openBtn = root.querySelector('.cc-open') as HTMLButtonElement;
   openBtn.textContent = t('launcher');
   openBtn.onclick = () => open();
+  // A language picked in the panel outlives the page; until it is read, Chrome's applies.
+  void readKey<unknown>(LANGUAGE_KEY).then((value) => {
+    setLanguage(value);
+    openBtn.textContent = t('launcher');
+  });
 
   function open() {
     openBtn.style.display = 'none';
     const el = document.createElement('div');
     el.className = 'cc-root';
     el.innerHTML = `
-      <div class="cc-hd"><span class="cc-logo" aria-hidden="true">${logo}</span><b></b><a class="cc-help" target="_blank" rel="noopener noreferrer">${icons.help}</a><button type="button" class="cc-x">${icons.close}</button></div>
+      <div class="cc-hd"><span class="cc-logo" aria-hidden="true">${logo}</span><b></b><button type="button" class="cc-x">${icons.close}</button></div>
       <div class="cc-tabs" role="tablist"></div>
       <div class="cc-news" role="note" hidden><span></span><button type="button"></button></div>
       <div class="cc-warn" hidden></div>
@@ -99,10 +104,6 @@ export function createUi(extraStyles = ''): HTMLElement {
     closeBtn.title = t('close');
     closeBtn.setAttribute('aria-label', t('close'));
     (el.querySelector('.cc-total') as HTMLElement).textContent = t('loading');
-    const help = el.querySelector('.cc-help') as HTMLAnchorElement;
-    help.href = links.issues;
-    help.title = t('report_problem');
-    help.setAttribute('aria-label', t('report_problem_aria'));
     const sortSelect = el.querySelector('.cc-sort') as HTMLSelectElement;
     sortSelect.setAttribute('aria-label', t('filter_sort'));
     sortSelect.title = t('filter_sort');
@@ -510,6 +511,36 @@ export function createUi(extraStyles = ''): HTMLElement {
     lhd.append(more.button);
     el.append(more.menu);
 
+    /** Header menu: help and the panel's language. Never offered mid-batch: it reopens the panel. */
+    const busy = () => reportOpen || batch.reviewing || shared.inFlight;
+    const chooseLanguage = async (next: Language | null) => {
+      if (busy() || next === chosenLanguage()) return;
+      const saved = next ? await writeKey(LANGUAGE_KEY, next) : await removeKey(LANGUAGE_KEY);
+      if (!saved) warnStorageLost();
+      setLanguage(next);
+      openBtn.textContent = t('launcher');
+      // Every string is set when the panel is built, so build it again in the new language.
+      closePanel();
+      open();
+    };
+    const headerMenu = menuButton({
+      className: 'cc-hmore',
+      label: t('panel_menu'),
+      icon: icons.more,
+      items: [
+        { label: t('report_problem'), title: t('report_problem_aria'),
+          run: () => { window.location.href = links.support; } },
+        { label: t('language_auto'), className: 'cc-lang-auto', section: t('language_heading'), checked: () => chosenLanguage() === null,
+          disabled: busy, run: () => void chooseLanguage(null) },
+        ...(Object.keys(LANGUAGES) as Language[]).map((code) => ({
+          label: LANGUAGES[code].name, className: `cc-lang-${code}`, checked: () => chosenLanguage() === code,
+          disabled: busy, run: () => void chooseLanguage(code),
+        })),
+      ],
+    });
+    el.querySelector('.cc-hd')!.insertBefore(headerMenu.button, closeBtn);
+    el.append(headerMenu.menu);
+
     /** Everything back to the full list: search, filters and sort. */
     function resetFilters() {
       setFilter(defaultFilter());
@@ -766,6 +797,8 @@ export function createUi(extraStyles = ''): HTMLElement {
 /** The release the "what's new" line announces; bump it only when there is news to tell. */
 const NEWS_RELEASE = '0.3.0';
 const NEWS_KEY = 'newsSeen';
+/** A language picked by hand ("en", "de", …); absent means "follow Chrome". */
+const LANGUAGE_KEY = 'language';
 
 function emptyState(title: string, body: string): HTMLElement {
   const box = document.createElement('div');

@@ -105,12 +105,10 @@ export function progressView(host: HTMLElement, kind: OpKind, total: number, onB
       );
       fails.hidden = failed.length === 0;
       if (failed.length || haltedBy) {
-        // Opens the public issue tracker. Nothing about the batch is filled in automatically.
+        // Opens an email to support. Nothing about the batch is filled in automatically.
         const report = document.createElement('a');
         report.className = 'cc-report';
-        report.href = links.issues;
-        report.target = '_blank';
-        report.rel = 'noopener noreferrer';
+        report.href = links.support; // the user's mail app; nothing is filled in about the batch
         report.textContent = t('report_problem');
         el.append(report);
       }

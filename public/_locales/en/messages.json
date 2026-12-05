@@ -251,5 +251,8 @@
   "review_prompt": { "message": "Did Chat Cleanup help? A short review helps others find it.", "description": "Shown once after a successful batch." },
   "review_rate": { "message": "Rate it" },
   "report_problem": { "message": "Report a problem" },
-  "report_problem_aria": { "message": "Report a problem or suggest a feature (opens GitHub)" }
+  "panel_menu": { "message": "Panel menu" },
+  "language_heading": { "message": "Language" },
+  "language_auto": { "message": "Chrome language" },
+  "report_problem_aria": { "message": "Report a problem or suggest a feature (opens email)" }
 }

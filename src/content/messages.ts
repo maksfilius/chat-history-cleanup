@@ -40,6 +40,6 @@ export function errorText(code: string | undefined): string {
 
 /** Fixed destinations for feedback. Opened by the user; nothing is sent automatically. */
 export const links = {
-  issues: 'https://github.com/maksfilius/chat-history-cleanup/issues',
+  support: 'mailto:chatcleanup.support@gmail.com?subject=Chat%20Cleanup',
   reviews: 'https://chromewebstore.google.com/detail/ldaeofnbfjlljghcfflkalndgfkdeahi/reviews',
 } as const;

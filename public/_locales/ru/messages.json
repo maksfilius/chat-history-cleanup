@@ -305,5 +305,8 @@
   "review_prompt": { "message": "Chat Cleanup помог? Короткий отзыв поможет другим найти его." },
   "review_rate": { "message": "Оценить" },
   "report_problem": { "message": "Сообщить о проблеме" },
-  "report_problem_aria": { "message": "Сообщить о проблеме или предложить функцию (откроется GitHub)" }
+  "panel_menu": { "message": "Меню панели" },
+  "language_heading": { "message": "Язык" },
+  "language_auto": { "message": "Язык Chrome" },
+  "report_problem_aria": { "message": "Сообщить о проблеме или предложить функцию (откроется почта)" }
 }

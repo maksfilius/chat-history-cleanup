@@ -49,8 +49,10 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] No horizontal scrolling at 360, 768 and 1440 px wide; below 600 px the panel fills the screen.
 - [ ] No-match state offers Reset filters; reset restores the full list and keeps the selection.
 - [ ] Group headers open with Enter/Space; focus stays on the header.
-- [ ] The **?** header link and the failure-report link open the GitHub issue tracker; nothing
-      about the batch is sent.
+- [ ] The header **…** menu's Report a problem and the failure-report link open a new email to
+      support; nothing about the batch is attached.
+- [ ] The header **…** menu switches the panel language (and back to Chrome language); the choice
+      survives a page reload and is not offered while a batch is running.
 - [ ] The review prompt appears only after the second fully successful batch, never after a
       failure or Stop, and either answer hides it for good.
 

@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { AGE_PRESETS } from '../src/cleanup/filters.ts';
 import { PROTECTION_REASONS } from '../src/cleanup/protections.ts';
-import { t, tn } from '../src/i18n.ts';
+import { setLanguage, t, tn } from '../src/i18n.ts';
 
 const root = new URL('../', import.meta.url);
 const en = JSON.parse(await readFile(new URL('public/_locales/en/messages.json', root), 'utf8')) as
@@ -101,4 +101,12 @@ test('every translation is complete and structurally matches English', async () 
     assert.ok(msgs.ext_name.message.includes('Chat Cleanup'), `${dir}: ext_name keeps the product name`);
     assert.ok(msgs.ext_description.message.length <= 132, `${dir}: ext_description too long`);
   }
+});
+
+test('a language picked by hand overrides Chrome, and anything else falls back to it', () => {
+  setLanguage('de');
+  assert.equal(t('language_heading'), 'Sprache');
+  setLanguage('xx');
+  assert.equal(t('language_heading'), 'Language');
+  setLanguage(null);
 });

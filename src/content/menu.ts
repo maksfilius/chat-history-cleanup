@@ -5,6 +5,10 @@ export interface MenuItem {
   title?: string;
   run: () => void;
   disabled?: () => boolean;
+  /** A choice among several (menuitemradio); asked each time the menu opens. */
+  checked?: () => boolean;
+  /** A small heading drawn above this item, starting a group. */
+  section?: string;
 }
 
 /**
@@ -28,10 +32,19 @@ export function menuButton(o: { className: string; label: string; icon: string; 
   menu.popover = 'auto';
   button.popoverTargetElement = menu;
 
+  const nodes: HTMLElement[] = [];
   const entries = o.items.map((item) => {
+    if (item.section) {
+      const heading = document.createElement('div');
+      heading.className = 'cc-menu-section';
+      heading.setAttribute('role', 'presentation');
+      heading.textContent = item.section;
+      nodes.push(heading);
+    }
     const entry = document.createElement('button');
     entry.type = 'button';
-    entry.setAttribute('role', 'menuitem');
+    entry.setAttribute('role', item.checked ? 'menuitemradio' : 'menuitem');
+    nodes.push(entry);
     if (item.className) entry.className = item.className;
     entry.textContent = item.label;
     if (item.title) entry.title = item.title;
@@ -41,13 +54,16 @@ export function menuButton(o: { className: string; label: string; icon: string; 
     };
     return entry;
   });
-  menu.append(...entries);
+  menu.append(...nodes);
 
   menu.addEventListener('beforetoggle', (event) => {
     const opening = (event as ToggleEvent).newState === 'open';
     button.setAttribute('aria-expanded', String(opening));
     if (opening) {
-      o.items.forEach((item, i) => { entries[i].disabled = item.disabled?.() ?? false; });
+      o.items.forEach((item, i) => {
+        entries[i].disabled = item.disabled?.() ?? false;
+        if (item.checked) entries[i].setAttribute('aria-checked', String(item.checked()));
+      });
       const r = button.getBoundingClientRect();
       menu.style.top = `${Math.round(r.bottom + 4)}px`;
       menu.style.right = `${Math.round(document.documentElement.clientWidth - r.right)}px`;

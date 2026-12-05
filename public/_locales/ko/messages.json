@@ -224,5 +224,8 @@
   "review_prompt": { "message": "Chat Cleanup이 도움이 되었나요? 짧은 리뷰는 다른 사용자가 이 확장 프로그램을 찾는 데 도움이 됩니다." },
   "review_rate": { "message": "평가하기" },
   "report_problem": { "message": "문제 신고" },
-  "report_problem_aria": { "message": "문제 신고 또는 기능 제안(GitHub 열림)" }
+  "panel_menu": { "message": "패널 메뉴" },
+  "language_heading": { "message": "언어" },
+  "language_auto": { "message": "Chrome 언어" },
+  "report_problem_aria": { "message": "문제 신고 또는 기능 제안(이메일 열림)" }
 }

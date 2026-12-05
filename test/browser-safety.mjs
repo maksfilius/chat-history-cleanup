@@ -408,7 +408,7 @@ try {
     assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-result-copy').textContent`), /1 of 2 chats deleted. 1 failed/);
     assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-fail').textContent`), /Synthetic B — conversation no longer exists/);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-report').href`),
-      'https://github.com/maksfilius/chat-history-cleanup/issues', 'a failure offers the issue tracker');
+      'mailto:chatcleanup.support@gmail.com?subject=Chat%20Cleanup', 'a failure offers the support email');
     assert.equal(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-review'))`), false, 'no review prompt after a failure');
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').checkVisibility()`), false);
     await snapshot('partial-failure');

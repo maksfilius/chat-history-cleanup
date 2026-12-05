@@ -42,9 +42,9 @@ export const CSS = `
 .cc-logo{display:flex;flex:none;margin-right:2px}
 .cc-logo svg{width:22px;height:22px}
 .cc-hd b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cc-hd :is(.cc-help,.cc-x),.cc-lmore,.cc-ftoggle{flex:none;display:grid;place-items:center;width:28px;height:28px;
+.cc-hd :is(.cc-hmore,.cc-x),.cc-lmore,.cc-ftoggle{flex:none;display:grid;place-items:center;width:28px;height:28px;
  padding:0;border-radius:7px;border:0;background:none;color:var(--cc-text-2);cursor:pointer;text-decoration:none}
-.cc-hd :is(.cc-help,.cc-x):hover,.cc-lmore:hover,.cc-lmore[aria-expanded="true"]{background:var(--cc-raised);color:var(--cc-text)}
+.cc-hd :is(.cc-hmore,.cc-x):hover,.cc-hmore[aria-expanded="true"],.cc-lmore:hover,.cc-lmore[aria-expanded="true"]{background:var(--cc-raised);color:var(--cc-text)}
 
 .cc-hd:has(+ .cc-tabs:not([hidden])){border-bottom:0;padding-bottom:2px}
 .cc-tabs{display:flex;gap:2px;padding:0 8px;border-bottom:1px solid var(--cc-line)}
@@ -112,7 +112,7 @@ export const CSS = `
 .cc-allwrap input{margin:0;flex:none;cursor:pointer;accent-color:var(--cc-accent-text)}
 .cc-allwrap input:disabled{cursor:default}
 .cc-total{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cc-sort{flex:0 1 auto;min-width:0;max-width:50%;height:28px;padding:0 4px;border:0;border-radius:7px;
+.cc-sort{flex:0 1 auto;min-width:0;max-width:50%;height:28px;padding:0 8px;border:0;border-radius:7px;
  background:none;color:var(--cc-text-2);font:inherit;cursor:pointer;text-overflow:ellipsis}
 .cc-sort:hover{background:var(--cc-raised);color:var(--cc-text)}
 
@@ -123,6 +123,11 @@ export const CSS = `
  font:inherit;text-align:left;cursor:pointer}
 .cc-menu button:not(:disabled):hover,.cc-menu button:focus-visible{background:var(--cc-raised)}
 .cc-menu button:disabled{opacity:.4;cursor:default}
+.cc-menu-section{padding:8px 10px 3px;font-size:11px;color:var(--cc-muted);border-top:1px solid var(--cc-line);margin-top:4px}
+.cc-menu [role=menuitemradio]{display:flex;align-items:center;gap:8px}
+.cc-menu [role=menuitemradio]::after{content:"";margin-left:auto;width:7px;height:12px;border:solid transparent;
+ border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.cc-menu [aria-checked="true"]::after{border-color:var(--cc-accent-text)}
 
 .cc-list{overflow:auto;flex:1;min-height:0}
 .cc-row{display:flex;gap:10px;align-items:center;min-height:36px;box-sizing:border-box;padding:6px 12px 6px 14px;cursor:pointer}

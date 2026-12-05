@@ -224,5 +224,8 @@
   "review_prompt": { "message": "Chat Cleanup はお役に立ちましたか？短いレビューが、他の方の参考になります。" },
   "review_rate": { "message": "評価する" },
   "report_problem": { "message": "問題を報告" },
-  "report_problem_aria": { "message": "問題の報告や機能の提案（GitHub が開きます）" }
+  "panel_menu": { "message": "パネルメニュー" },
+  "language_heading": { "message": "言語" },
+  "language_auto": { "message": "Chrome の言語" },
+  "report_problem_aria": { "message": "問題の報告や機能の提案（メールが開きます）" }
 }

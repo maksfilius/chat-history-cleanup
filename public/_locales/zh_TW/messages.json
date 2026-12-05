@@ -224,5 +224,8 @@
   "review_prompt": { "message": "Chat Cleanup 對你有幫助嗎？留下簡短評論，能幫助更多人找到它。" },
   "review_rate": { "message": "給予評分" },
   "report_problem": { "message": "回報問題" },
-  "report_problem_aria": { "message": "回報問題或建議功能（開啟 GitHub）" }
+  "panel_menu": { "message": "面板選單" },
+  "language_heading": { "message": "語言" },
+  "language_auto": { "message": "Chrome 語言" },
+  "report_problem_aria": { "message": "回報問題或建議功能（開啟電子郵件）" }
 }

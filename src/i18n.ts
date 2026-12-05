@@ -1,4 +1,9 @@
+import de from '../public/_locales/de/messages.json' with { type: 'json' };
 import en from '../public/_locales/en/messages.json' with { type: 'json' };
+import ja from '../public/_locales/ja/messages.json' with { type: 'json' };
+import ko from '../public/_locales/ko/messages.json' with { type: 'json' };
+import ru from '../public/_locales/ru/messages.json' with { type: 'json' };
+import zhTW from '../public/_locales/zh_TW/messages.json' with { type: 'json' };
 
 /**
  * UI strings come from Chrome's own `_locales/<locale>/messages.json`. Chrome picks the user's
@@ -14,7 +19,35 @@ import en from '../public/_locales/en/messages.json' with { type: 'json' };
 type Messages = Record<string, { message: string }>;
 const bundled = en as Messages;
 
+/**
+ * Languages the user can pick by hand, by their own names. Chrome cannot switch an extension's
+ * locale at runtime, so a manual choice reads the bundled translation instead of chrome.i18n.
+ */
+export const LANGUAGES = {
+  en: { name: 'English', messages: bundled },
+  de: { name: 'Deutsch', messages: de as Messages },
+  ja: { name: '日本語', messages: ja as Messages },
+  ko: { name: '한국어', messages: ko as Messages },
+  ru: { name: 'Русский', messages: ru as Messages },
+  zh_TW: { name: '繁體中文', messages: zhTW as Messages },
+} as const;
+export type Language = keyof typeof LANGUAGES;
+export const isLanguage = (value: unknown): value is Language =>
+  typeof value === 'string' && Object.hasOwn(LANGUAGES, value);
+
+/** A hand-picked language, or null to follow Chrome's. */
+let chosen: Language | null = null;
+export const chosenLanguage = () => chosen;
+export function setLanguage(value: unknown) {
+  chosen = isLanguage(value) ? value : null;
+  numberFormat = null;
+}
+
 function raw(key: string): string {
+  if (chosen) {
+    // A key the translation lacks falls back to English, as Chrome would.
+    return LANGUAGES[chosen].messages[key]?.message ?? bundled[key]?.message ?? '';
+  }
   try {
     const value = typeof chrome === 'undefined' ? '' : chrome.i18n?.getMessage(key);
     if (value) return value;

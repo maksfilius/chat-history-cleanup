@@ -47,6 +47,7 @@ The extension stores the following in `chrome.storage.local` for this Chrome pro
 - temporary batch ownership information while a cleanup is running, to prevent overlapping batches;
 - a count of fully successful batches and whether you dismissed the one-time review request;
 - the release whose one-line "what's new" note you have seen;
+- the panel language, if you picked one instead of Chrome's;
 - for an unfinished batch: schema version, ChatGPT account/workspace ID, action type, start time,
   and each selected conversation's ID, title, state, attempt count, and optional error.
 

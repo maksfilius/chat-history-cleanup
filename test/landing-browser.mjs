@@ -103,6 +103,16 @@ try {
   assert.equal(await ui(`root.querySelector('.cc-total').textContent`), '30 conversations');
   assert.equal(await ui(`root.querySelectorAll('.cc-grp').length`), 1);
   assert.equal(await ui(`root.querySelector('.cc-grp').getAttribute('aria-expanded')`), 'false');
+  // Language picked by hand: the panel rebuilds in it, and "Chrome language" goes back.
+  await click('.cc-hmore');
+  await click('.cc-lang-de');
+  await waitUi(`root.querySelector('.cc-total').textContent === '30 Unterhaltungen'`);
+  assert.equal(await ui(`root.querySelector('.cc-open').textContent`), 'Aufräumen');
+  await click('.cc-hmore');
+  assert.equal(await ui(`root.querySelector('.cc-lang-de').getAttribute('aria-checked')`), 'true');
+  await screenshot('desktop-language-menu');
+  await click('.cc-lang-auto');
+  await waitUi(`root.querySelector('.cc-total').textContent === '30 conversations'`);
   // Find & select: search, the header checkbox, the hidden-selection counter, the menu, filters.
   const query = async text => {
     await ui(`(() => { const q = root.querySelector('.cc-q'); q.value = ''; q.dispatchEvent(new Event('input')); })()`);
