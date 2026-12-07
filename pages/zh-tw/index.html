@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#111511" />
-    <title>ChatGPT 對話批次刪除與封存 | Chat Cleanup</title>
-    <meta name="description" content="搜尋與篩選 ChatGPT 對話，批次刪除或封存，並取消封存已封存的對話。重要對話預設會被略過。Chrome 免費使用。" />
+    <title>ChatGPT 對話批次刪除與封存 — 免費 | Chat Cleanup</title>
+    <meta name="description" content="免費的 Chrome 擴充功能，批次刪除與封存 ChatGPT 對話。搜尋與篩選對話紀錄、取消封存已封存的對話，並保護重要對話。" />
     <link rel="canonical" href="https://chatcleanup.com/zh-tw/" />
     <link rel="alternate" hreflang="en" href="https://chatcleanup.com/" />
     <link rel="alternate" hreflang="de" href="https://chatcleanup.com/de/" />
@@ -125,8 +125,11 @@
       .hero-copy h1 { max-width: 12em; }
       .hero-copy .lede { max-width: 32em; }
       .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-      .trust { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 0.93rem; }
-      .trust li { display: inline-flex; align-items: center; gap: 7px; }
+      /* The advantages: free bulk actions without paid limits, no account, no tracking. */
+      .trust { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none;
+        color: var(--ink); font-size: 0.98rem; font-weight: 560; }
+      .trust li { display: inline-flex; align-items: center; gap: 9px; }
+      .trust svg { width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: rgb(201 242 123 / 14%); stroke-width: 3; }
       .trust svg, .checks svg { width: 17px; height: 17px; stroke: var(--lime); fill: none; stroke-width: 2.6; flex: none; }
       /* The showcase: a quiet stand-in for the ChatGPT page with the real panel docked on it. */
       .showcase { position: relative; justify-self: center; width: min(600px, 100%); aspect-ratio: 600 / 660; }
@@ -256,7 +259,7 @@
               <a class="btn btn-lime" href="https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi" target="_blank" rel="noopener">免費加到 Chrome<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
               <a class="btn btn-ghost" href="#how-it-works">看看如何運作<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
-            <ul class="trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>不需額外帳戶</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>不追蹤</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>在你的瀏覽器中執行</li></ul>
+            <ul class="trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>免費批次刪除，無付費限制</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>免費批次封存</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>不需額外帳戶</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>不追蹤、無廣告</li></ul>
           </div>
           <div class="showcase">
             <div class="app" aria-hidden="true">
@@ -264,7 +267,7 @@
               <div class="app-side"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
               <div class="app-main"><span class="bubble"></span><b></b><b></b><b></b><b></b><b></b><b></b></div>
             </div>
-            <img src="../assets/panels/zh-tw/bulk.webp" width="440" height="620" alt="ChatGPT 中的 Chat Cleanup 面板，以「對話」與「封存」分頁列出對話，提供搜尋，並標示已釘選與受保護的對話。" class="shot" fetchpriority="high">
+            <img src="../assets/panels/zh-tw/bulk.webp" width="440" height="620" alt="ChatGPT 中的 Chat Cleanup 面板，已選取六則對話，並顯示「封存 6 則」與「刪除 6 則…」按鈕；已釘選與受保護的對話皆有標示。" class="shot" fetchpriority="high">
           </div>
         </div>
         <div class="wrap">
@@ -280,11 +283,11 @@
           </div>
           <div class="features">
             <article class="card" id="feature-search"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></svg><h3>搜尋與篩選</h3><p>依標題、最後活動、日期範圍或專案找到對話 — 即使對話紀錄長達數百則也沒問題。</p></article>
-            <article class="card" id="feature-delete"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5"/></svg><h3>批次刪除</h3><p>選取多則對話一次刪除；確認畫面會顯示確切的數量與標題。</p></article>
+            <article class="card" id="feature-delete"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5"/></svg><h3>批次刪除</h3><p>選取多則對話一次刪除 — 免費，沒有付費限制；確認畫面會顯示確切的數量與標題。</p></article>
             <article class="card" id="feature-archive"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M5.5 9v9.5h13V9M10 13h4"/></svg><h3>批次封存</h3><p>不必刪除就能清空側邊欄。已封存的對話會保留在你的帳戶中。</p></article>
-            <article class="card" id="feature-archive-manager"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M5.5 9v9.5h13V9"/><path d="M12 17v-5m-2.2 2.2L12 12l2.2 2.2"/></svg><h3>封存管理</h3><p>在同一份清單中查看所有已封存的對話，一次取消封存或刪除多則。</p></article>
+            <article class="card" id="feature-archive-manager"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M5.5 9v9.5h13V9"/><path d="M12 17v-5m-2.2 2.2L12 12l2.2 2.2"/></svg><h3>封存管理</h3><p>在同一份清單中查看已封存的對話，一次取消封存或刪除多則。</p></article>
             <article class="card" id="feature-protect"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 5.5 6.5v5c0 4 2.7 7 6.5 8.5 3.8-1.5 6.5-4.5 6.5-8.5v-5Z"/><path d="m9.3 12 1.9 1.9 3.6-3.8"/></svg><h3>預設受保護</h3><p>批次選取時，會略過已釘選的對話、專案中的對話以及你標記的對話。</p></article>
-            <article class="card" id="feature-resume"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M18.5 5v3.5H15"/></svg><h3>可繼續的批次作業</h3><p>大型批次會逐則處理，顯示每一項失敗，重新載入頁面後也能繼續。</p></article>
+            <article class="card" id="feature-resume"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M18.5 5v3.5H15"/></svg><h3>可繼續的批次作業</h3><p>大型批次會以穩定的步調處理，顯示每一項失敗，在 ChatGPT 限制請求時自動放慢，重新載入頁面後也能繼續。</p></article>
           </div>
         </div>
       </section>
@@ -295,10 +298,10 @@
             <span class="badge">0.3 新功能</span>
             <h2>封存對話，終於井然有序</h2>
             <p class="lede">ChatGPT 把已封存的對話藏在設定對話框裡。Chat Cleanup 為它們提供專屬分頁，功能和對話紀錄一樣齊全。</p>
-            <ul class="checks"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>查看所有已封存的對話，包括專案中的對話。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>依標題、日期或專案搜尋與篩選封存。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>一次將多則對話取消封存，回到你的對話紀錄。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>刪除不再需要的已封存對話，執行前會另外顯示警告。</span></li></ul>
+            <ul class="checks"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>在同一份清單中查看已封存的對話，包括專案中的對話。如果 ChatGPT 只傳回部分清單，面板會告訴你。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>依標題、日期或專案搜尋與篩選封存。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>一次將多則對話取消封存，回到你的對話紀錄。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>刪除不再需要的已封存對話，執行前會另外顯示警告。</span></li></ul>
             <p><a class="text-link" href="../features/archive-manager/">進一步了解封存管理<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
           </div>
-          <div class="split-shot"><img src="../assets/panels/zh-tw/archive.webp" width="440" height="620" alt="Chat Cleanup 的「封存」分頁，已選取三則已封存的對話，並顯示「取消封存」按鈕。" class="shot" loading="lazy"></div>
+          <div class="split-shot"><img src="../assets/panels/zh-tw/archive.webp" width="440" height="620" alt="Chat Cleanup 的「封存」分頁，列出十則已封存的對話，其中三則已選取，並顯示「取消封存 3 則」與「刪除 3 則…」按鈕。" class="shot" loading="lazy"></div>
         </div>
       </section>
 
@@ -310,17 +313,17 @@
           </div>
           <ol class="steps">
             <li class="step">
-              <figure><img src="../assets/panels/zh-tw/overview.webp" width="440" height="620" alt="停靠在 ChatGPT 右側的 Chat Cleanup 面板，已選取六則對話。" loading="lazy"></figure>
+              <figure><img src="../assets/panels/zh-tw/overview.webp" width="440" height="620" alt="列出 22 則對話的 Chat Cleanup 面板，提供「對話」與「封存」分頁及搜尋，並標示已釘選與受保護的對話。" loading="lazy"></figure>
               <h3><span class="num" aria-hidden="true">1</span>在 ChatGPT 中開啟 Chat Cleanup</h3>
               <p>點選 chatgpt.com 角落的「管理對話」。面板會在對話旁開啟，並配合 ChatGPT 的淺色或深色主題。</p>
             </li>
             <li class="step">
-              <figure><img src="../assets/panels/zh-tw/filters.webp" width="440" height="620" alt="最後活動篩選顯示超過 180 天的對話，篩選選項已展開。" loading="lazy"></figure>
+              <figure><img src="../assets/panels/zh-tw/filters.webp" width="440" height="620" alt="篩選出最後活動超過 180 天的對話：顯示 22 則中的 10 則。" loading="lazy"></figure>
               <h3><span class="num" aria-hidden="true">2</span>找到並選取對話</h3>
               <p>搜尋、依最後活動或專案篩選，再逐一選取、按住 Shift 點選，或一次全選。篩選本身絕不會自動選取任何對話。</p>
             </li>
             <li class="step">
-              <figure><img src="../assets/panels/zh-tw/confirm.webp" width="440" height="620" alt="列出所選對話的刪除確認畫面，旁邊的清單中已略過已釘選與受保護的對話。" loading="lazy"></figure>
+              <figure><img src="../assets/panels/zh-tw/confirm.webp" width="440" height="620" alt="詢問是否要永久刪除 17 則對話的確認畫面，警告已刪除的對話無法復原，並列出它們的標題。" loading="lazy"></figure>
               <h3><span class="num" aria-hidden="true">3</span>確認後再執行</h3>
               <p>封存、取消封存或刪除。確認畫面會顯示受影響的對話數量並逐一列出；刪除另有專屬警告。你可以逐則查看進度。</p>
             </li>
@@ -333,10 +336,10 @@
           <div class="privacy-card">
             <div class="section-head">
               <h2>以隱私為核心，以謹慎為預設。</h2>
-              <p class="lede">Chat Cleanup 在你的瀏覽器中運作，只與 ChatGPT 通訊。你的對話不會傳送給我們或任何其他人。</p>
+              <p class="lede">Chat Cleanup 只在 chatgpt.com 上執行，並且只透過你的登入工作階段向 ChatGPT 傳送請求。你的對話不會傳送給開發者或任何第三方。</p>
             </div>
             <div class="two-lists">
-              <div><h3>隱私</h3><ul class="checks"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>沒有 Chat Cleanup 帳戶、沒有開發者營運的後端，也沒有雲端同步。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>擴充功能中沒有分析工具、追蹤器或廣告。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>只在 chatgpt.com 上執行，透過你自己的登入工作階段。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>為了驗證結果，可能會從 ChatGPT 載入對話的訊息；這些訊息不會被分析、保留，也不會傳送給我們。</span></li></ul></div>
+              <div><h3>隱私</h3><ul class="checks"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>沒有 Chat Cleanup 帳戶、沒有開發者營運的後端，也沒有雲端同步。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>擴充功能中沒有分析工具、追蹤器或廣告。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>只在 Chrome 本機儲存自己的資料：設定、受保護對話的 ID，以及未完成的批次（對話 ID 與標題）。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>為了驗證結果，可能會從 ChatGPT 載入對話的訊息；這些訊息不會被分析、保留，也不會傳送給開發者。</span></li></ul></div>
               <div><h3>安全</h3><ul class="checks"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>在你確認確切的批次之前，不會封存或刪除任何對話。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>批次選取會略過已釘選、專案中與受保護的對話；你仍可手動選取。</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>中斷的批次會儲存在你的瀏覽器中，你可以選擇繼續或捨棄。</span></li></ul></div>
             </div>
             <p class="privacy-link"><a class="btn btn-ghost" href="../privacy/">閱讀隱私權政策<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
@@ -362,7 +365,7 @@
             </details>
             <details>
               <summary>如何管理已封存的對話？</summary>
-              <div class="answer"><p>切換到「封存」分頁。這裡會列出所有已封存的對話（包括專案中的對話），並提供與對話紀錄相同的搜尋與篩選。你可以在這裡取消封存對話，或將它們永久刪除。</p></div>
+              <div class="answer"><p>切換到「封存」分頁。這裡會列出你已封存的對話（包括專案中的對話），並提供與對話紀錄相同的搜尋與篩選。你可以在這裡取消封存對話，或將它們永久刪除。如果 ChatGPT 只傳回部分清單，面板會顯示警告。</p></div>
             </details>
             <details>
               <summary>可以一次取消封存多則對話嗎？</summary>
@@ -390,11 +393,11 @@
             </details>
             <details>
               <summary>Chat Cleanup 是免費的嗎？</summary>
-              <div class="answer"><p>是的。目前所有功能都免費，可選取的對話數量也沒有付費限制。Chat Cleanup 是獨立的擴充功能，與 OpenAI 沒有關聯。</p></div>
+              <div class="answer"><p>是的。目前所有功能都免費，可刪除或封存的對話數量也沒有付費限制。ChatGPT 可能會放慢非常大型的批次；這時 Chat Cleanup 會等待後重試，或暫停讓你稍後繼續。</p><p>Chat Cleanup 是獨立的擴充功能，與 OpenAI 沒有關聯。</p></div>
             </details>
             <details>
               <summary>Chat Cleanup 會儲存我的對話嗎？</summary>
-              <div class="answer"><p>不會。它會從 ChatGPT 讀取對話標題與日期來顯示清單，只在你的瀏覽器中保留自己的設定、保護設定與未完成的批次。不會傳送任何資料給開發者。</p></div>
+              <div class="answer"><p>不會。它會從 ChatGPT 讀取標題與日期來顯示清單。在你的瀏覽器中，它只保留自己的資料：設定、你保護的對話 ID，以及批次未完成時其中對話的 ID 與標題。不會傳送任何資料給開發者。</p></div>
             </details>
             <details>
               <summary>支援哪些語言？</summary>
@@ -409,7 +412,7 @@
           <div class="final">
             <img src="../assets/logo.svg" alt="" width="52" height="52" />
             <h2>你的對話，由你掌控。</h2>
-            <p class="lede">Chrome 免費使用。在你檢查並確認批次之前，什麼都不會變更。</p>
+            <p class="lede">免費批次刪除與封存，不需額外帳戶。在你檢查並確認批次之前，什麼都不會變更。</p>
             <div class="hero-actions"><a class="btn btn-lime" href="https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi" target="_blank" rel="noopener">免費加到 Chrome<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
           </div>
         </div>
@@ -436,6 +439,6 @@
       document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); } });
     </script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Chat Cleanup","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","url":"https://chatcleanup.com/zh-tw/","inLanguage":"zh-TW","installUrl":"https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi","description":"搜尋與篩選 ChatGPT 對話，批次刪除或封存，並取消封存已封存的對話。重要對話預設會被略過。Chrome 免費使用。","screenshot":"https://chatcleanup.com/assets/og/zh-tw.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true},{"@type":"FAQPage","inLanguage":"zh-TW","mainEntity":[{"@type":"Question","name":"如何一次刪除多則 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"安裝 Chat Cleanup，開啟 chatgpt.com 並點選「管理對話」。勾選要處理的對話 — 可逐一勾選、按住 Shift 點選一個範圍，或選取篩選後顯示的全部對話 — 然後選擇「刪除」。在確認畫面中核對數量與清單後再確認。 已刪除的對話無法復原。如果之後可能還會用到，請改用封存。"}},{"@type":"Question","name":"可以一次封存多則對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。選取對話後選擇「封存」。對話會從側邊欄移除，但仍保留在你的帳戶中，之後可以從「封存」分頁取消封存。 封存後，ChatGPT 可能需要幾分鐘才會更新側邊欄。"}},{"@type":"Question","name":"如何找到很久以前的 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"搜尋標題，或開啟篩選並選擇最後活動的時間：超過 30、90 或 180 天、超過 1 年，或自訂日期範圍。你也可以只顯示單一專案，或只顯示未命名的對話。"}},{"@type":"Question","name":"如何管理已封存的對話？","acceptedAnswer":{"@type":"Answer","text":"切換到「封存」分頁。這裡會列出所有已封存的對話（包括專案中的對話），並提供與對話紀錄相同的搜尋與篩選。你可以在這裡取消封存對話，或將它們永久刪除。"}},{"@type":"Question","name":"可以一次取消封存多則對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。在「封存」分頁中選取對話，然後選擇「取消封存」。確認後，對話就會回到你的對話紀錄。ChatGPT 的側邊欄可能需要幾分鐘才會顯示。"}},{"@type":"Question","name":"可以保護重要的對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。已釘選的對話與專案中的對話會自動被批次選取略過，你也可以將其他任何對話標記為受保護。「全選」和「反向選取」都不會納入受保護的對話。 保護功能是為了避免在批次選取時誤選，並不會鎖定對話。你仍可手動選取受保護的對話，確認畫面也會特別提醒。"}},{"@type":"Question","name":"封存和刪除有什麼不同？","acceptedAnswer":{"@type":"Answer","text":"封存會將對話移出你的對話紀錄，但不會刪除，隨時都可以取消封存。刪除則是永久性的，無法復原。"}},{"@type":"Question","name":"刪除的 ChatGPT 對話可以救回來嗎？","acceptedAnswer":{"@type":"Answer","text":"不行。對話一經刪除就會從你的帳戶中消失，Chat Cleanup 也無法將它救回。因此每次刪除前，都會先顯示確切的批次內容。"}},{"@type":"Question","name":"為什麼封存後對話還在？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT 可能已接受封存請求，但側邊欄與封存清單尚未更新。請等待幾分鐘再檢查，不要立刻重複操作。"}},{"@type":"Question","name":"如何刪除所有 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT 提供「設定 → 資料控管 → 刪除所有聊天」，會刪除全部內容且無法復原。如果你想選擇要處理的批次、保留其餘對話，請使用 Chat Cleanup。"}},{"@type":"Question","name":"Chat Cleanup 是免費的嗎？","acceptedAnswer":{"@type":"Answer","text":"是的。目前所有功能都免費，可選取的對話數量也沒有付費限制。Chat Cleanup 是獨立的擴充功能，與 OpenAI 沒有關聯。"}},{"@type":"Question","name":"Chat Cleanup 會儲存我的對話嗎？","acceptedAnswer":{"@type":"Answer","text":"不會。它會從 ChatGPT 讀取對話標題與日期來顯示清單，只在你的瀏覽器中保留自己的設定、保護設定與未完成的批次。不會傳送任何資料給開發者。"}},{"@type":"Question","name":"支援哪些語言？","acceptedAnswer":{"@type":"Answer","text":"面板提供英文、德文、日文、韓文、繁體中文與俄文介面。預設會跟隨你的 Chrome 語言，你也可以從面板選單中選擇其他語言。"}}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Chat Cleanup","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","url":"https://chatcleanup.com/zh-tw/","inLanguage":"zh-TW","installUrl":"https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi","description":"免費的 Chrome 擴充功能，批次刪除與封存 ChatGPT 對話。搜尋與篩選對話紀錄、取消封存已封存的對話，並保護重要對話。","screenshot":"https://chatcleanup.com/assets/og/zh-tw.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true},{"@type":"FAQPage","inLanguage":"zh-TW","mainEntity":[{"@type":"Question","name":"如何一次刪除多則 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"安裝 Chat Cleanup，開啟 chatgpt.com 並點選「管理對話」。勾選要處理的對話 — 可逐一勾選、按住 Shift 點選一個範圍，或選取篩選後顯示的全部對話 — 然後選擇「刪除」。在確認畫面中核對數量與清單後再確認。 已刪除的對話無法復原。如果之後可能還會用到，請改用封存。"}},{"@type":"Question","name":"可以一次封存多則對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。選取對話後選擇「封存」。對話會從側邊欄移除，但仍保留在你的帳戶中，之後可以從「封存」分頁取消封存。 封存後，ChatGPT 可能需要幾分鐘才會更新側邊欄。"}},{"@type":"Question","name":"如何找到很久以前的 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"搜尋標題，或開啟篩選並選擇最後活動的時間：超過 30、90 或 180 天、超過 1 年，或自訂日期範圍。你也可以只顯示單一專案，或只顯示未命名的對話。"}},{"@type":"Question","name":"如何管理已封存的對話？","acceptedAnswer":{"@type":"Answer","text":"切換到「封存」分頁。這裡會列出你已封存的對話（包括專案中的對話），並提供與對話紀錄相同的搜尋與篩選。你可以在這裡取消封存對話，或將它們永久刪除。如果 ChatGPT 只傳回部分清單，面板會顯示警告。"}},{"@type":"Question","name":"可以一次取消封存多則對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。在「封存」分頁中選取對話，然後選擇「取消封存」。確認後，對話就會回到你的對話紀錄。ChatGPT 的側邊欄可能需要幾分鐘才會顯示。"}},{"@type":"Question","name":"可以保護重要的對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。已釘選的對話與專案中的對話會自動被批次選取略過，你也可以將其他任何對話標記為受保護。「全選」和「反向選取」都不會納入受保護的對話。 保護功能是為了避免在批次選取時誤選，並不會鎖定對話。你仍可手動選取受保護的對話，確認畫面也會特別提醒。"}},{"@type":"Question","name":"封存和刪除有什麼不同？","acceptedAnswer":{"@type":"Answer","text":"封存會將對話移出你的對話紀錄，但不會刪除，隨時都可以取消封存。刪除則是永久性的，無法復原。"}},{"@type":"Question","name":"刪除的 ChatGPT 對話可以救回來嗎？","acceptedAnswer":{"@type":"Answer","text":"不行。對話一經刪除就會從你的帳戶中消失，Chat Cleanup 也無法將它救回。因此每次刪除前，都會先顯示確切的批次內容。"}},{"@type":"Question","name":"為什麼封存後對話還在？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT 可能已接受封存請求，但側邊欄與封存清單尚未更新。請等待幾分鐘再檢查，不要立刻重複操作。"}},{"@type":"Question","name":"如何刪除所有 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT 提供「設定 → 資料控管 → 刪除所有聊天」，會刪除全部內容且無法復原。如果你想選擇要處理的批次、保留其餘對話，請使用 Chat Cleanup。"}},{"@type":"Question","name":"Chat Cleanup 是免費的嗎？","acceptedAnswer":{"@type":"Answer","text":"是的。目前所有功能都免費，可刪除或封存的對話數量也沒有付費限制。ChatGPT 可能會放慢非常大型的批次；這時 Chat Cleanup 會等待後重試，或暫停讓你稍後繼續。 Chat Cleanup 是獨立的擴充功能，與 OpenAI 沒有關聯。"}},{"@type":"Question","name":"Chat Cleanup 會儲存我的對話嗎？","acceptedAnswer":{"@type":"Answer","text":"不會。它會從 ChatGPT 讀取標題與日期來顯示清單。在你的瀏覽器中，它只保留自己的資料：設定、你保護的對話 ID，以及批次未完成時其中對話的 ID 與標題。不會傳送任何資料給開發者。"}},{"@type":"Question","name":"支援哪些語言？","acceptedAnswer":{"@type":"Answer","text":"面板提供英文、德文、日文、韓文、繁體中文與俄文介面。預設會跟隨你的 Chrome 語言，你也可以從面板選單中選擇其他語言。"}}]}]}</script>
   </body>
 </html>

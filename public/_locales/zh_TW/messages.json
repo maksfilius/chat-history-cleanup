@@ -1,8 +1,8 @@
 {
   "locale": { "message": "zh-TW" },
 
-  "ext_name": { "message": "Chat Cleanup — ChatGPT 對話紀錄管理：批次刪除與封存" },
-  "ext_description": { "message": "管理你的 ChatGPT 對話紀錄：搜尋與篩選對話、批次刪除或封存、將已封存的對話取消封存，並保護重要對話。" },
+  "ext_name": { "message": "ChatGPT 對話批次刪除與封存 — Chat Cleanup" },
+  "ext_description": { "message": "免費批次刪除與封存 ChatGPT 對話。可搜尋、篩選、取消封存並管理對話。不需額外帳戶，也沒有付費限制。" },
 
   "launcher": { "message": "管理對話" },
   "panel_title": { "message": "Chat Cleanup" },

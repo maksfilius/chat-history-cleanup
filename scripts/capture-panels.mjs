@@ -137,7 +137,7 @@ for (const lang of langs) {
 
   // 3. Bulk: several older chats ticked, action bar live.
   await open(lang);
-  await tickTitles([t[8], t[9], t[10], t[12], t[13], t[14]]);
+  await tickTitles([t[5], t[6], t[7], t[8], t[9], t[10]]); // all six visible without scrolling
   await capture(lang, 'bulk');
 
   // 4. Archive: the Archive tab with a few archived chats selected for restore.

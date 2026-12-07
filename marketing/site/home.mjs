@@ -329,8 +329,11 @@ const CSS = `
       .hero-copy h1 { max-width: 12em; }
       .hero-copy .lede { max-width: 32em; }
       .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-      .trust { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 0.93rem; }
-      .trust li { display: inline-flex; align-items: center; gap: 7px; }
+      /* The advantages: free bulk actions without paid limits, no account, no tracking. */
+      .trust { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none;
+        color: var(--ink); font-size: 0.98rem; font-weight: 560; }
+      .trust li { display: inline-flex; align-items: center; gap: 9px; }
+      .trust svg { width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: rgb(201 242 123 / 14%); stroke-width: 3; }
       .trust svg, .checks svg { width: 17px; height: 17px; stroke: var(--lime); fill: none; stroke-width: 2.6; flex: none; }
       /* The showcase: a quiet stand-in for the ChatGPT page with the real panel docked on it. */
       .showcase { position: relative; justify-self: center; width: min(600px, 100%); aspect-ratio: 600 / 660; }

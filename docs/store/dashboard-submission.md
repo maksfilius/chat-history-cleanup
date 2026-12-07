@@ -7,7 +7,7 @@ Use this checklist for version `0.3.0`. Keep these answers consistent with `list
 
 - Open the existing published item `ldaeofnbfjlljghcfflkalndgfkdeahi`. On Package, choose
   **Upload New Package** and upload `chat-cleanup.zip`. Do not create a second Store item.
-- Confirm name: `Chat Cleanup — ChatGPT History Manager: Bulk Delete & Archive` (new in 0.3.0;
+- Confirm name: `ChatGPT Bulk Delete & Archive — Chat Cleanup` (new in 0.3.0;
   the item ID and URL stay the same, the URL slug may change and old links redirect).
 - Confirm version: `0.3.0`.
 - Confirm the package declares only `storage` and `https://chatgpt.com/*`.
@@ -17,7 +17,7 @@ Use this checklist for version `0.3.0`. Keep these answers consistent with `list
 Expected SHA-256:
 
 ```text
-45d60cfd5a6d2fd88655b42e6bfaf9d5790c6f0638f9a237419abf3cc4a1cde9
+2cc54b050fa63b8c11f81c42c9cc3a592c9e37c66d051ad2892d69113fbd9038
 ```
 
 ## 2. Store listing
@@ -30,11 +30,11 @@ Expected SHA-256:
   Upload that language's own screenshots from `docs/store/assets/<lang>/` (zh_TW → `zh-tw/`).
 - Store icon, if the dashboard asks for it: `public/icons/icon128.png`.
 - Screenshots, in order:
-  1. `docs/store/assets/en/01-overview-1280x800.png`
+  1. `docs/store/assets/en/01-bulk-delete-and-archive-1280x800.png`
   2. `docs/store/assets/en/02-search-and-filter-1280x800.png`
-  3. `docs/store/assets/en/03-bulk-actions-1280x800.png`
-  4. `docs/store/assets/en/04-archive-manager-1280x800.png`
-  5. `docs/store/assets/en/05-protection-and-review-1280x800.png`
+  3. `docs/store/assets/en/03-archive-manager-1280x800.png`
+  4. `docs/store/assets/en/04-protection-and-review-1280x800.png`
+  5. `docs/store/assets/en/05-overview-1280x800.png`
   Remove the three 0.2 screenshots from the listing.
 - Small promo tile: `docs/store/assets/promo-tile-440x280.png`.
 - Promo video: leave empty.
@@ -48,7 +48,7 @@ Expected SHA-256:
 The short description comes from the package (`ext_description` in `_locales`):
 
 ```text
-Manage your ChatGPT history: search and filter chats, bulk delete or archive, restore archived chats, protect important ones.
+Free bulk delete and archive for ChatGPT. Search, filter, restore and manage chats. No extra account or paid limits.
 ```
 
 ## 3. Privacy practices
@@ -64,7 +64,7 @@ Chat Cleanup lets a user review and bulk-archive, bulk-unarchive or bulk-delete 
 `storage`:
 
 ```text
-Stores the disclosure-consent version, manually protected conversation IDs, and unfinished queue state in the current Chrome profile so a safe batch can be recovered after a reload.
+Stores the disclosure-consent version, manually protected conversation IDs, unfinished queue state (conversation IDs and titles) and small interface preferences (chosen panel language, review prompt, last release announced) in the current Chrome profile, so a safe batch can be recovered after a reload.
 ```
 
 Host access / `https://chatgpt.com/*`:

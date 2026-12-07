@@ -1,8 +1,8 @@
 {
   "locale": { "message": "de" },
 
-  "ext_name": { "message": "Chat Cleanup — ChatGPT-Verlauf verwalten: Chats löschen & archivieren" },
-  "ext_description": { "message": "ChatGPT-Verlauf verwalten: Chats suchen und filtern, gesammelt löschen oder archivieren, aus dem Archiv holen, wichtige schützen." },
+  "ext_name": { "message": "ChatGPT-Chats gesammelt löschen & archivieren — Chat Cleanup" },
+  "ext_description": { "message": "Gratis ChatGPT-Chats gesammelt löschen und archivieren. Suchen, filtern, aus dem Archiv holen. Ohne Extra-Konto oder Bezahllimits." },
 
   "launcher": { "message": "Chats verwalten" },
   "panel_title": { "message": "Chat Cleanup" },

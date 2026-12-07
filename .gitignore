@@ -20,3 +20,6 @@ AUDIT_RESPONSE.md
 
 # intermediate panel captures for marketing renders
 marketing/.panels/
+
+# rendered site previews (test:site)
+marketing/.previews/

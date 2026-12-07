@@ -5,8 +5,9 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 
 ## Clean install and disclosure
 
-- [ ] `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run package` pass from
-      a clean checkout.
+- [ ] `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:browser`,
+      `npm run test:landing`, `npm run test:site` and `npm run package` pass from a clean checkout;
+      the printed SHA-256 matches the one recorded in `docs/store/dashboard-submission.md`.
 - [ ] `dist/` loads from `chrome://extensions` without manifest or console errors.
 - [ ] On first open, no history loads before the data-access disclosure is accepted.
 - [ ] Close/Escape declines access; **Allow and continue** loads history and is remembered after
@@ -67,6 +68,25 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] Delete from the Archive tab uses the permanent-deletion dialog and verifies `conversation_deleted`.
 - [ ] An interrupted unarchive batch offers "Resume unarchiving" after reload, in the same account only.
 
+## Languages (0.3.0)
+
+Packaged locales: `en`, `de`, `ja`, `ko`, `ru`, `zh_TW`. Run these once per locale (switching with
+the **…** menu is enough; repeat the first item with Chrome's UI language for at least one non-English
+locale).
+
+- [ ] With no language chosen, the panel follows Chrome's UI language; an unsupported Chrome
+      language falls back to English.
+- [ ] **…** → language lists all six languages plus "Chrome language"; the choice applies at once,
+      survives a reload, and "Chrome language" removes it.
+- [ ] Launcher (`Manage chats` / `Chats verwalten` / `チャット管理` / `채팅 관리` / `Управление чатами` /
+      `管理對話`), tabs, filters, sort menu, counters, dialogs, progress, failure report and the
+      consent screen show no English leftovers, raw message keys or `$1` placeholders.
+- [ ] Plural counts read correctly for 1, 2, 5 and 21 (Russian forms especially).
+- [ ] No label is clipped or overflows at 360 px and 1440 px; German and Russian buttons fit.
+- [ ] Relative ages (`2d`, `4 Mon.`, `3 мес`, `4か月`, …) and dates use the chosen language.
+- [ ] Project and "Not in a project" names in the filter come from ChatGPT unchanged.
+- [ ] The language choice is not offered while a batch is running.
+
 ## Selection and review
 
 - [ ] Individual, Shift-range, Clear, Select all, and Project-group selection behave as labelled.
@@ -112,18 +132,22 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 
 - [ ] DevTools Network shows extension requests only to HTTPS `chatgpt.com`; no analytics, beacon,
       remote code, developer server, or third-party request appears.
-- [ ] `chrome.storage.local` contains only consent version, protected IDs, lease data while active,
-      the documented unfinished-batch fields, and the review-prompt counter (`feedback`). It never contains the bearer token or messages.
+- [ ] `chrome.storage.local` contains only these keys: `privacyConsentVersion`, `protectedChats`
+      (IDs), `activeBatch` (schema, account ID, kind, start time, chat IDs, titles, per-chat state,
+      attempts, errors) while a batch is unfinished, `batchLease` while a queue runs, `feedback`
+      (review-prompt counter), `newsSeen` (last release announced) and `language` (only when a
+      language was chosen by hand). It never contains the bearer token or messages.
 - [ ] Full detail response message content is not logged, rendered, or persisted.
-- [ ] `unzip -Z1 chat-cleanup.zip` lists exactly manifest, `_locales/en/messages.json`, content bundle, MAIN
-      pageBridge bundle, and four icons.
+- [ ] `unzip -Z1 chat-cleanup.zip` lists exactly manifest, `_locales/{de,en,ja,ko,ru,zh_TW}/messages.json`,
+      content bundle, MAIN pageBridge bundle, and four icons.
 - [ ] Screenshot assets use disposable titles and contain no account email, real message content,
       or other personal information.
 
 ## Sign-off record
 
 - Tester/date:
-- Chrome version / OS:
+- Chrome version / OS / Chrome UI language:
+- Panel languages checked:
 - ChatGPT plan/account type:
 - ZIP SHA-256:
 - Flat chats / Project chats / Projects tested:
