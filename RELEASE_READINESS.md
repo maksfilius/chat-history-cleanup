@@ -48,7 +48,7 @@ ChatGPT's private endpoints behave the same today on a real account.
 | Store screenshot composition check | pass for 30 images (5 × 6 languages): text, panel and cards inside the 32 px safe area, no overlaps, no copy overflow, pill and badge on one line |
 | `npm audit --omit=optional` | 0 vulnerabilities |
 | `git diff --check` | pass |
-| `npm run package` | `chat-cleanup.zip`, 103,876 bytes, 13 allowlisted files, reproducible SHA-256 `7a4bd0ac76836008e6960a5e167955d2e6a912f4e137363bd8ba570b5f732ef0` |
+| `npm run package` | `chat-cleanup.zip`, 104,074 bytes, 13 allowlisted files, reproducible SHA-256 `23bf92f5558441f9a1a3561c622db05fc6a734533f2ee6577b776275769b9f53` |
 
 Visual review (by eye, not automated): all 30 Store screenshots and the hero of the generated
 homepages at desktop and mobile.

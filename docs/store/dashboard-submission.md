@@ -17,7 +17,7 @@ Use this checklist for version `0.3.0`. Keep these answers consistent with `list
 Expected SHA-256:
 
 ```text
-7a4bd0ac76836008e6960a5e167955d2e6a912f4e137363bd8ba570b5f732ef0
+23bf92f5558441f9a1a3561c622db05fc6a734533f2ee6577b776275769b9f53
 ```
 
 ## 2. Store listing

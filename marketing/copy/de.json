@@ -11,7 +11,7 @@
       "text": "Filtere nach letzter Aktivität, Zeitraum, Titel oder Projekt."
     },
     "bulk": {
-      "headline": "ChatGPT-Chats löschen & archivieren. *Gratis.*",
+      "headline": "ChatGPT-Chats gesammelt löschen & archivieren. *Gratis.*",
       "text": "Unterhaltungen finden, verwalten und aus dem Archiv holen.",
       "pill": "Gratis · Ohne Paywall · Kein Zusatzkonto"
     },
@@ -192,7 +192,7 @@
       "safetyPoints": [
         "Nichts wird archiviert oder gelöscht, bevor du den genauen Vorgang bestätigst.",
         "Angeheftete, Projekt- und geschützte Chats werden von der Massenauswahl übersprungen. Von Hand kannst du sie trotzdem auswählen.",
-        "Unterbrochene Vorgänge werden in deinem Browser gespeichert – du kannst sie fortsetzen oder verwerfen."
+        "Unterbrochene Vorgänge werden in deinem Browser gespeichert, damit du sie fortsetzen kannst. Verwirfst du den gespeicherten Eintrag, werden keine Chats gelöscht und nichts rückgängig gemacht."
       ],
       "link": "Datenschutzerklärung lesen"
     },

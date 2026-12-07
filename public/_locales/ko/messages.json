@@ -2,7 +2,7 @@
   "locale": { "message": "ko" },
 
   "ext_name": { "message": "ChatGPT 채팅 일괄 삭제 및 보관 — Chat Cleanup" },
-  "ext_description": { "message": "ChatGPT 채팅을 무료로 일괄 삭제하고 보관하세요. 채팅 검색, 필터, 보관 해제 및 관리. 별도 계정 가입이나 기능 제한이 없습니다." },
+  "ext_description": { "message": "ChatGPT 채팅을 무료로 일괄 삭제하고 보관하세요. 채팅 검색, 필터, 보관 해제 및 관리. 별도 계정이나 유료 플랜이 필요 없습니다." },
 
   "launcher": { "message": "채팅 관리" },
   "panel_title": { "message": "Chat Cleanup" },
@@ -85,13 +85,13 @@
   "no_match_title": { "message": "일치하는 채팅 없음" },
   "no_match_body": { "message": "현재 검색어 및 필터와 일치하는 항목이 없습니다." },
 
-  "batch_rejected": { "message": "저장된 정리 작업을 확인할 수 없어 재개하지 않습니다({reason}). 변경된 내용은 없습니다. 정리 기능은 계속 사용할 수 있으며, 이 메시지를 숨기려면 복구 정보를 지우세요(채팅은 삭제되지 않습니다)." },
+  "batch_rejected": { "message": "저장된 정리 작업을 확인할 수 없어 재개하지 않습니다({reason}). 변경된 내용은 없습니다. 정리 기능은 계속 사용할 수 있으며, 이 메시지를 숨기려면 복구 정보를 지우세요(채팅은 삭제되지 않고, 이미 완료된 작업도 취소되지 않습니다)." },
   "batch_rejected_storage_unavailable": { "message": "로컬 복구 저장소를 사용할 수 없음" },
   "batch_rejected_invalid_record": { "message": "저장된 복구 정보가 잘못되었거나 지원되지 않는 버전임" },
   "batch_rejected_other_account": { "message": "저장된 작업이 다른 ChatGPT 계정 또는 워크스페이스의 것임" },
   "discard_batch": { "message": "복구 정보 지우기" },
   "discard_failed": { "message": "복구 정보를 지우지 못했습니다 — 페이지를 새로고침한 후 다시 시도하세요" },
-  "batch_kept": { "message": "완료되지 않은 작업을 유지했습니다. 패널을 다시 열어 재개하거나, 저장된 복구 정보만 지우세요(채팅에는 영향이 없습니다)." },
+  "batch_kept": { "message": "완료되지 않은 작업을 유지했습니다. 패널을 다시 열어 재개하거나, 저장된 복구 정보만 지우세요(채팅은 삭제되지 않고, 이미 완료된 작업도 취소되지 않습니다)." },
 
   "verification_disclosure": { "message": "각 결과를 확인하기 위해 Chat Cleanup은 ChatGPT에서 해당 대화의 상세 응답을 다운로드합니다. 이 응답에는 메시지 내용이 포함될 수 있으며, 메시지 내용은 저장, 분석되거나 개발자에게 전송되지 않습니다." },
   "consent_title": { "message": "ChatGPT 기록에 대한 액세스를 허용하시겠습니까?" },
@@ -193,7 +193,7 @@
   "notice_body": { "message": "다시 보관하지 마세요. 몇 분 기다린 후 ChatGPT를 새로고침하거나 설정 → 데이터 제어 → 아카이브된 채팅을 확인하세요." },
   "notice_unarchive_title": { "message": "사이드바가 업데이트되는 데 몇 분 걸릴 수 있습니다" },
   "notice_unarchive_body": { "message": "다시 보관 해제하지 마세요. 몇 분 기다린 후 ChatGPT를 새로고침하세요." },
-  "halt_rate_limit": { "message": "ChatGPT가 계정의 요청을 제한하여 작업이 중지되었습니다. 손실된 내용은 없습니다 — 몇 분 기다린 후 이 패널을 다시 열어 재개하세요." },
+  "halt_rate_limit": { "message": "ChatGPT가 계정의 요청을 제한하여 작업이 중지되었습니다. 진행 상황은 저장되어 있습니다 — 몇 분 기다린 후 이 패널을 다시 열어 재개하세요." },
   "halt_signed_out": { "message": "ChatGPT 세션이 종료되어 작업이 중지되었습니다. 페이지를 새로고침하고 로그인한 후 이 패널을 다시 열어 재개하세요." },
   "halt_account_changed": { "message": "ChatGPT 계정 또는 워크스페이스가 변경되어 작업이 중지되었습니다. 페이지를 새로고침하고 원래 계정에서 저장된 작업을 검토하세요." },
   "halt_no_durable_state": { "message": "진행 상황을 저장할 수 없어 추가 작업 전에 중지되었습니다. 페이지를 새로고침하고 재개하기 전에 저장된 작업을 검토하세요." },
