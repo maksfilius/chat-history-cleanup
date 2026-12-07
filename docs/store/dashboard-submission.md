@@ -7,7 +7,8 @@ Use this checklist for version `0.3.0`. Keep these answers consistent with `list
 
 - Open the existing published item `ldaeofnbfjlljghcfflkalndgfkdeahi`. On Package, choose
   **Upload New Package** and upload `chat-cleanup.zip`. Do not create a second Store item.
-- Confirm name: `Bulk Delete & Archive ChatGPT Chats — Chat Cleanup`.
+- Confirm name: `Chat Cleanup — ChatGPT History Manager: Bulk Delete & Archive` (new in 0.3.0;
+  the item ID and URL stay the same, the URL slug may change and old links redirect).
 - Confirm version: `0.3.0`.
 - Confirm the package declares only `storage` and `https://chatgpt.com/*`.
 - The package contains `_locales` for en, de, ja, ko, ru and zh_TW; the dashboard then offers
@@ -16,34 +17,38 @@ Use this checklist for version `0.3.0`. Keep these answers consistent with `list
 Expected SHA-256:
 
 ```text
-7627508201a53e75f5051ab8872a45bbeb2566100359b06beebef4b66821e62b
+45d60cfd5a6d2fd88655b42e6bfaf9d5790c6f0638f9a237419abf3cc4a1cde9
 ```
 
 ## 2. Store listing
 
 - Primary language: `English`.
 - Category: `Productivity`.
-- Detailed description: copy the complete **Detailed description** section from `listing.md`.
-- Localized listings (de, ja, ko, ru, zh_TW): description from `listing-localized.md`. Name and
-  summary come from the package's `_locales` automatically. The English screenshots may be reused.
+- Detailed description: copy the `## en` description from `listing-localized.md`.
+- Localized listings (de, ja, ko, ru, zh_TW): description from the matching section of
+  `listing-localized.md`. Name and summary come from the package's `_locales` automatically.
+  Upload that language's own screenshots from `docs/store/assets/<lang>/` (zh_TW → `zh-tw/`).
 - Store icon, if the dashboard asks for it: `public/icons/icon128.png`.
 - Screenshots, in order:
-  1. `docs/store/assets/01-select-old-chats-1280x800.png`
-  2. `docs/store/assets/02-review-before-delete-1280x800.png`
-  3. `docs/store/assets/03-cleanup-complete-1280x800.png`
+  1. `docs/store/assets/en/01-overview-1280x800.png`
+  2. `docs/store/assets/en/02-search-and-filter-1280x800.png`
+  3. `docs/store/assets/en/03-bulk-actions-1280x800.png`
+  4. `docs/store/assets/en/04-archive-manager-1280x800.png`
+  5. `docs/store/assets/en/05-protection-and-review-1280x800.png`
+  Remove the three 0.2 screenshots from the listing.
 - Small promo tile: `docs/store/assets/promo-tile-440x280.png`.
 - Promo video: leave empty.
 - Marquee promo tile: leave empty.
 - Official URL: leave empty until the publisher controls a verified product domain.
 - Homepage URL: `https://chatcleanup.com/` (deploy the updated `pages/` first).
-- Support URL: `https://github.com/maksfilius/chat-history-cleanup/issues`.
+- Support URL: `https://chatcleanup.com/#faq` (support itself goes to the contact email).
 - Contact email: `chatcleanup.support@gmail.com`.
 - Mature content: `No` / unchecked.
 
 The short description comes from the package (`ext_description` in `_locales`):
 
 ```text
-Manage ChatGPT history safely: bulk delete, archive or unarchive chats, filter by age, protect important chats, review every action.
+Manage your ChatGPT history: search and filter chats, bulk delete or archive, restore archived chats, protect important ones.
 ```
 
 ## 3. Privacy practices

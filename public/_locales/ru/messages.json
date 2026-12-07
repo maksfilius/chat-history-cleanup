@@ -1,8 +1,8 @@
 {
   "locale": { "message": "ru" },
 
-  "ext_name": { "message": "Удалить и архивировать чаты ChatGPT массово — Chat Cleanup" },
-  "ext_description": { "message": "Безопасная очистка истории ChatGPT: массово удаляйте, архивируйте и разархивируйте чаты, фильтруйте по дате, защищайте важные." },
+  "ext_name": { "message": "Chat Cleanup — менеджер истории ChatGPT: массовое удаление и архивация" },
+  "ext_description": { "message": "Управляйте историей ChatGPT: поиск и фильтры, массовое удаление и архивация, восстановление из архива, защита важных чатов." },
 
   "launcher": { "message": "Управление чатами" },
   "panel_title": { "message": "Chat Cleanup" },

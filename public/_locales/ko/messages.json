@@ -1,8 +1,8 @@
 {
   "locale": { "message": "ko" },
 
-  "ext_name": { "message": "ChatGPT 채팅 일괄 삭제 및 보관 — Chat Cleanup" },
-  "ext_description": { "message": "ChatGPT 기록을 안전하게 관리하세요. 채팅 일괄 삭제, 보관, 보관 해제, 기간별 필터, 중요한 채팅 보호, 모든 작업 전 검토." },
+  "ext_name": { "message": "Chat Cleanup — ChatGPT 기록 관리: 채팅 일괄 삭제 및 보관" },
+  "ext_description": { "message": "ChatGPT 기록 관리: 채팅 검색 및 필터, 일괄 삭제 및 보관, 보관된 채팅 복원, 중요한 채팅 보호." },
 
   "launcher": { "message": "채팅 관리" },
   "panel_title": { "message": "Chat Cleanup" },

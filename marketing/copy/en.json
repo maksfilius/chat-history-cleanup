@@ -1,0 +1,302 @@
+{
+  "brand": "Chat Cleanup",
+  "screens": {
+    "overview": {
+      "headline": "Take control of your ChatGPT *history*",
+      "text": "Search, filter, archive, restore and delete conversations.",
+      "pill": "Free for Chrome"
+    },
+    "filters": {
+      "headline": "Find the conversations *you need*",
+      "text": "Filter by last activity, date range, title or Project."
+    },
+    "bulk": {
+      "headline": "Manage multiple chats *at once*",
+      "text": "Select, archive or delete conversations in bulk."
+    },
+    "archive": {
+      "headline": "Your archive, finally *organized*",
+      "text": "Find, restore or remove archived conversations in bulk.",
+      "badge": "New in 0.3"
+    },
+    "safety": {
+      "headline": "Keep important conversations *safe*",
+      "text": "Protected chats are skipped by default. Review every batch before confirming."
+    }
+  },
+  "project": "Product launch",
+  "chats": [
+    "Q3 product roadmap",
+    "Tax return checklist",
+    "Landing page copy",
+    "Launch email sequence",
+    "Trip to Lisbon",
+    "Weekly meal plan",
+    "Translate a contract clause",
+    "Bug in checkout flow",
+    "Product research",
+    "React development notes",
+    "SQL join example",
+    "Workout routine",
+    "Marketing strategy",
+    "Docker configuration",
+    "Quarterly planning",
+    "Regex for email validation",
+    "Interview questions",
+    "Python data cleanup",
+    "Birthday gift ideas",
+    "New chat",
+    "Book summary notes",
+    "Excel pivot table help",
+    "Old onboarding flow",
+    "Conference talk outline",
+    "Apartment search",
+    "Podcast episode ideas",
+    "2025 budget draft",
+    "Logo feedback",
+    "Press kit checklist",
+    "Holiday card ideas",
+    "Old resume draft",
+    "Spreadsheet macros"
+  ],
+  "site": {
+    "meta": {
+      "title": "ChatGPT History Manager: Bulk Delete & Archive | Chat Cleanup",
+      "description": "Search and filter your ChatGPT chats, bulk delete or archive them, and restore archived conversations. Important chats are skipped by default. Free for Chrome.",
+      "ogTitle": "Take control of your ChatGPT history — Chat Cleanup",
+      "ogDescription": "Search, filter, bulk delete, archive and restore your ChatGPT conversations — all in one place. Free Chrome extension.",
+      "languageName": "English"
+    },
+    "nav": {
+      "skip": "Skip to content",
+      "features": "Features",
+      "how": "How it works",
+      "guides": "Guides",
+      "news": "What's new",
+      "language": "Language",
+      "cta": "Add to Chrome"
+    },
+    "hero": {
+      "title": "Take control of your ChatGPT *history*.",
+      "lede": "Search, filter, bulk delete, archive and restore your conversations — all in one place.",
+      "cta": "Add to Chrome — Free",
+      "secondary": "See how it works",
+      "trust": [
+        "No extra account",
+        "No tracking",
+        "Runs in your browser"
+      ],
+      "alt": "The Chat Cleanup panel inside ChatGPT, listing conversations with Chats and Archive tabs, search, and pinned and protected chats marked."
+    },
+    "benefits": [
+      {
+        "title": "Find",
+        "text": "Search titles and filter by last activity, dates or Project."
+      },
+      {
+        "title": "Manage",
+        "text": "Work with your chats and your archive side by side."
+      },
+      {
+        "title": "Clean",
+        "text": "Archive or delete dozens of conversations in one batch."
+      },
+      {
+        "title": "Protect",
+        "text": "Pinned, Project and marked chats stay out of bulk selection."
+      }
+    ],
+    "features": {
+      "title": "Bulk delete, archive and restore ChatGPT chats",
+      "lede": "Everything you need to keep a long ChatGPT history in order, inside the page you already use.",
+      "items": [
+        {
+          "id": "search",
+          "title": "Search and filters",
+          "text": "Find a conversation by title, last activity, a date range or Project — even in a history hundreds of chats long."
+        },
+        {
+          "id": "delete",
+          "title": "Bulk delete",
+          "text": "Select many chats and delete them in one batch, after a confirmation that shows the exact count and titles."
+        },
+        {
+          "id": "archive",
+          "title": "Bulk archive",
+          "text": "Clear chats out of your sidebar without deleting them. Archived chats stay in your account."
+        },
+        {
+          "id": "archive-manager",
+          "title": "Archive manager",
+          "text": "See every archived chat in one list, then restore or delete several at once."
+        },
+        {
+          "id": "protect",
+          "title": "Protected by default",
+          "text": "Pinned chats, Project chats and chats you mark are skipped when you select in bulk."
+        },
+        {
+          "id": "resume",
+          "title": "Resumable batches",
+          "text": "Large batches run one chat at a time, show every failure and can be resumed after a reload."
+        }
+      ]
+    },
+    "archive": {
+      "badge": "New in 0.3",
+      "title": "Your archive, finally organized",
+      "lede": "ChatGPT tucks archived chats away in a settings dialog. Chat Cleanup gives them their own tab, with the same tools as your history.",
+      "points": [
+        "See every archived chat, including chats from Projects.",
+        "Search and filter the archive by title, date or Project.",
+        "Restore several chats to your history in one batch.",
+        "Delete archived chats you no longer need, after a separate warning."
+      ],
+      "more": "Learn more about the Archive manager",
+      "alt": "The Archive tab in Chat Cleanup with three archived chats selected and an Unarchive button."
+    },
+    "how": {
+      "title": "How to delete or archive multiple ChatGPT chats",
+      "lede": "Three steps, and nothing changes until you confirm.",
+      "steps": [
+        {
+          "title": "Open Chat Cleanup inside ChatGPT",
+          "text": "Click Manage chats in the corner of chatgpt.com. The panel opens next to your conversations and follows ChatGPT's light or dark theme.",
+          "alt": "The Chat Cleanup panel docked on the right side of ChatGPT with six chats selected."
+        },
+        {
+          "title": "Find and select conversations",
+          "text": "Search, filter by last activity or Project, then select chats one by one, with Shift-click or all at once. Filters never select anything on their own.",
+          "alt": "A last-activity filter showing chats older than 180 days, with the filter options open."
+        },
+        {
+          "title": "Review, then act",
+          "text": "Archive, restore or delete. The confirmation shows how many chats are affected and lists them; deletion gets its own warning. Follow the progress chat by chat.",
+          "alt": "A delete confirmation listing the selected chats, next to the list where pinned and protected chats were skipped."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Private by design. Careful by default.",
+      "lede": "Chat Cleanup works in your browser and talks only to ChatGPT. Your conversations are not sent to us or to anyone else.",
+      "privacyHeading": "Privacy",
+      "privacyPoints": [
+        "No Chat Cleanup account, no developer-operated backend, no cloud sync.",
+        "No analytics, trackers or ads in the extension.",
+        "Runs only on chatgpt.com, through your own signed-in session.",
+        "Checking a result can load a chat's messages from ChatGPT. They are not analyzed, kept or sent to us."
+      ],
+      "safetyHeading": "Safety",
+      "safetyPoints": [
+        "Nothing is archived or deleted until you confirm the exact batch.",
+        "Pinned, Project and protected chats are skipped by bulk selection. You can still pick one by hand.",
+        "Interrupted batches are saved in your browser, so you can resume or discard them."
+      ],
+      "link": "Read the privacy policy"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "q": "How do I delete multiple ChatGPT chats?",
+          "a": [
+            "Install Chat Cleanup, open chatgpt.com and click Manage chats. Tick the chats you want — one by one, with Shift-click ranges, or everything a filter shows — then choose Delete. Check the count and list in the confirmation and confirm.",
+            "Deleted chats cannot be recovered. If you might need a chat again, archive it instead."
+          ]
+        },
+        {
+          "q": "Can I archive multiple conversations at once?",
+          "a": [
+            "Yes. Select the chats and choose Archive. They leave your sidebar but stay in your account, and you can restore them later from the Archive tab.",
+            "ChatGPT can take a few minutes to update its sidebar after archiving."
+          ]
+        },
+        {
+          "q": "How can I find old ChatGPT conversations?",
+          "a": [
+            "Search by title, or open the filters and choose a last-activity period: older than 30, 90 or 180 days, older than a year, or a custom date range. You can also show only one Project, or only untitled chats."
+          ]
+        },
+        {
+          "q": "How can I manage archived chats?",
+          "a": [
+            "Switch to the Archive tab. It lists every archived chat, including chats from Projects, with the same search and filters as your history. From there you can restore chats or delete them permanently."
+          ]
+        },
+        {
+          "q": "Can I restore multiple archived conversations?",
+          "a": [
+            "Yes. In the Archive tab, select the chats and choose Unarchive. After you confirm, they return to your history. ChatGPT's sidebar may take a few minutes to show them."
+          ]
+        },
+        {
+          "q": "Can I protect important chats?",
+          "a": [
+            "Yes. Pinned chats and chats in Projects are skipped by bulk selection automatically, and you can mark any other chat as protected. Select all and Invert selection leave protected chats out.",
+            "Protection prevents accidental bulk selection; it does not lock a chat. You can still select a protected chat by hand, and the confirmation points that out."
+          ]
+        },
+        {
+          "q": "What is the difference between archiving and deleting?",
+          "a": [
+            "Archiving moves a chat out of your history without deleting it; you can restore it at any time. Deleting is permanent and cannot be undone."
+          ]
+        },
+        {
+          "q": "Can a deleted ChatGPT chat be recovered?",
+          "a": [
+            "No. Once deleted, a chat is gone from your account and Chat Cleanup cannot bring it back. That is why every delete shows the exact batch first."
+          ]
+        },
+        {
+          "q": "Why do chats still appear after archiving?",
+          "a": [
+            "ChatGPT can accept an archive request before its sidebar and archive list update. Wait a few minutes before repeating the action, then check again."
+          ]
+        },
+        {
+          "q": "How do I delete all my ChatGPT chats?",
+          "a": [
+            "ChatGPT offers Settings → Data controls → Delete all chats, which removes everything and cannot be undone. Use Chat Cleanup when you want to choose a batch and keep the rest."
+          ]
+        },
+        {
+          "q": "Is Chat Cleanup free?",
+          "a": [
+            "Yes. All current features are free, with no paid limit on how many chats you can select. Chat Cleanup is an independent extension and is not affiliated with OpenAI."
+          ]
+        },
+        {
+          "q": "Does Chat Cleanup store my conversations?",
+          "a": [
+            "No. It reads conversation titles and dates from ChatGPT to show your list, and keeps only its own settings, protections and unfinished batches in your browser. Nothing is sent to the developer."
+          ]
+        },
+        {
+          "q": "Which languages are supported?",
+          "a": [
+            "The panel is available in English, German, Japanese, Korean, Traditional Chinese and Russian. It follows your Chrome language, and you can pick another one from the panel's menu."
+          ]
+        }
+      ]
+    },
+    "final": {
+      "title": "Your chats. Your control.",
+      "lede": "Free for Chrome. Nothing changes until you have reviewed the batch and confirmed it.",
+      "cta": "Add to Chrome — Free"
+    },
+    "footer": {
+      "store": "Chrome Web Store",
+      "guides": "Guides",
+      "news": "What's new",
+      "privacy": "Privacy policy",
+      "support": "Support",
+      "disclaimer": "Chat Cleanup is an independent Chrome extension, not affiliated with, endorsed by, or sponsored by OpenAI. ChatGPT is a trademark of OpenAI."
+    }
+  },
+  "store": {
+    "name": "Chat Cleanup — ChatGPT History Manager: Bulk Delete & Archive",
+    "summary": "Manage your ChatGPT history: search and filter chats, bulk delete or archive, restore archived chats, protect important ones.",
+    "description": "Take control of your ChatGPT history. Chat Cleanup adds a side panel to chatgpt.com where you can search, filter, bulk delete, archive and restore your conversations — all in one place.\n\nFIND CONVERSATIONS FAST\n• Search chat titles\n• Filter by last activity (older than 30, 90 or 180 days, older than a year) or a custom date range\n• Show one Project, or only untitled chats\n• Sort by activity or title\n\nMANAGE CHATS IN BULK\n• Select chats one by one, with Shift-click ranges, or everything shown\n• Archive many chats at once — they stay in your account\n• Delete many chats at once, after a separate permanent-deletion warning\n• Follow progress chat by chat, see every failure, stop a batch at any time\n\nYOUR ARCHIVE, ORGANIZED (NEW IN 0.3)\n• See every archived chat in its own Archive tab, including chats from Projects\n• Search and filter the archive like your history\n• Restore several archived chats at once\n• Permanently delete archived chats you no longer need\n\nPROTECTION AND SAFETY\n• Nothing is archived or deleted until you confirm\n• The confirmation shows how many chats are affected and lists them\n• Pinned chats, chats in Projects and chats you mark as protected are skipped by Select all and Invert selection. You can still select one by hand; the confirmation points it out.\n• Interrupted batches are saved in your browser and can be resumed after a reload\n\nPRIVACY\nChat Cleanup has no account, no developer-operated backend, no analytics and no ads. It runs only on chatgpt.com and talks only to ChatGPT, through your existing signed-in session. To check a result it may load a selected chat's details from ChatGPT; message content is not analyzed, kept or sent to the developer. Protections and unfinished batches are stored locally in Chrome.\n\nLANGUAGES\nEnglish, German, Japanese, Korean, Traditional Chinese and Russian. The panel follows your Chrome language, or pick one from its menu. It also follows ChatGPT's light or dark theme.\n\nHOW IT WORKS\n1. Open ChatGPT and click Manage chats.\n2. Choose Chats or Archive, then search, filter and select.\n3. Review the batch and confirm.\n4. Follow the progress.\n\nChat Cleanup is free. It works with the ChatGPT website in Chrome and needs a signed-in ChatGPT account. It is an independent extension and is not affiliated with or endorsed by OpenAI."
+  }
+}

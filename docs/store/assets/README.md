@@ -1,14 +1,10 @@
 # Chrome Web Store graphics
 
-The 440×280 promotional tile is generated with `npm run build:store-assets` from the canonical
-logo, with all network access blocked.
+Generated, offline and deterministic — see `marketing/README.md`.
 
-Store screenshots are deliberately not generated from the landing page. The three numbered PNGs
-come from the production extension bundle running on `https://chatgpt.com/` in a fresh temporary
-Chrome profile. The capture script intercepts only the extension's requests in its isolated world
-and supplies fictional conversation metadata, so no publisher account or private history is used.
+- `<lang>/0N-*-1280x800.png` — five Store screenshots per language (en, de, ja, ko, zh-tw, ru).
+  The panel in each is a real capture of the production UI code running with fictional chats in
+  the landing harness; no account, network or private history is used.
+- `promo-tile-440x280.svg` (editable source) and `.png` — the small promotional tile.
 
-Regenerate them with `npm run capture:store-screenshots`. The command requires network access to
-load the current public ChatGPT surface. It verifies the 1280×800 dimensions and fails if an email
-address appears in the captured page text. Review every image before upload because the host page
-can change independently of this repository.
+Regenerate with `npm run build:marketing`, then review every image before upload.

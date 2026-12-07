@@ -1,8 +1,8 @@
 {
   "locale": { "message": "ja" },
 
-  "ext_name": { "message": "ChatGPT チャット一括削除・アーカイブ — Chat Cleanup" },
-  "ext_description": { "message": "ChatGPT の履歴を安全に整理：チャットの一括削除・アーカイブ・アーカイブ解除、期間で絞り込み、重要なチャットを保護、実行前に必ず確認。" },
+  "ext_name": { "message": "Chat Cleanup — ChatGPT 履歴管理：チャットの一括削除・アーカイブ" },
+  "ext_description": { "message": "ChatGPT の履歴を管理：チャットの検索と絞り込み、一括削除・アーカイブ、アーカイブ済みのチャットの復元、重要なチャットの保護。" },
 
   "launcher": { "message": "チャット管理" },
   "panel_title": { "message": "Chat Cleanup" },

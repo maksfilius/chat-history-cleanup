@@ -17,7 +17,7 @@ const titles = [
   'Font search', 'Code fix', 'Weekend plans', 'Summary', 'Translation', 'Quick test',
   'Names', 'Debugging', 'New chat', 'Old idea', 'Sandbox',
 ];
-export const projects = [{ id: 'g-p-demo-writing', name: 'Writing' }];
+export let projects = [{ id: 'g-p-demo-writing', name: 'Writing' }];
 let conversations: DemoConversation[] = [];
 let activeRequests = 0;
 const delay = () => new Promise<void>((done) => setTimeout(done, 160));
@@ -33,6 +33,9 @@ export async function initialize() {
     archived: false,
     source: 'api',
   }));
+  // Marketing captures seed their own fictional Projects next to their own conversations.
+  const storedProjects = await readKey<typeof projects>('projects');
+  if (Array.isArray(storedProjects)) projects = storedProjects;
   const stored = await readKey<DemoConversation[]>('conversations');
   // Refresh fixture copy in existing demo tabs without resetting chats or saved batch state.
   const fixtureTitles = new Map(fixtures.map((chat) => [chat.id, chat.title]));

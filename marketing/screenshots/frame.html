@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Store screenshot frame, 1280×800. Filled by scripts/render-store-screenshots.mjs through
+     window.SPEC: { lang, brand, headline, text, pill, badge, layout, panel, card }.
+     Layouts: "hero" (panel only), "card" (panel + a real UI detail card), "inapp" (panel docked
+     in a subdued browser/app window). Add a layout here for future modules; copy stays in JSON. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --paper: #0f130f; --ink: #eef2ec; --soft: #a3ada5; --lime: #c9f27b; --mint: #7fd8b0; --line: #2b332d;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+  :lang(ja) { font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; }
+  :lang(ko) { font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  :lang(zh-TW) { font-family: -apple-system, "PingFang TC", "Heiti TC", sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .stage { position: relative; width: 1280px; height: 800px; overflow: hidden;
+    background:
+      radial-gradient(620px 520px at 8% 4%, rgb(201 242 123 / 13%), transparent 70%),
+      radial-gradient(720px 620px at 86% 96%, rgb(127 216 176 / 10%), transparent 70%),
+      radial-gradient(900px 700px at 70% 40%, rgb(61 106 16 / 22%), transparent 72%),
+      linear-gradient(160deg, #121812, #0c0f0c 70%); }
+  /* A hairline frame keeps the image edge crisp next to dark Store chrome. */
+  .stage::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(255 255 255 / 5%); pointer-events: none; }
+
+  .copy { position: absolute; left: 88px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .brand { position: absolute; left: 88px; top: 64px; display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand img { width: 38px; height: 38px; }
+  h1 { font-size: 58px; line-height: 1.04; font-weight: 750; letter-spacing: -0.035em; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--lime); }
+  :is(:lang(ja), :lang(ko), :lang(zh-TW)) h1 { font-size: 50px; line-height: 1.2; letter-spacing: -0.01em; line-break: strict; }
+  /* Korean breaks at spaces; Japanese at phrase boundaries (Chrome's auto-phrase); Chinese anywhere. */
+  :is(:lang(ko), :lang(zh-TW)) :is(h1, p.text) { word-break: keep-all; }
+  :lang(ja) :is(h1, p.text) { word-break: auto-phrase; }
+  :lang(ru) h1, :lang(de) h1 { font-size: 52px; }
+  p.text { font-size: 23px; line-height: 1.42; color: var(--soft); max-width: 23em; text-wrap: pretty; }
+  :is(:lang(ja), :lang(ko), :lang(zh-TW)) p.text { font-size: 22px; line-height: 1.6; }
+  .pill { align-self: flex-start; margin-top: 8px; padding: 10px 20px; border-radius: 999px; font-size: 17px; font-weight: 600;
+    color: #dff5bf; background: rgb(201 242 123 / 10%); border: 1px solid rgb(201 242 123 / 35%); }
+  .badge { align-self: flex-start; padding: 6px 13px; border-radius: 999px; font-size: 15px; font-weight: 650; letter-spacing: 0.01em;
+    color: #21300a; background: var(--lime); }
+
+  .panel { position: absolute; border-radius: 17px;
+    box-shadow: 0 2px 0 rgb(255 255 255 / 4%) inset, 0 36px 70px -24px rgb(0 0 0 / 75%), 0 70px 120px -60px rgb(61 106 16 / 70%); }
+  .card { position: absolute; border-radius: 14px; border: 1px solid rgb(201 242 123 / 28%);
+    box-shadow: 0 30px 60px -18px rgb(0 0 0 / 80%), 0 12px 24px -12px rgb(0 0 0 / 60%); }
+
+  /* inapp: a deliberately quiet stand-in for the ChatGPT page, so the panel reads as docked in it. */
+  .window { position: absolute; left: 540px; top: 56px; width: 700px; height: 800px; border-radius: 16px; overflow: hidden;
+    background: #1b1d1b; border: 1px solid #2d322e; box-shadow: 0 40px 90px -30px rgb(0 0 0 / 80%); }
+  .window .bar { height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 16px; background: #161816; border-bottom: 1px solid #262a26; }
+  .window .bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a403b; }
+  .window .bar span { margin-left: 14px; padding: 3px 14px; border-radius: 999px; background: #222622; color: #7d867e; font-size: 13px; }
+  .window .side { position: absolute; left: 0; top: 40px; bottom: 0; width: 150px; background: #151715; padding: 22px 16px; display: grid; gap: 15px; align-content: start; }
+  .window .side b, .window .main b { display: block; height: 9px; border-radius: 5px; background: #2a2e2a; }
+  .window .main { position: absolute; left: 150px; top: 40px; right: 0; bottom: 0; padding: 46px 26px; display: grid; gap: 14px; align-content: start; }
+  .window .main .bubble { justify-self: end; width: 120px; height: 34px; border-radius: 16px; background: #262a26; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+  const s = window.SPEC;
+  document.documentElement.lang = s.lang;
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // *word* = accent; | = preferred line break (needed for Chinese, which has no spaces).
+  const mark = (v) => esc(v).replace(/\*(.+?)\*/g, '<em>$1</em>').replaceAll('|', '<wbr>');
+  const stage = document.getElementById('stage');
+  const L = s.layout;
+  let html = '';
+  if (L.window) {
+    const bars = (n, w) => Array.from({ length: n }, (_, i) => `<b style="width:${w[i % w.length]}%"></b>`).join('');
+    html += `<div class="window" style="left:${L.window.x}px;top:${L.window.y}px;width:${L.window.w}px">
+      <div class="bar"><i></i><i></i><i></i><span>chatgpt.com</span></div>
+      <div class="side">${bars(14, [82, 64, 90, 70, 58, 86, 74])}</div>
+      <div class="main"><div class="bubble"></div>${bars(7, [92, 80, 96, 60, 88, 72, 40])}</div></div>`;
+  }
+  html += `<div class="brand"><img src="${s.logo}" alt="">${esc(s.brand)}</div>`;
+  html += `<div class="copy" style="width:${L.copyWidth ?? 470}px">
+    ${s.badge ? `<span class="badge">${esc(s.badge)}</span>` : ''}
+    <h1>${mark(s.headline)}</h1><p class="text">${mark(s.text)}</p>
+    ${s.pill ? `<span class="pill">${esc(s.pill)}</span>` : ''}</div>`;
+  html += `<img class="panel" src="${s.panel}" style="left:${L.panel.x}px;top:${L.panel.y}px;width:${L.panel.w}px">`;
+  if (s.card) html += `<img class="card" src="${s.card}" style="left:${L.card.x}px;top:${L.card.y}px;width:${L.card.w}px">`;
+  stage.innerHTML = html;
+  window.READY = Promise.all([...document.images].map((img) => img.decode())).then(() => document.fonts.ready).then(() => true);
+</script>
+</body>
+</html>

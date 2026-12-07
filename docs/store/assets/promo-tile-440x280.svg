@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
-    <rect width="440" height="280" rx="0" fill="#202522"/>
-    <circle cx="416" cy="-8" r="112" fill="#2a302c"/>
-    <circle cx="-12" cy="286" r="106" fill="#252b27"/>
-    <g transform="translate(34 72) scale(.92)">
+  <defs>
+    <radialGradient id="lime" cx="0.08" cy="0.05" r="0.75"><stop offset="0" stop-color="#c9f27b" stop-opacity=".2"/><stop offset="1" stop-color="#c9f27b" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mint" cx="0.95" cy="1" r="0.7"><stop offset="0" stop-color="#7fd8b0" stop-opacity=".14"/><stop offset="1" stop-color="#7fd8b0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141a14"/><stop offset="1" stop-color="#0c0f0c"/></linearGradient>
+  </defs>
+  <rect width="440" height="280" fill="url(#base)"/>
+  <rect width="440" height="280" fill="url(#lime)"/>
+  <rect width="440" height="280" fill="url(#mint)"/>
+  <g transform="translate(34 34) scale(.6)">
   <!-- Chat Cleanup mark, built from primitives: two identical bubbles — a 68x40 rounded
        rectangle (r=12) plus a tail wedge — offset by exactly (+34,+32), each carrying two pill
        text bars, plus two four-point sparkles. Each bubble is drawn as an off-white keyline
@@ -46,7 +51,7 @@
     <path d="M114 37q1.98 7.02 9 9-7.02 1.98-9 9-1.98-7.02-9-9 7.02-1.98 9-9Z"/>
   </g>
 </g>
-    <text x="169" y="117" fill="#F4F3ED" font-family="Arial, sans-serif" font-size="30" font-weight="700">Chat Cleanup</text>
-    <text x="170" y="151" fill="#C9F27B" font-family="Arial, sans-serif" font-size="16" font-weight="700">Review. Protect. Clean up.</text>
-    <text x="170" y="180" fill="#c9ccc9" font-family="Arial, sans-serif" font-size="13">Bulk archive or delete with confidence.</text>
-  </svg>
+  <text x="36" y="160" fill="#F1F4EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1">Chat Cleanup</text>
+  <text x="37" y="199" fill="#C9F27B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-.3">Your chats. Your control.</text>
+  <text x="37" y="232" fill="#A9B3AB" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16">Manage your ChatGPT history.</text>
+</svg>

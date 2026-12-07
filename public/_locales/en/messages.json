@@ -1,8 +1,8 @@
 {
   "locale": { "message": "en", "description": "Language code of THIS file (en, ja, ko, zh-TW, de, ru…). Used for plural rules and number/date formatting. Do not translate; set to the file's locale." },
 
-  "ext_name": { "message": "Bulk Delete & Archive ChatGPT Chats — Chat Cleanup", "description": "Chrome Web Store / extension name. Max 75 characters. Keep 'Chat Cleanup'." },
-  "ext_description": { "message": "Manage ChatGPT history safely: bulk delete, archive or unarchive chats, filter by age, protect important chats, review every action.", "description": "Store summary. Max 132 characters." },
+  "ext_name": { "message": "Chat Cleanup — ChatGPT History Manager: Bulk Delete & Archive", "description": "Chrome Web Store / extension name. Max 75 characters. Keep 'Chat Cleanup'." },
+  "ext_description": { "message": "Manage your ChatGPT history: search and filter chats, bulk delete or archive, restore archived chats, protect important ones.", "description": "Store summary. Max 132 characters." },
 
   "launcher": { "message": "Manage chats", "description": "Floating button on chatgpt.com that opens the panel." },
   "panel_title": { "message": "Chat Cleanup", "description": "Product name in the panel header. Usually not translated." },
