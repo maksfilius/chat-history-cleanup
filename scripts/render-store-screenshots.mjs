@@ -52,6 +52,11 @@ const CHECK = `(() => {
   }
   const c = document.querySelector('.copy');
   if (c.scrollHeight > c.clientHeight + 1) problems.push('copy overflows its column');
+  for (const el of document.querySelectorAll('.pill, .badge')) { // one line each
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) problems.push(el.className + ' wraps');
+  }
   return problems;
 })()`;
 

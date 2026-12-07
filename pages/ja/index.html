@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#111511" />
     <title>ChatGPT チャット一括削除・アーカイブ（無料） | Chat Cleanup</title>
-    <meta name="description" content="ChatGPT のチャットを無料で一括削除・アーカイブできる Chrome 拡張機能。履歴の検索・絞り込み、アーカイブ済みチャットの復元、重要なチャットの保護に対応。" />
+    <meta name="description" content="ChatGPT のチャットを無料で一括削除・アーカイブできる Chrome 拡張機能。履歴の検索・絞り込み、アーカイブ解除、重要なチャットの保護に対応。" />
     <link rel="canonical" href="https://chatcleanup.com/ja/" />
     <link rel="alternate" hreflang="en" href="https://chatcleanup.com/" />
     <link rel="alternate" hreflang="de" href="https://chatcleanup.com/de/" />
@@ -26,7 +26,7 @@
     <meta property="og:locale:alternate" content="zh_TW" />
     <meta property="og:locale:alternate" content="ru_RU" />
     <meta property="og:title" content="ChatGPT の履歴を思いのままに — Chat Cleanup" />
-    <meta property="og:description" content="ChatGPT の会話の検索、絞り込み、一括削除、アーカイブ、復元をひとつの場所で。無料の Chrome 拡張機能です。" />
+    <meta property="og:description" content="ChatGPT の会話の検索、絞り込み、一括削除、アーカイブ、アーカイブ解除をひとつの場所で。無料の Chrome 拡張機能です。" />
     <meta property="og:image" content="https://chatcleanup.com/assets/og/ja.jpg" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="800" />
@@ -254,12 +254,12 @@
         <div class="wrap hero-grid">
           <div class="hero-copy">
             <h1>ChatGPT の<em>履歴</em>を思いのままに。</h1>
-            <p class="lede">会話の検索、絞り込み、一括削除、アーカイブ、復元をひとつの場所で。</p>
+            <p class="lede">会話の検索、絞り込み、一括削除、アーカイブ、アーカイブ解除をひとつの場所で。</p>
             <div class="hero-actions">
               <a class="btn btn-lime" href="https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi" target="_blank" rel="noopener">Chrome に追加 — 無料<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
               <a class="btn btn-ghost" href="#how-it-works">使い方を見る<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
-            <ul class="trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>一括削除が無料・有料制限なし</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>一括アーカイブも無料</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>追加のアカウント不要</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>トラッキング・広告なし</li></ul>
+            <ul class="trust"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>一括削除が無料・機能制限なし</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>一括アーカイブも無料</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>追加のアカウント不要</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>トラッキング・広告なし</li></ul>
           </div>
           <div class="showcase">
             <div class="app" aria-hidden="true">
@@ -278,14 +278,14 @@
       <section id="features">
         <div class="wrap">
           <div class="section-head">
-            <h2>ChatGPT のチャットを一括削除・アーカイブ・復元</h2>
+            <h2>ChatGPT のチャットを一括削除・アーカイブ・アーカイブ解除</h2>
             <p class="lede">長くなった ChatGPT の履歴を整理するための機能を、いつも使っているページの中にそろえました。</p>
           </div>
           <div class="features">
             <article class="card" id="feature-search"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></svg><h3>検索とフィルター</h3><p>タイトル、最終更新、期間、プロジェクトで会話を探せます。数百件ある履歴でもすぐに見つかります。</p></article>
-            <article class="card" id="feature-delete"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5"/></svg><h3>一括削除</h3><p>複数のチャットを選んで一度に削除。無料で、有料の制限もありません。確認画面で正確な件数とタイトルを確かめてから実行します。</p></article>
+            <article class="card" id="feature-delete"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5"/></svg><h3>一括削除</h3><p>複数のチャットを選んで一度に削除。無料で、件数を有料プランで制限することもありません。確認画面で正確な件数とタイトルを確かめてから実行します。</p></article>
             <article class="card" id="feature-archive"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M5.5 9v9.5h13V9M10 13h4"/></svg><h3>一括アーカイブ</h3><p>削除せずにサイドバーからチャットを片付けられます。アーカイブしたチャットはアカウントに残ります。</p></article>
-            <article class="card" id="feature-archive-manager"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M5.5 9v9.5h13V9"/><path d="M12 17v-5m-2.2 2.2L12 12l2.2 2.2"/></svg><h3>アーカイブ管理</h3><p>アーカイブ済みのチャットを一覧で表示し、複数まとめて復元・削除できます。</p></article>
+            <article class="card" id="feature-archive-manager"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M5.5 9v9.5h13V9"/><path d="M12 17v-5m-2.2 2.2L12 12l2.2 2.2"/></svg><h3>アーカイブ管理</h3><p>アーカイブ済みのチャットを一覧で表示し、まとめてアーカイブ解除・削除できます。</p></article>
             <article class="card" id="feature-protect"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 5.5 6.5v5c0 4 2.7 7 6.5 8.5 3.8-1.5 6.5-4.5 6.5-8.5v-5Z"/><path d="m9.3 12 1.9 1.9 3.6-3.8"/></svg><h3>標準で保護</h3><p>ピン留めしたチャット、プロジェクト内のチャット、保護したチャットは一括選択でスキップされます。</p></article>
             <article class="card" id="feature-resume"><svg class="ficon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M18.5 5v3.5H15"/></svg><h3>中断しても再開可能</h3><p>大量の処理も一定のペースで実行し、失敗はすべて表示。ChatGPT がリクエストを制限したときは間隔を空けて再試行し、ページを再読み込みしても再開できます。</p></article>
           </div>
@@ -325,7 +325,7 @@
             <li class="step">
               <figure><img src="../assets/panels/ja/confirm.webp" width="440" height="620" alt="17 件の会話を完全に削除するかを尋ねる確認画面。削除したチャットは復元できないことを警告し、対象のタイトルを一覧表示している。" loading="lazy"></figure>
               <h3><span class="num" aria-hidden="true">3</span>確認してから実行する</h3>
-              <p>アーカイブ、復元、削除のいずれかを選びます。確認画面には対象の件数と一覧が表示され、削除には専用の警告が出ます。進行状況は 1 件ずつ確認できます。</p>
+              <p>アーカイブ、アーカイブ解除、削除のいずれかを選びます。確認画面には対象の件数と一覧が表示され、削除には専用の警告が出ます。進行状況は 1 件ずつ確認できます。</p>
             </li>
           </ol>
         </div>
@@ -357,7 +357,7 @@
             </details>
             <details>
               <summary>複数の会話をまとめてアーカイブできますか？</summary>
-              <div class="answer"><p>はい。チャットを選択して「アーカイブ」を選びます。サイドバーからは消えますがアカウントには残り、後で「アーカイブ」タブから復元できます。</p><p>アーカイブ後、ChatGPT のサイドバーに反映されるまで数分かかる場合があります。</p></div>
+              <div class="answer"><p>はい。チャットを選択して「アーカイブ」を選びます。サイドバーからは消えますがアカウントには残り、後で「アーカイブ」タブからアーカイブ解除できます。</p><p>アーカイブ後、ChatGPT のサイドバーに反映されるまで数分かかる場合があります。</p></div>
             </details>
             <details>
               <summary>ChatGPT の古い会話を探すには？</summary>
@@ -365,7 +365,7 @@
             </details>
             <details>
               <summary>アーカイブしたチャットを管理するには？</summary>
-              <div class="answer"><p>「アーカイブ」タブに切り替えます。プロジェクト内のものも含め、アーカイブ済みのチャットが表示され、履歴と同じ検索とフィルターを使えます。ここからチャットを復元したり、完全に削除したりできます。ChatGPT が一覧の一部しか返さなかった場合は、パネルに警告が表示されます。</p></div>
+              <div class="answer"><p>「アーカイブ」タブに切り替えます。プロジェクト内のものも含め、アーカイブ済みのチャットが表示され、履歴と同じ検索とフィルターを使えます。ここからチャットをアーカイブ解除したり、完全に削除したりできます。ChatGPT が一覧の一部しか返さなかった場合は、パネルに警告が表示されます。</p></div>
             </details>
             <details>
               <summary>アーカイブした会話をまとめて元に戻せますか？</summary>
@@ -393,7 +393,7 @@
             </details>
             <details>
               <summary>Chat Cleanup は無料ですか？</summary>
-              <div class="answer"><p>はい。現在のすべての機能を無料でお使いいただけます。削除・アーカイブできるチャットの数に有料の制限はありません。ChatGPT 側で非常に大量の処理が遅くなる場合がありますが、その際 Chat Cleanup は待機して再試行するか、一時停止して後で再開できるようにします。</p><p>Chat Cleanup は独立した拡張機能であり、OpenAI とは提携関係にありません。</p></div>
+              <div class="answer"><p>はい。現在のすべての機能を無料でお使いいただけます。削除・アーカイブできるチャットの件数を有料プランで制限することもありません。ChatGPT 側で非常に大量の処理が遅くなる場合がありますが、その際 Chat Cleanup は待機して再試行するか、一時停止して後で再開できるようにします。</p><p>Chat Cleanup は独立した拡張機能であり、OpenAI とは提携関係にありません。</p></div>
             </details>
             <details>
               <summary>Chat Cleanup は会話の内容を保存しますか？</summary>
@@ -439,6 +439,6 @@
       document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); } });
     </script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Chat Cleanup","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","url":"https://chatcleanup.com/ja/","inLanguage":"ja","installUrl":"https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi","description":"ChatGPT のチャットを無料で一括削除・アーカイブできる Chrome 拡張機能。履歴の検索・絞り込み、アーカイブ済みチャットの復元、重要なチャットの保護に対応。","screenshot":"https://chatcleanup.com/assets/og/ja.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true},{"@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"ChatGPT のチャットをまとめて削除するには？","acceptedAnswer":{"@type":"Answer","text":"Chat Cleanup をインストールし、chatgpt.com を開いて「チャット管理」をクリックします。削除したいチャットにチェックを入れ（1 件ずつ、Shift キーを押しながらクリックで範囲選択、またはフィルターで表示中のものすべて）、「削除」を選びます。確認画面で件数と一覧を確かめてから確定してください。 削除したチャットは復元できません。後で必要になる可能性があるチャットは、代わりにアーカイブしてください。"}},{"@type":"Question","name":"複数の会話をまとめてアーカイブできますか？","acceptedAnswer":{"@type":"Answer","text":"はい。チャットを選択して「アーカイブ」を選びます。サイドバーからは消えますがアカウントには残り、後で「アーカイブ」タブから復元できます。 アーカイブ後、ChatGPT のサイドバーに反映されるまで数分かかる場合があります。"}},{"@type":"Question","name":"ChatGPT の古い会話を探すには？","acceptedAnswer":{"@type":"Answer","text":"タイトルで検索するか、フィルターを開いて最終更新の期間（30 日以上前、90 日以上前、180 日以上前、1 年以上前、または期間を指定）を選びます。特定のプロジェクトのチャットや、無題のチャットだけを表示することもできます。"}},{"@type":"Question","name":"アーカイブしたチャットを管理するには？","acceptedAnswer":{"@type":"Answer","text":"「アーカイブ」タブに切り替えます。プロジェクト内のものも含め、アーカイブ済みのチャットが表示され、履歴と同じ検索とフィルターを使えます。ここからチャットを復元したり、完全に削除したりできます。ChatGPT が一覧の一部しか返さなかった場合は、パネルに警告が表示されます。"}},{"@type":"Question","name":"アーカイブした会話をまとめて元に戻せますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「アーカイブ」タブでチャットを選択し、「アーカイブ解除」を選びます。確定すると履歴に戻ります。ChatGPT のサイドバーに表示されるまで数分かかる場合があります。"}},{"@type":"Question","name":"大切なチャットを誤って消さないようにできますか？","acceptedAnswer":{"@type":"Answer","text":"はい。ピン留めしたチャットとプロジェクト内のチャットは自動的に一括選択から外れます。そのほかのチャットも手動で保護できます。「すべて選択」と「選択を反転」では、保護されたチャットは選択されません。 保護は誤って一括選択するのを防ぐためのもので、チャットをロックするものではありません。保護されたチャットも手動で選択でき、その場合は確認画面でお知らせします。"}},{"@type":"Question","name":"アーカイブと削除の違いは？","acceptedAnswer":{"@type":"Answer","text":"アーカイブはチャットを削除せずに履歴から移動するもので、いつでも元に戻せます。削除は完全に消去され、元に戻すことはできません。"}},{"@type":"Question","name":"削除した ChatGPT のチャットは復元できますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。削除したチャットはアカウントから完全に消え、Chat Cleanup でも元に戻せません。そのため、削除の前には必ず対象のバッチを表示しています。"}},{"@type":"Question","name":"アーカイブしたのにチャットが表示されたままなのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT がアーカイブのリクエストを受け付けてから、サイドバーやアーカイブ一覧に反映されるまで時間がかかることがあります。同じ操作を繰り返す前に数分待ってから、もう一度確認してください。"}},{"@type":"Question","name":"ChatGPT のチャットをすべて削除するには？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT の［設定］→［データ コントロール］→［すべてのチャットを削除する］で、すべてのチャットを削除できます。この操作は元に戻せません。削除するチャットを選んで、ほかは残したい場合は Chat Cleanup をお使いください。"}},{"@type":"Question","name":"Chat Cleanup は無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。現在のすべての機能を無料でお使いいただけます。削除・アーカイブできるチャットの数に有料の制限はありません。ChatGPT 側で非常に大量の処理が遅くなる場合がありますが、その際 Chat Cleanup は待機して再試行するか、一時停止して後で再開できるようにします。 Chat Cleanup は独立した拡張機能であり、OpenAI とは提携関係にありません。"}},{"@type":"Question","name":"Chat Cleanup は会話の内容を保存しますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。一覧を表示するために ChatGPT からタイトルと日付を読み取ります。ブラウザに保存するのは拡張機能自身のデータのみです：設定、保護したチャットの ID、そしてバッチが未完了の間はそのバッチに含まれるチャットの ID とタイトル。開発者に送信されるものはありません。"}},{"@type":"Question","name":"対応している言語は？","acceptedAnswer":{"@type":"Answer","text":"パネルは英語、ドイツ語、日本語、韓国語、繁体字中国語、ロシア語に対応しています。Chrome の言語設定に従って表示され、パネルのメニューからほかの言語を選ぶこともできます。"}}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Chat Cleanup","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","url":"https://chatcleanup.com/ja/","inLanguage":"ja","installUrl":"https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi","description":"ChatGPT のチャットを無料で一括削除・アーカイブできる Chrome 拡張機能。履歴の検索・絞り込み、アーカイブ解除、重要なチャットの保護に対応。","screenshot":"https://chatcleanup.com/assets/og/ja.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true},{"@type":"FAQPage","inLanguage":"ja","mainEntity":[{"@type":"Question","name":"ChatGPT のチャットをまとめて削除するには？","acceptedAnswer":{"@type":"Answer","text":"Chat Cleanup をインストールし、chatgpt.com を開いて「チャット管理」をクリックします。削除したいチャットにチェックを入れ（1 件ずつ、Shift キーを押しながらクリックで範囲選択、またはフィルターで表示中のものすべて）、「削除」を選びます。確認画面で件数と一覧を確かめてから確定してください。 削除したチャットは復元できません。後で必要になる可能性があるチャットは、代わりにアーカイブしてください。"}},{"@type":"Question","name":"複数の会話をまとめてアーカイブできますか？","acceptedAnswer":{"@type":"Answer","text":"はい。チャットを選択して「アーカイブ」を選びます。サイドバーからは消えますがアカウントには残り、後で「アーカイブ」タブからアーカイブ解除できます。 アーカイブ後、ChatGPT のサイドバーに反映されるまで数分かかる場合があります。"}},{"@type":"Question","name":"ChatGPT の古い会話を探すには？","acceptedAnswer":{"@type":"Answer","text":"タイトルで検索するか、フィルターを開いて最終更新の期間（30 日以上前、90 日以上前、180 日以上前、1 年以上前、または期間を指定）を選びます。特定のプロジェクトのチャットや、無題のチャットだけを表示することもできます。"}},{"@type":"Question","name":"アーカイブしたチャットを管理するには？","acceptedAnswer":{"@type":"Answer","text":"「アーカイブ」タブに切り替えます。プロジェクト内のものも含め、アーカイブ済みのチャットが表示され、履歴と同じ検索とフィルターを使えます。ここからチャットをアーカイブ解除したり、完全に削除したりできます。ChatGPT が一覧の一部しか返さなかった場合は、パネルに警告が表示されます。"}},{"@type":"Question","name":"アーカイブした会話をまとめて元に戻せますか？","acceptedAnswer":{"@type":"Answer","text":"はい。「アーカイブ」タブでチャットを選択し、「アーカイブ解除」を選びます。確定すると履歴に戻ります。ChatGPT のサイドバーに表示されるまで数分かかる場合があります。"}},{"@type":"Question","name":"大切なチャットを誤って消さないようにできますか？","acceptedAnswer":{"@type":"Answer","text":"はい。ピン留めしたチャットとプロジェクト内のチャットは自動的に一括選択から外れます。そのほかのチャットも手動で保護できます。「すべて選択」と「選択を反転」では、保護されたチャットは選択されません。 保護は誤って一括選択するのを防ぐためのもので、チャットをロックするものではありません。保護されたチャットも手動で選択でき、その場合は確認画面でお知らせします。"}},{"@type":"Question","name":"アーカイブと削除の違いは？","acceptedAnswer":{"@type":"Answer","text":"アーカイブはチャットを削除せずに履歴から移動するもので、いつでも元に戻せます。削除は完全に消去され、元に戻すことはできません。"}},{"@type":"Question","name":"削除した ChatGPT のチャットは復元できますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。削除したチャットはアカウントから完全に消え、Chat Cleanup でも元に戻せません。そのため、削除の前には必ず対象のバッチを表示しています。"}},{"@type":"Question","name":"アーカイブしたのにチャットが表示されたままなのはなぜ？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT がアーカイブのリクエストを受け付けてから、サイドバーやアーカイブ一覧に反映されるまで時間がかかることがあります。同じ操作を繰り返す前に数分待ってから、もう一度確認してください。"}},{"@type":"Question","name":"ChatGPT のチャットをすべて削除するには？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT の［設定］→［データ コントロール］→［すべてのチャットを削除する］で、すべてのチャットを削除できます。この操作は元に戻せません。削除するチャットを選んで、ほかは残したい場合は Chat Cleanup をお使いください。"}},{"@type":"Question","name":"Chat Cleanup は無料ですか？","acceptedAnswer":{"@type":"Answer","text":"はい。現在のすべての機能を無料でお使いいただけます。削除・アーカイブできるチャットの件数を有料プランで制限することもありません。ChatGPT 側で非常に大量の処理が遅くなる場合がありますが、その際 Chat Cleanup は待機して再試行するか、一時停止して後で再開できるようにします。 Chat Cleanup は独立した拡張機能であり、OpenAI とは提携関係にありません。"}},{"@type":"Question","name":"Chat Cleanup は会話の内容を保存しますか？","acceptedAnswer":{"@type":"Answer","text":"いいえ。一覧を表示するために ChatGPT からタイトルと日付を読み取ります。ブラウザに保存するのは拡張機能自身のデータのみです：設定、保護したチャットの ID、そしてバッチが未完了の間はそのバッチに含まれるチャットの ID とタイトル。開発者に送信されるものはありません。"}},{"@type":"Question","name":"対応している言語は？","acceptedAnswer":{"@type":"Answer","text":"パネルは英語、ドイツ語、日本語、韓国語、繁体字中国語、ロシア語に対応しています。Chrome の言語設定に従って表示され、パネルのメニューからほかの言語を選ぶこともできます。"}}]}]}</script>
   </body>
 </html>

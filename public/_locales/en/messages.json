@@ -2,7 +2,7 @@
   "locale": { "message": "en", "description": "Language code of THIS file (en, ja, ko, zh-TW, de, ru…). Used for plural rules and number/date formatting. Do not translate; set to the file's locale." },
 
   "ext_name": { "message": "ChatGPT Bulk Delete & Archive — Chat Cleanup", "description": "Chrome Web Store / extension name. Max 75 characters. Keep 'Chat Cleanup'." },
-  "ext_description": { "message": "Free bulk delete and archive for ChatGPT. Search, filter, restore and manage chats. No extra account or paid limits.", "description": "Store summary. Max 132 characters." },
+  "ext_description": { "message": "Free bulk delete and archive for ChatGPT. Search, filter, unarchive and manage chats. No extra account or paid limits.", "description": "Store summary. Max 132 characters." },
 
   "launcher": { "message": "Manage chats", "description": "Floating button on chatgpt.com that opens the panel." },
   "panel_title": { "message": "Chat Cleanup", "description": "Product name in the panel header. Usually not translated." },
@@ -94,13 +94,13 @@
   "no_match_title": { "message": "No matching chats" },
   "no_match_body": { "message": "Nothing matches the current search and filters." },
 
-  "batch_rejected": { "message": "A saved cleanup batch could not be verified and will not be resumed ({reason}). Nothing was changed. Cleanup still works; discard the record to hide this." },
+  "batch_rejected": { "message": "A saved cleanup batch could not be verified and will not be resumed ({reason}). Nothing was changed. Cleanup still works. Discarding the record hides this notice; it deletes no chats and undoes nothing." },
   "batch_rejected_storage_unavailable": { "message": "local recovery storage is unavailable" },
   "batch_rejected_invalid_record": { "message": "the saved record is invalid or from an unsupported version" },
   "batch_rejected_other_account": { "message": "the saved batch belongs to a different ChatGPT account or workspace" },
-  "discard_batch": { "message": "Discard saved batch" },
+  "discard_batch": { "message": "Discard recovery record" },
   "discard_failed": { "message": "Could not discard — reload the page and try again" },
-  "batch_kept": { "message": "The unfinished batch was kept. Reopen the panel to resume it, or discard only its saved recovery record." },
+  "batch_kept": { "message": "The unfinished batch was kept. Reopen the panel to resume it, or discard its recovery record. Discarding deletes no chats and does not undo what already finished." },
 
   "verification_disclosure": { "message": "To verify each result, Chat Cleanup downloads that conversation’s detail response from ChatGPT. The response may contain message content; message content is not stored, analyzed or sent to the developer.", "description": "Privacy disclosure shown before every batch. Translate exactly; do not soften." },
   "consent_title": { "message": "Allow access to your ChatGPT history?" },
@@ -220,7 +220,7 @@
   "notice_body": { "message": "Do not archive them again. Wait a few minutes, then reload ChatGPT or check Settings → Data controls → Archived chats.", "description": "Use the exact names of ChatGPT's own settings menu in this language." },
   "notice_unarchive_title": { "message": "The sidebar may take a few minutes to update" },
   "notice_unarchive_body": { "message": "Do not unarchive them again. Wait a few minutes, then reload ChatGPT." },
-  "halt_rate_limit": { "message": "ChatGPT rate-limited the account, so the batch stopped. Nothing was lost — wait a few minutes, reopen this panel and resume." },
+  "halt_rate_limit": { "message": "ChatGPT rate-limited the account, so the batch stopped. Your progress is saved — wait a few minutes, reopen this panel and resume." },
   "halt_signed_out": { "message": "Your ChatGPT session ended, so the batch stopped. Reload the page, sign in, then reopen this panel and resume." },
   "halt_account_changed": { "message": "The ChatGPT account or workspace changed, so the batch stopped. Reload the page and review the saved batch in the original account." },
   "halt_no_durable_state": { "message": "Progress could not be saved, so the batch stopped before doing more work. Reload the page and review the saved batch before resuming." },

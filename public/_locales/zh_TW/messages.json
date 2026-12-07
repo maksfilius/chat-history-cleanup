@@ -89,7 +89,7 @@
   "batch_rejected_storage_unavailable": { "message": "無法使用本機復原儲存空間" },
   "batch_rejected_invalid_record": { "message": "已儲存的紀錄無效，或來自不支援的版本" },
   "batch_rejected_other_account": { "message": "已儲存的批次屬於其他 ChatGPT 帳戶或工作區" },
-  "discard_batch": { "message": "捨棄已儲存的批次" },
+  "discard_batch": { "message": "捨棄復原紀錄" },
   "discard_failed": { "message": "無法捨棄 — 請重新載入頁面後再試一次" },
   "batch_kept": { "message": "已保留未完成的批次。重新開啟面板即可繼續，或只捨棄其已儲存的復原紀錄。" },
 
@@ -107,12 +107,12 @@
   "override_note": { "message": "包含受保護的對話：{list}。" },
   "override_project_other": { "message": "{n} 則在專案中" },
   "override_pinned_other": { "message": "{n} 則已釘選" },
-  "override_manual_other": { "message": "{n} 則由你設定" },
+  "override_manual_other": { "message": "{n} 則由你設為受保護" },
   "override_unverified_other": { "message": "{n} 則無法取得中繼資料" },
   "became_protected_other": { "message": "在你檢查期間，有 {n} 則對話變為受保護。這些對話已從選取中移除；請再次檢查清單。" },
 
   "archive_title_other": { "message": "要封存 {n} 則對話嗎？" },
-  "archive_body": { "message": "已封存的對話會保留在你的帳戶中，並可從 ChatGPT 設定中還原。" },
+  "archive_body": { "message": "已封存的對話會保留在你的帳戶中，之後可在 ChatGPT 設定中取消封存。" },
   "unarchive_title_other": { "message": "要取消封存 {n} 則對話嗎？" },
   "unarchive_body": { "message": "取消封存的對話會回到你的 ChatGPT 對話紀錄。" },
   "delete_title_other": { "message": "要永久刪除 {n} 則對話嗎？" },
@@ -142,7 +142,7 @@
 
   "untitled": { "message": "（未命名）" },
   "lock_add": { "message": "保護這則對話" },
-  "lock_remove": { "message": "移除你的保護" },
+  "lock_remove": { "message": "取消你設定的保護" },
   "tag_project": { "message": "專案" },
   "why_project": { "message": "位於 ChatGPT 專案中。批次選取會略過此對話 — 你仍可手動勾選。" },
   "tag_pinned": { "message": "已釘選" },

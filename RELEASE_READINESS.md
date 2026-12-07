@@ -40,15 +40,15 @@ ChatGPT's private endpoints behave the same today on a real account.
 | Check | Result |
 |---|---|
 | `npm run typecheck` | pass |
-| `npm test` | 140/140 pass (incl. site/copy/store-limit tests) |
+| `npm test` | 140/140 pass (incl. site/copy/store-limit tests and locale keys, placeholders, plurals) |
 | `npm run build` | pass (extension + landing demo) |
 | `npm run test:browser` | pass: safety flow (trusted input, exact targets, two delete slots, Stop, Resume, failures, consent, lease) and archive/unarchive flow |
 | `npm run test:landing` | pass: landing demo desktop/mobile, network blocked |
 | `npm run test:site` | pass: 6 homepages + 4 shared pages at 1440 px and 390 px — no horizontal overflow, all images load, internal links and anchors resolve, language menu, store CTAs, canonical/hreflang, sitemap, accessible names, no placeholders, no external requests |
-| Store screenshot composition check | pass for 30 images (5 × 6 languages): text, panel and cards inside the 32 px safe area, no overlaps, no copy overflow |
+| Store screenshot composition check | pass for 30 images (5 × 6 languages): text, panel and cards inside the 32 px safe area, no overlaps, no copy overflow, pill and badge on one line |
 | `npm audit --omit=optional` | 0 vulnerabilities |
 | `git diff --check` | pass |
-| `npm run package` | `chat-cleanup.zip`, 103,514 bytes, 13 allowlisted files, reproducible SHA-256 `2cc54b050fa63b8c11f81c42c9cc3a592c9e37c66d051ad2892d69113fbd9038` |
+| `npm run package` | `chat-cleanup.zip`, 103,876 bytes, 13 allowlisted files, reproducible SHA-256 `7a4bd0ac76836008e6960a5e167955d2e6a912f4e137363bd8ba570b5f732ef0` |
 
 Visual review (by eye, not automated): all 30 Store screenshots and the hero of the generated
 homepages at desktop and mobile.
@@ -66,7 +66,9 @@ homepages at desktop and mobile.
 | Recovery, account switch, two tabs, 401/403, 429 | not run |
 | Privacy (network, storage keys) and packaging | ZIP contents verified automatically; the rest not run |
 
-Translations were written for the product and the Store; **no native-speaker review** has been done.
+Translations had a final AI-assisted localization pass on 2026-12-07 (all six languages, UI and
+marketing; see [docs/store/localization-review-0.3.0.md](docs/store/localization-review-0.3.0.md)).
+**No native-speaker review** has been done.
 
 ## Before submission
 
