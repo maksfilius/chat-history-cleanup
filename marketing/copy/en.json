@@ -17,8 +17,7 @@
     },
     "archive": {
       "headline": "Your archive, finally *organized*",
-      "text": "Find, unarchive or delete archived conversations in bulk.",
-      "badge": "New in 0.3"
+      "text": "Find, unarchive or delete archived conversations in bulk."
     },
     "safety": {
       "headline": "Keep important conversations *safe*",
