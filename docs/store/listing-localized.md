@@ -13,7 +13,7 @@ Summary (118/132): Free bulk delete and archive for ChatGPT. Search, filter, una
 
 Bulk delete and archive ChatGPT chats — for free. Chat Cleanup adds a side panel to chatgpt.com where you can search, filter and select many conversations at once, archive or delete them in one batch, restore archived chats, and keep important ones out of the way.
 
-FREE, WITHOUT ARTIFICIAL LIMITS
+NO ARTIFICIAL LIMITS
 • Every current feature is free
 • No paid limit on how many chats you select, archive or delete
 • No extra account
@@ -55,7 +55,7 @@ HOW IT WORKS
 3. Review the batch and confirm.
 4. Follow the progress.
 
-Chat Cleanup is free. It works with the ChatGPT website in Chrome and needs a signed-in ChatGPT account. It is an independent extension and is not affiliated with or endorsed by OpenAI.
+Chat Cleanup works with the ChatGPT website in Chrome and needs a signed-in ChatGPT account. It is an independent extension and is not affiliated with or endorsed by OpenAI.
 
 ## de
 
@@ -65,7 +65,7 @@ Summary (132/132): ChatGPT-Chats gratis gesammelt löschen & archivieren. Suchen
 
 ChatGPT-Chats gesammelt löschen und archivieren – kostenlos. Chat Cleanup ergänzt chatgpt.com um ein Seitenpanel, in dem du viele Unterhaltungen auf einmal durchsuchen, filtern und auswählen, in einem Vorgang archivieren oder löschen, archivierte Chats aus dem Archiv holen und wichtige Chats schützen kannst.
 
-KOSTENLOS, OHNE KÜNSTLICHE LIMITS
+OHNE KÜNSTLICHE LIMITS
 • Alle aktuellen Funktionen sind kostenlos
 • Keine Bezahlschranke für die Anzahl der Chats, die du auswählst, archivierst oder löschst
 • Kein zusätzliches Konto
@@ -107,7 +107,7 @@ SO FUNKTIONIERT'S
 3. Prüfe den Vorgang und bestätige.
 4. Verfolge den Fortschritt.
 
-Chat Cleanup ist kostenlos. Es funktioniert mit der ChatGPT-Website in Chrome und setzt ein angemeldetes ChatGPT-Konto voraus. Chat Cleanup ist eine unabhängige Erweiterung und steht in keiner Verbindung zu OpenAI; sie wird von OpenAI weder unterstützt noch empfohlen.
+Chat Cleanup funktioniert mit der ChatGPT-Website in Chrome und setzt ein angemeldetes ChatGPT-Konto voraus. Es ist eine unabhängige Erweiterung und steht in keiner Verbindung zu OpenAI; sie wird von OpenAI weder unterstützt noch empfohlen.
 
 ## ja
 
@@ -117,7 +117,7 @@ Summary (76/132): ChatGPT のチャットを無料で一括削除・アーカイ
 
 ChatGPT のチャットを無料で一括削除・アーカイブ。Chat Cleanup は chatgpt.com にサイドパネルを追加し、多数の会話をまとめて検索、絞り込み、選択して、一度にアーカイブまたは削除できるようにします。アーカイブ済みのチャットのアーカイブ解除や、重要なチャットの保護にも対応しています。
 
-【無料・有料プラン不要】
+【有料プラン不要】
 • 現在のすべての機能が無料
 • 選択・アーカイブ・削除できるチャットの件数を、有料プランで制限することはありません
 • 追加のアカウントは不要
@@ -159,7 +159,7 @@ Chat Cleanup には、専用のアカウント、開発者が運用するバッ�
 3. 対象のバッチを確認して確定します。
 4. 進行状況を確認します。
 
-Chat Cleanup は無料です。Chrome 上の ChatGPT ウェブサイトで動作し、ChatGPT アカウントへのログインが必要です。Chat Cleanup は独立した拡張機能であり、OpenAI との提携関係はなく、OpenAI による承認を受けたものでもありません。
+Chat Cleanup は Chrome 上の ChatGPT ウェブサイトで動作し、ChatGPT アカウントへのログインが必要です。独立した拡張機能であり、OpenAI との提携関係はなく、OpenAI による承認を受けたものでもありません。
 
 ## ko
 
@@ -169,7 +169,7 @@ Summary (77/132): ChatGPT 채팅을 무료로 일괄 삭제하고 보관하세�
 
 ChatGPT 채팅을 무료로 일괄 삭제하고 보관하세요. Chat Cleanup은 chatgpt.com에 사이드 패널을 추가합니다. 여러 대화를 한 번에 검색, 필터링, 선택하고, 한 번의 작업으로 보관하거나 삭제하고, 보관된 채팅을 보관 해제하고, 중요한 채팅은 건드리지 않도록 보호할 수 있습니다.
 
-유료 플랜 없이 무료
+유료 플랜 불필요
 • 현재 모든 기능이 무료입니다
 • 선택, 보관, 삭제할 수 있는 채팅 수를 유료 플랜으로 제한하지 않습니다
 • 별도 계정이 필요 없습니다
@@ -211,7 +211,7 @@ Chat Cleanup에는 별도 계정, 개발자가 운영하는 백엔드, 분석, �
 3. 작업 대상을 검토하고 확인합니다.
 4. 진행 상황을 확인합니다.
 
-Chat Cleanup은 무료입니다. Chrome에서 ChatGPT 웹사이트와 함께 작동하며, ChatGPT 계정에 로그인되어 있어야 합니다. 독립적인 확장 프로그램이며 OpenAI와 제휴 관계가 없고 OpenAI의 보증을 받지 않았습니다.
+Chat Cleanup은 Chrome에서 ChatGPT 웹사이트와 함께 작동하며, ChatGPT 계정에 로그인되어 있어야 합니다. 독립적인 확장 프로그램이며 OpenAI와 제휴 관계가 없고 OpenAI의 보증을 받지 않았습니다.
 
 ## zh_TW
 
@@ -221,7 +221,7 @@ Summary (53/132): 免費批次刪除與封存 ChatGPT 對話。可搜尋、篩�
 
 免費批次刪除與封存 ChatGPT 對話。Chat Cleanup 會在 chatgpt.com 加入側邊面板，讓你一次搜尋、篩選並選取多則對話，批次封存或刪除，將已封存的對話取消封存，並讓重要對話不受影響。
 
-免費，沒有人為限制
+沒有人為限制
 • 目前所有功能皆免費
 • 選取、封存或刪除的對話數量沒有付費限制
 • 不需額外帳戶
@@ -263,7 +263,7 @@ Chat Cleanup 不需另外註冊帳戶、沒有開發者營運的後端，也沒�
 3. 檢查批次內容並確認。
 4. 查看進度。
 
-Chat Cleanup 可免費使用。適用於 Chrome 中的 ChatGPT 網頁版，且需要登入 ChatGPT 帳戶。它是獨立的擴充功能，與 OpenAI 沒有關聯，也未獲得 OpenAI 認可。
+Chat Cleanup 適用於 Chrome 中的 ChatGPT 網頁版，且需要登入 ChatGPT 帳戶。它是獨立的擴充功能，與 OpenAI 沒有關聯，也未獲得 OpenAI 認可。
 
 ## ru
 
@@ -273,7 +273,7 @@ Summary (116/132): Массовое удаление и архивация ча�
 
 Массовое удаление и архивация чатов ChatGPT — бесплатно. Chat Cleanup добавляет на chatgpt.com боковую панель, где можно искать, фильтровать и выбирать много чатов сразу, архивировать или удалять их за одну операцию, возвращать чаты из архива и не трогать важные.
 
-БЕСПЛАТНО, БЕЗ ИСКУССТВЕННЫХ ОГРАНИЧЕНИЙ
+БЕЗ ИСКУССТВЕННЫХ ОГРАНИЧЕНИЙ
 • Все текущие функции бесплатны
 • Никаких платных ограничений на количество выбранных, архивируемых или удаляемых чатов
 • Без отдельного аккаунта
@@ -315,4 +315,4 @@ Chat Cleanup не требует отдельного аккаунта; у ра�
 3. Проверьте список чатов и подтвердите.
 4. Следите за прогрессом.
 
-Chat Cleanup бесплатен. Он работает с веб-версией ChatGPT в Chrome и требует входа в аккаунт ChatGPT. Это независимое расширение, не связанное с OpenAI и не одобренное OpenAI.
+Chat Cleanup работает с веб-версией ChatGPT в Chrome и требует входа в аккаунт ChatGPT. Это независимое расширение, не связанное с OpenAI и не одобренное OpenAI.
