@@ -31,7 +31,7 @@ MANAGE CHATS IN BULK
 • Delete many chats at once, after a separate permanent-deletion warning
 • Follow progress chat by chat, see every failure, stop a batch at any time (chats already deleted stay deleted)
 
-YOUR ARCHIVE, ORGANIZED (NEW IN 0.3)
+YOUR ARCHIVE, ORGANIZED
 • See your archived chats in their own Archive tab, including chats from Projects; if ChatGPT returns only part of the list, the panel tells you
 • Search and filter the archive like your history
 • Restore several archived chats at once
@@ -45,9 +45,6 @@ PROTECTION AND SAFETY
 
 PRIVACY
 Chat Cleanup needs no account of its own, has no developer-operated backend, no analytics and no ads. It runs only on chatgpt.com and talks only to ChatGPT, through your existing signed-in session. To check a result it may load a selected chat's details from ChatGPT; message content is not analyzed, kept or sent to the developer. Settings, protected chat IDs and unfinished batches (chat IDs and titles) are stored locally in Chrome.
-
-LANGUAGES
-English, German, Japanese, Korean, Traditional Chinese and Russian. The panel follows your Chrome language, or pick one from its menu. It also follows ChatGPT's light or dark theme.
 
 HOW IT WORKS
 1. Open ChatGPT and click Manage chats.
@@ -83,7 +80,7 @@ CHATS GESAMMELT VERWALTEN
 • Viele Chats auf einmal löschen, nach einer gesonderten Warnung vor dem endgültigen Löschen
 • Fortschritt Chat für Chat verfolgen, jeden Fehler sehen, einen Vorgang jederzeit stoppen
 
-DEIN ARCHIV, AUFGERÄUMT (NEU IN 0.3)
+DEIN ARCHIV, AUFGERÄUMT
 • Deine archivierten Chats in einem eigenen Archiv-Tab sehen, auch Chats aus Projekten; liefert ChatGPT nur einen Teil der Liste, weist das Panel dich darauf hin
 • Das Archiv wie deinen Verlauf durchsuchen und filtern
 • Mehrere archivierte Chats auf einmal aus dem Archiv holen
@@ -97,9 +94,6 @@ SCHUTZ UND SICHERHEIT
 
 PRIVATSPHÄRE
 Chat Cleanup braucht kein eigenes Konto und hat kein Backend des Entwicklers, keine Analyse und keine Werbung. Es läuft nur auf chatgpt.com und kommuniziert ausschließlich mit ChatGPT – über deine bestehende angemeldete Sitzung. Um ein Ergebnis zu überprüfen, kann es Details eines ausgewählten Chats von ChatGPT laden; Nachrichteninhalte werden weder analysiert, gespeichert noch an den Entwickler gesendet. Einstellungen, IDs geschützter Chats und unvollständige Vorgänge (Chat-IDs und Titel) werden lokal in Chrome gespeichert.
-
-SPRACHEN
-Deutsch, Englisch, Japanisch, Koreanisch, traditionelles Chinesisch und Russisch. Das Panel folgt deiner Chrome-Sprache, oder du wählst eine im Menü. Außerdem folgt es dem hellen oder dunklen Design von ChatGPT.
 
 SO FUNKTIONIERT'S
 1. Öffne ChatGPT und klicke auf „Chats verwalten“.
@@ -135,7 +129,7 @@ ChatGPT 側で、非常に大量の処理が遅くなる場合があります。
 • 完全削除についての警告を別途確認したうえで、複数のチャットを一度に削除
 • 進行状況を 1 件ずつ表示し、失敗もすべて表示。バッチはいつでも停止可能
 
-【アーカイブをすっきり整理（0.3 の新機能）】
+【アーカイブをすっきり整理】
 • 専用の「アーカイブ」タブで、プロジェクト内のものも含めアーカイブ済みのチャットを表示。ChatGPT が一覧の一部しか返さなかった場合は、パネルでお知らせします
 • 履歴と同じようにアーカイブを検索・絞り込み
 • アーカイブ済みのチャットを複数まとめてアーカイブ解除
@@ -149,9 +143,6 @@ ChatGPT 側で、非常に大量の処理が遅くなる場合があります。
 
 【プライバシー】
 Chat Cleanup には、専用のアカウント、開発者が運用するバックエンド、アナリティクス、広告は一切ありません。chatgpt.com 上でのみ動作し、ログイン中の既存のセッションを通じて ChatGPT とのみ通信します。結果を確認するため、選択したチャットの詳細を ChatGPT から読み込む場合がありますが、メッセージの内容が分析、保存されることも、開発者に送信されることもありません。設定、保護したチャットの ID、未完了のバッチ（チャットの ID とタイトル）は Chrome 内にローカル保存されます。
-
-【対応言語】
-英語、ドイツ語、日本語、韓国語、繁体字中国語、ロシア語。パネルは Chrome の言語設定に従って表示され、メニューから言語を選ぶこともできます。ChatGPT のライト／ダークテーマにも合わせて表示されます。
 
 【使い方】
 1. ChatGPT を開き、「チャット管理」をクリックします。
@@ -187,7 +178,7 @@ Chat Cleanup은 chatgpt.com에 사이드 패널을 추가합니다. 여러 대�
 • 별도의 영구 삭제 경고를 거쳐 여러 채팅을 한 번에 삭제
 • 채팅별 진행 상황과 모든 실패를 확인하고, 언제든지 작업 중지
 
-깔끔하게 정리된 보관함(0.3 새 기능)
+깔끔하게 정리된 보관함
 • 프로젝트의 채팅을 포함해 보관된 채팅을 전용 보관함 탭에서 확인. ChatGPT가 목록의 일부만 반환하면 패널에서 알려 줍니다
 • 기록과 똑같이 보관함을 검색하고 필터링
 • 보관된 채팅 여러 개를 한 번에 보관 해제
@@ -201,9 +192,6 @@ Chat Cleanup은 chatgpt.com에 사이드 패널을 추가합니다. 여러 대�
 
 개인정보 보호
 Chat Cleanup에는 별도 계정, 개발자가 운영하는 백엔드, 분석, 광고가 없습니다. chatgpt.com에서만 실행되며, 이미 로그인된 세션을 통해 ChatGPT와만 통신합니다. 결과를 확인하기 위해 선택한 채팅의 세부 정보를 ChatGPT에서 불러올 수 있으며, 메시지 내용은 분석, 보관되거나 개발자에게 전송되지 않습니다. 설정, 보호된 채팅 ID, 완료되지 않은 작업(채팅 ID와 제목)은 Chrome에 로컬로 저장됩니다.
-
-지원 언어
-영어, 독일어, 일본어, 한국어, 중국어(번체), 러시아어. 패널은 Chrome 언어를 따르며, 메뉴에서 다른 언어를 선택할 수도 있습니다. ChatGPT의 라이트 또는 다크 테마도 따릅니다.
 
 사용 방법
 1. ChatGPT를 열고 채팅 관리를 클릭합니다.
@@ -239,7 +227,7 @@ ChatGPT 本身可能會放慢非常大型的批次。這時 Chat Cleanup 會等�
 • 一次刪除多則對話，執行前會另外顯示永久刪除警告
 • 逐則查看進度與每一項失敗，可隨時停止批次作業
 
-封存對話，井然有序（0.3 新功能）
+封存對話，井然有序
 • 在專屬的「封存」分頁查看已封存的對話，包括專案中的對話；如果 ChatGPT 只傳回部分清單，面板會告訴你
 • 像對話紀錄一樣搜尋與篩選已封存的對話
 • 一次將多則已封存的對話取消封存
@@ -253,9 +241,6 @@ ChatGPT 本身可能會放慢非常大型的批次。這時 Chat Cleanup 會等�
 
 隱私
 Chat Cleanup 不需另外註冊帳戶、沒有開發者營運的後端，也沒有分析工具或廣告。它只在 chatgpt.com 上執行，並且只透過你現有的登入工作階段與 ChatGPT 通訊。為了驗證結果，它可能會從 ChatGPT 載入所選對話的詳細資料；訊息內容不會被分析、保留，也不會傳送給開發者。設定、受保護對話的 ID 與未完成的批次（對話 ID 與標題）會儲存在本機的 Chrome 中。
-
-語言
-英文、德文、日文、韓文、繁體中文與俄文。面板會跟隨你的 Chrome 語言，也可以從選單中選擇。面板也會配合 ChatGPT 的淺色或深色主題。
 
 使用方式
 1. 開啟 ChatGPT，點選「管理對話」。
@@ -291,7 +276,7 @@ Chat Cleanup добавляет на chatgpt.com боковую панель, г
 • Удаление многих чатов за раз — после отдельного предупреждения о безвозвратном удалении
 • Прогресс по каждому чату, каждая ошибка на виду, операцию можно остановить в любой момент
 
-УПРАВЛЕНИЕ АРХИВОМ (НОВОЕ В 0.3)
+УПРАВЛЕНИЕ АРХИВОМ
 • Ваши архивированные чаты на отдельной вкладке «Архив», включая чаты из проектов; если ChatGPT вернёт только часть списка, панель об этом сообщит
 • Поиск и фильтры по архиву — как по истории
 • Возврат нескольких чатов из архива за раз
@@ -305,9 +290,6 @@ Chat Cleanup добавляет на chatgpt.com боковую панель, г
 
 КОНФИДЕНЦИАЛЬНОСТЬ
 Chat Cleanup не требует отдельного аккаунта; у расширения нет сервера разработчика, аналитики и рекламы. Расширение работает только на chatgpt.com и обменивается данными только с ChatGPT через ваш текущий сеанс, в котором вы уже вошли. Чтобы проверить результат, оно может загрузить из ChatGPT данные выбранного чата; текст сообщений не анализируется, не сохраняется и не отправляется разработчику. Настройки, ID защищённых чатов и незавершённые операции (ID и названия чатов) хранятся локально в Chrome.
-
-ЯЗЫКИ
-Английский, немецкий, японский, корейский, традиционный китайский и русский. Панель следует языку Chrome, а другой язык можно выбрать в её меню. Она также подстраивается под светлую или тёмную тему ChatGPT.
 
 КАК ЭТО РАБОТАЕТ
 1. Откройте ChatGPT и нажмите «Управление чатами».

@@ -145,7 +145,6 @@ ${alternates.filter((a) => a.code !== ctx.code).map((a) => `    <meta property="
       <section id="archive" class="band">
         <div class="wrap split">
           <div class="split-copy">
-            <span class="badge">${esc(s.archive.badge)}</span>
             <h2>${esc(s.archive.title)}</h2>
             <p class="lede">${esc(s.archive.lede)}</p>
             <ul class="checks">${s.archive.points.map((p) => `<li>${check}<span>${esc(p)}</span></li>`).join('')}</ul>
@@ -378,7 +377,6 @@ const CSS = `
       .split-copy { display: grid; gap: 18px; justify-items: start; }
       .split-copy .lede { max-width: 34em; }
       .split-shot { justify-self: center; width: min(440px, 100%); }
-      .badge { padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: #1f2e09; background: var(--lime); }
       .checks { display: grid; gap: 12px; margin: 6px 0 0; padding: 0; list-style: none; }
       .checks li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; color: var(--ink-soft); }
       .checks svg { margin-top: 4px; }
