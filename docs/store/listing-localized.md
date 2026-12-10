@@ -11,7 +11,7 @@ Name (44/75): ChatGPT Bulk Delete & Archive — Chat Cleanup
 
 Summary (118/132): Free bulk delete and archive for ChatGPT. Search, filter, unarchive and manage chats. No extra account or paid limits.
 
-Bulk delete and archive ChatGPT chats — for free. Chat Cleanup adds a side panel to chatgpt.com where you can search, filter and select many conversations at once, archive or delete them in one batch, restore archived chats, and keep important ones out of the way.
+Chat Cleanup adds a side panel to chatgpt.com where you can search, filter and select many conversations at once, archive or delete them in one batch, restore archived chats, and keep important ones out of the way.
 
 NO ARTIFICIAL LIMITS
 • Every current feature is free
@@ -63,7 +63,7 @@ Name (60/75): ChatGPT-Chats gesammelt löschen & archivieren — Chat Cleanup
 
 Summary (132/132): ChatGPT-Chats gratis gesammelt löschen & archivieren. Suchen, filtern, aus dem Archiv holen. Kein Zusatzkonto, keine Bezahlschranke.
 
-ChatGPT-Chats gesammelt löschen und archivieren – kostenlos. Chat Cleanup ergänzt chatgpt.com um ein Seitenpanel, in dem du viele Unterhaltungen auf einmal durchsuchen, filtern und auswählen, in einem Vorgang archivieren oder löschen, archivierte Chats aus dem Archiv holen und wichtige Chats schützen kannst.
+Chat Cleanup ergänzt chatgpt.com um ein Seitenpanel, in dem du viele Unterhaltungen auf einmal durchsuchen, filtern und auswählen, in einem Vorgang archivieren oder löschen, archivierte Chats aus dem Archiv holen und wichtige Chats schützen kannst.
 
 OHNE KÜNSTLICHE LIMITS
 • Alle aktuellen Funktionen sind kostenlos
@@ -115,7 +115,7 @@ Name (37/75): ChatGPT チャット一括削除・アーカイブ — Chat Cleanu
 
 Summary (76/132): ChatGPT のチャットを無料で一括削除・アーカイブ。検索・絞り込み・アーカイブ解除でチャットを管理できます。追加のアカウントも有料プランも不要です。
 
-ChatGPT のチャットを無料で一括削除・アーカイブ。Chat Cleanup は chatgpt.com にサイドパネルを追加し、多数の会話をまとめて検索、絞り込み、選択して、一度にアーカイブまたは削除できるようにします。アーカイブ済みのチャットのアーカイブ解除や、重要なチャットの保護にも対応しています。
+Chat Cleanup は chatgpt.com にサイドパネルを追加し、多数の会話をまとめて検索、絞り込み、選択して、一度にアーカイブまたは削除できるようにします。アーカイブ済みのチャットのアーカイブ解除や、重要なチャットの保護にも対応しています。
 
 【有料プラン不要】
 • 現在のすべての機能が無料
@@ -167,7 +167,7 @@ Name (36/75): ChatGPT 채팅 일괄 삭제 및 보관 — Chat Cleanup
 
 Summary (77/132): ChatGPT 채팅을 무료로 일괄 삭제하고 보관하세요. 채팅 검색, 필터, 보관 해제 및 관리. 별도 계정이나 유료 플랜이 필요 없습니다.
 
-ChatGPT 채팅을 무료로 일괄 삭제하고 보관하세요. Chat Cleanup은 chatgpt.com에 사이드 패널을 추가합니다. 여러 대화를 한 번에 검색, 필터링, 선택하고, 한 번의 작업으로 보관하거나 삭제하고, 보관된 채팅을 보관 해제하고, 중요한 채팅은 건드리지 않도록 보호할 수 있습니다.
+Chat Cleanup은 chatgpt.com에 사이드 패널을 추가합니다. 여러 대화를 한 번에 검색, 필터링, 선택하고, 한 번의 작업으로 보관하거나 삭제하고, 보관된 채팅을 보관 해제하고, 중요한 채팅은 건드리지 않도록 보호할 수 있습니다.
 
 유료 플랜 불필요
 • 현재 모든 기능이 무료입니다
@@ -219,7 +219,7 @@ Name (32/75): ChatGPT 對話批次刪除與封存 — Chat Cleanup
 
 Summary (53/132): 免費批次刪除與封存 ChatGPT 對話。可搜尋、篩選、取消封存並管理對話。不需額外帳戶，也沒有付費限制。
 
-免費批次刪除與封存 ChatGPT 對話。Chat Cleanup 會在 chatgpt.com 加入側邊面板，讓你一次搜尋、篩選並選取多則對話，批次封存或刪除，將已封存的對話取消封存，並讓重要對話不受影響。
+Chat Cleanup 會在 chatgpt.com 加入側邊面板，讓你一次搜尋、篩選並選取多則對話，批次封存或刪除，將已封存的對話取消封存，並讓重要對話不受影響。
 
 沒有人為限制
 • 目前所有功能皆免費
@@ -271,7 +271,7 @@ Name (58/75): Массовое удаление и архивация чатов
 
 Summary (116/132): Массовое удаление и архивация чатов ChatGPT. Поиск, фильтры, управление архивом. Бесплатно, без отдельного аккаунта.
 
-Массовое удаление и архивация чатов ChatGPT — бесплатно. Chat Cleanup добавляет на chatgpt.com боковую панель, где можно искать, фильтровать и выбирать много чатов сразу, архивировать или удалять их за одну операцию, возвращать чаты из архива и не трогать важные.
+Chat Cleanup добавляет на chatgpt.com боковую панель, где можно искать, фильтровать и выбирать много чатов сразу, архивировать или удалять их за одну операцию, возвращать чаты из архива и не трогать важные.
 
 БЕЗ ИСКУССТВЕННЫХ ОГРАНИЧЕНИЙ
 • Все текущие функции бесплатны
