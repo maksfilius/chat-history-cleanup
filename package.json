@@ -1,7 +1,7 @@
 {
   "name": "chat-cleanup",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "build": "npm run build:extension && npm run build:landing",
@@ -9,12 +9,17 @@
     "build:landing": "node landing/build.mjs",
     "build:branding": "node scripts/export-branding.mjs",
     "build:store-assets": "node scripts/export-store-assets.mjs",
-    "capture:store-screenshots": "npm run build:extension && node scripts/capture-store-screenshots.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "build:store-listing": "node scripts/build-store-listing.mjs",
+    "marketing:panels": "npm run build:landing && node scripts/capture-panels.mjs",
+    "marketing:screenshots": "node scripts/render-store-screenshots.mjs",
+    "build:marketing": "npm run marketing:panels && npm run marketing:screenshots && npm run build:store-assets && npm run build:store-listing && npm run build:site",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "package": "npm run build:extension && node scripts/package-extension.mjs",
     "test:browser": "node test/browser-safety.mjs && node test/archive-browser.mjs",
-    "test:landing": "node test/landing-browser.mjs"
+    "test:landing": "node test/landing-browser.mjs",
+    "test:site": "node test/site-browser.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.278",

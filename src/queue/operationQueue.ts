@@ -2,7 +2,8 @@ import { asApiError, type VerifyResult } from '../chatgpt/api.ts';
 import type { ConversationAdapter } from '../types/conversation.ts';
 import { isConversationId } from '../types/identifiers.ts';
 
-export type OpKind = 'archive' | 'remove';
+export type OpKind = 'archive' | 'unarchive' | 'remove';
+const OP_KINDS: readonly unknown[] = ['archive', 'unarchive', 'remove'];
 /**
  * `dispatched` is the durable record that a destructive write LEFT THIS MACHINE and its outcome
  * is not yet known. It is what makes recovery safe: a dispatched operation is reconciled by
@@ -16,7 +17,7 @@ export interface Operation {
   readonly kind: OpKind;
   state: OpState;
   attempts: number;
-  /** Why it failed, in words a user can act on. */
+  /** Why it failed, as a code the UI words (`errorText`). Batches saved by 0.2 hold English text. */
   error?: string;
 }
 
@@ -43,7 +44,7 @@ const BASE_BACKOFF_MS = 1000;
 
 /** Validate the whole batch; never salvage selected jobs from an ambiguous record. */
 export function validOperations(value: unknown, kind: unknown): value is Operation[] {
-  if ((kind !== 'archive' && kind !== 'remove') || !Array.isArray(value)) return false;
+  if (!OP_KINDS.includes(kind) || !Array.isArray(value)) return false;
   const seen = new Set<string>();
   return value.every((op: unknown) => {
     if (!op || typeof op !== 'object') return false;
@@ -218,14 +219,15 @@ export class OperationQueue {
       }
 
       try {
-        const act = op.kind === 'archive' ? this.deps.adapter.archive : this.deps.adapter.remove;
+        const act = op.kind === 'archive' ? this.deps.adapter.archive
+          : op.kind === 'unarchive' ? this.deps.adapter.unarchive : this.deps.adapter.remove;
         await act.call(this.deps.adapter, op.id);
       } catch (err) {
         const e = asApiError(err);
-        // Only the exact deleted error satisfies deletion. It cannot prove an archive.
+        // Only the exact deleted error satisfies deletion. It cannot prove an (un)archive.
         if (e.status === 404 && e.code === 'conversation_deleted') {
           return op.kind === 'remove' ? this.settle(op, 'done')
-            : this.settle(op, 'failed', 'conversation was deleted; it was not archived');
+            : this.settle(op, 'failed', unconfirmed(op.kind, { state: 'deleted' }));
         }
         // Signed out: every following operation would fail the same way.
         if (e.code === 'account_changed' || e.code === 'account_context_missing') {
@@ -265,7 +267,7 @@ export class OperationQueue {
       }
 
       if ((v.state === 'error' && v.code >= 400 && v.code < 500) ||
-        v.state === 'missing' || (op.kind === 'archive' && v.state === 'deleted')) {
+        v.state === 'missing' || (op.kind !== 'remove' && v.state === 'deleted')) {
         return this.settle(op, 'failed', unconfirmed(op.kind, v));
       }
 
@@ -273,7 +275,7 @@ export class OperationQueue {
       // replay we are avoiding, so ask again rather than act again — unless the read we just
       // did already proves the conversation untouched. Re-reading to ask the identical question
       // doubled the cost of every attempt, and this is the slowest read we make.
-      const provenUntouched = v.state === 'present' && (op.kind === 'remove' || v.archived !== true);
+      const provenUntouched = untouched(op.kind, v);
       if (!provenUntouched && !(await this.reconcile(op))) return;
 
       if (op.attempts >= MAX_ATTEMPTS) {
@@ -305,7 +307,7 @@ export class OperationQueue {
       return false;
     }
     // Proven untouched: the conversation is still there, and still not in the target state.
-    if (v.state === 'present' && (op.kind === 'remove' || v.archived !== true)) return true;
+    if (untouched(op.kind, v)) return true;
     if (v.state === 'error' &&
       (v.reason === 'account_changed' || v.reason === 'account_context_missing')) {
       this.halt(op, 'account-changed', true);
@@ -315,7 +317,7 @@ export class OperationQueue {
       this.halt(op, v.code === 429 ? 'rate-limit' : 'signed-out', true);
       return false;
     }
-    this.settle(op, 'failed', `outcome could not be established; not repeated (${unconfirmed(op.kind, v)})`);
+    this.settle(op, 'failed', `unresolved:${unconfirmed(op.kind, v)}`);
     return false;
   }
 
@@ -334,20 +336,29 @@ export class OperationQueue {
 /** Did the read-back actually confirm what we asked for? */
 export function settledOk(kind: OpKind, v: VerifyResult): boolean {
   if (kind === 'remove') return v.state === 'deleted';
-  return v.state === 'present' && v.archived === true;
+  return v.state === 'present' && v.archived === (kind === 'archive');
 }
 
+/** The read proves the write has not landed: still there, still not in the target state. */
+function untouched(kind: OpKind, v: VerifyResult): boolean {
+  return v.state === 'present' && (kind === 'remove' || v.archived !== (kind === 'archive'));
+}
+
+/**
+ * Failure reasons are stored as codes (`code` or `code:detail`) and worded by the UI, so a saved
+ * batch reads correctly in whatever language Chrome uses when it is reopened.
+ */
 function unconfirmed(kind: OpKind, v: VerifyResult): string {
-  if (kind === 'archive' && v.state === 'deleted') return 'conversation was deleted; it was not archived';
-  if (v.state === 'missing') return 'conversation not found';
-  if (v.state === 'error') return `could not confirm (${v.code})`;
-  return `${kind} did not take effect`;
+  if (kind !== 'remove' && v.state === 'deleted') return `deleted_not_${kind}d`;
+  if (v.state === 'missing') return 'missing';
+  if (v.state === 'error') return `unconfirmed:${v.code}`;
+  return `no_effect:${kind}`;
 }
 
 function describe(status: number, code?: string): string {
-  if (code === 'conversation_not_found') return 'conversation no longer exists';
-  if (status === 401 || status === 403) return 'signed out — reload ChatGPT';
-  if (status === 429) return 'rate limited, gave up after retries';
-  if (status === 0) return 'network error';
-  return `HTTP ${status}`;
+  if (code === 'conversation_not_found') return 'not_found';
+  if (status === 401 || status === 403) return 'signed_out';
+  if (status === 429) return 'rate_limited';
+  if (status === 0) return 'network';
+  return `http:${status}`;
 }

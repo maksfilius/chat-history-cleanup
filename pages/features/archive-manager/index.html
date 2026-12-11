@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111511" />
+
+    <title>ChatGPT Archive Manager: Unarchive or Delete Archived Chats in Bulk</title>
+    <meta
+      name="description"
+      content="See your archived ChatGPT chats in one list, search and filter them, then unarchive several at once or delete the ones you no longer need. Free Chrome extension."
+    />
+    <link rel="canonical" href="https://chatcleanup.com/features/archive-manager/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Chat Cleanup" />
+    <meta property="og:title" content="ChatGPT Archive Manager — Chat Cleanup" />
+    <meta
+      property="og:description"
+      content="Find, unarchive or delete archived ChatGPT conversations in bulk."
+    />
+    <meta property="og:url" content="https://chatcleanup.com/features/archive-manager/" />
+    <meta property="og:image" content="https://chatcleanup.com/assets/og/en.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="../../assets/logo.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon32.png" />
+    <link rel="stylesheet" href="../../article.css" />
+    <style>
+      .shot { width: min(440px, 100%); margin: 28px auto; border-radius: 16px; box-shadow: 0 30px 60px -24px rgb(0 0 0 / 80%); }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="../../"
+          ><img class="mark" src="../../assets/logo.svg" alt="" width="30" height="30" /> Chat
+          Cleanup</a
+        >
+        <h1>A real archive manager for ChatGPT</h1>
+        <p class="updated">December 2026</p>
+        <div class="summary">
+          <p>
+            <strong>In short:</strong> Chat Cleanup adds an Archive tab next to your chat list on
+            chatgpt.com. It lists your archived conversations, with search and filters, and lets you
+            unarchive or permanently delete several chats in one confirmed batch.
+          </p>
+        </div>
+      </header>
+
+      <section>
+        <h2>Why archived chats are hard to manage</h2>
+        <p>
+          Archiving is the safe way to tidy ChatGPT: a chat leaves your sidebar but stays in your
+          account. The catch is getting it back. ChatGPT lists archived chats in a dialog under
+          Settings → Data controls → Archived chats, where you work through them individually.
+          Once the archive grows to dozens or hundreds of conversations, finding the right ones
+          and bringing them back takes a while.
+        </p>
+      </section>
+
+      <section>
+        <h2>What the Archive tab does</h2>
+        <img
+          class="shot"
+          src="../../assets/panels/en/archive.webp"
+          width="440"
+          height="620"
+          alt="The Archive tab in Chat Cleanup with ten archived chats, three of them selected, and Unarchive 3 and Delete 3 buttons."
+          loading="lazy"
+        />
+        <ul>
+          <li><strong>One list.</strong> Your archived chats, including chats that belong to Projects, grouped the same way as your history. If ChatGPT returns only part of the archive, the panel shows a warning instead of pretending the list is complete.</li>
+          <li><strong>Search and filters.</strong> Search titles, filter by last activity or a date range, show one Project, or only untitled chats.</li>
+          <li><strong>Bulk unarchive.</strong> Select several chats and choose Unarchive. After you confirm, they return to your history.</li>
+          <li><strong>Bulk delete.</strong> Permanently delete archived chats you no longer need, after a separate warning that deletion cannot be undone.</li>
+          <li><strong>Visible progress.</strong> Unarchiving runs one chat at a time and deleting at most two at a time. Failures stay on screen, and an interrupted batch can be resumed after a reload.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>How to unarchive multiple ChatGPT chats</h2>
+        <ol>
+          <li>Install Chat Cleanup and open <code>chatgpt.com</code>.</li>
+          <li>Click <strong>Manage chats</strong>, then switch to the <strong>Archive</strong> tab.</li>
+          <li>Search or filter, then tick the chats you want back.</li>
+          <li>Choose <strong>Unarchive</strong> and confirm the count.</li>
+        </ol>
+        <p>
+          ChatGPT can accept an unarchive request a few minutes before its sidebar shows the chat
+          again. Wait before repeating the action.
+        </p>
+      </section>
+
+      <section>
+        <h2>Archive or delete?</h2>
+        <p>
+          Archive when you might need a conversation again; delete when you are sure you will not.
+          Deletion is permanent, so Chat Cleanup always shows the exact batch first. Pinned chats,
+          Project chats and chats you mark as protected are left out of bulk selection by default.
+        </p>
+      </section>
+
+      <div class="cta">
+        <h2>Try the Archive tab</h2>
+        <p>Free, no extra account, and nothing changes until you confirm.</p>
+        <a
+          class="btn"
+          href="https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi"
+          target="_blank"
+          rel="noopener"
+          >Add to Chrome — Free ↗</a
+        >
+      </div>
+
+      <footer class="doc-footer">
+        <nav>
+          <a href="../../">Chat Cleanup</a>
+          <a href="../../blog/">Guides</a>
+          <a href="../../changelog/">What's new</a>
+          <a href="../../privacy/">Privacy policy</a>
+        </nav>
+        <p>
+          Chat Cleanup is an independent Chrome extension, not affiliated with, endorsed by, or
+          sponsored by OpenAI. ChatGPT is a trademark of OpenAI.
+        </p>
+      </footer>
+    </main>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Chat Cleanup", "item": "https://chatcleanup.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Archive manager" }
+        ]
+      }
+    </script>
+  </body>
+</html>

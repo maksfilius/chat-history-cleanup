@@ -13,8 +13,13 @@ import { isProjectId, requireConversationId } from '../types/identifiers.ts';
  */
 export const endpoints = {
   session: '/api/auth/session',
-  list: (offset: number, limit: number) =>
-    `/backend-api/conversations?offset=${offset}&limit=${limit}&order=updated`,
+  /**
+   * `archived` lists the archive instead (VERIFIED 2026-12-05, 96 archived chats: disjoint
+   * pages, Project chats included, `total` exact only on the final short page).
+   */
+  list: (offset: number, limit: number, archived = false) =>
+    `/backend-api/conversations?offset=${offset}&limit=${limit}&order=updated` +
+      (archived ? '&is_archived=true' : ''),
   conversation: (id: string) => `/backend-api/conversation/${requireConversationId(id)}`,
   /**
    * Conversations inside a project are NOT returned by the flat list above — they live behind
@@ -219,8 +224,8 @@ export function mapApiItem(it: ApiItem): Conversation {
 }
 
 /** One page. Returns items plus the reported total so paging behavior can be verified. */
-export async function listPage(offset = 0, limit = 28, accountId?: string) {
-  const body = await (await call(endpoints.list(offset, limit), {}, false, accountId)).json();
+export async function listPage(offset = 0, limit = 28, accountId?: string, archived = false) {
+  const body = await (await call(endpoints.list(offset, limit, archived), {}, false, accountId)).json();
   if (!body || typeof body !== 'object' || !Array.isArray(body.items) ||
     !Number.isSafeInteger(body.total) || body.total < 0 ||
     !Number.isSafeInteger(body.offset) || body.offset !== offset ||
@@ -337,6 +342,10 @@ export async function listProjectConversations(gizmoId: string, accountId?: stri
   throw new ApiError(422, 'project_page_limit_reached');
 }
 
+export type InventoryIssue =
+  | 'conflicting_protection' | 'page_limit' | 'missing_reported'
+  | 'conflicting_project' | 'project_unread' | 'project_list_unread';
+
 export interface Inventory {
   accountId: string;
   conversations: Conversation[];
@@ -344,8 +353,8 @@ export interface Inventory {
   total: number;
   /** False when a source could not be read to the end. Loaded records remain safe to review. */
   complete: boolean;
-  /** User-safe explanations for every detected gap. Never leave a partial read unexplained. */
-  issues: string[];
+  /** Every detected gap, as a code the UI words. Never leave a partial read unexplained. */
+  issues: InventoryIssue[];
   /** Projects whose conversations could not be fetched, by name. Surfaced to the user. */
   unreadProjects: string[];
   /** Projects that were read, so the panel can offer "select all chats in this project". */
@@ -392,18 +401,22 @@ async function retryRead<T>(read: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function listAll(onProgress?: (loaded: number) => void): Promise<Inventory> {
-  const { accountId } = await getAccountContext(true);
-  const seen = new Map<string, Conversation>();
-  const unsafeIds = new Set<string>();
-  const issues = new Set<string>();
-  const unreadProjects: string[] = [];
-  const readProjects: Project[] = [];
-
+/**
+ * Reads one offset-paged listing (the history or the archive) to its short final page.
+ * Conflicting protection metadata between pages excludes the conversation entirely.
+ */
+async function readListing(
+  accountId: string,
+  archived: boolean,
+  seen: Map<string, Conversation>,
+  unsafeIds: Set<string>,
+  issues: Set<InventoryIssue>,
+  onProgress?: (loaded: number) => void,
+) {
   let reported = 0;
   let reachedFlatEnd = false;
   for (let offset = 0; offset < 20_000; offset += PAGE_LIMIT) {
-    const page = await retryRead(() => listPage(offset, PAGE_LIMIT, accountId));
+    const page = await retryRead(() => listPage(offset, PAGE_LIMIT, accountId, archived));
     reported = page.total;
     if (!page.items.length) {
       reachedFlatEnd = true;
@@ -418,7 +431,7 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
         // Never keep one arbitrary version of conflicting protection metadata.
         seen.delete(c.id);
         unsafeIds.add(c.id);
-        issues.add('Chats with conflicting protection metadata were excluded.');
+        issues.add('conflicting_protection');
       } else {
         seen.set(c.id, c);
       }
@@ -432,10 +445,20 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
       break;
     }
   }
-  if (!reachedFlatEnd) issues.add('The conversation history exceeded the supported page limit.');
+  if (!reachedFlatEnd) issues.add('page_limit');
   if (seen.size < reported) {
-    issues.add('ChatGPT did not return every conversation reported by the history list.');
+    issues.add('missing_reported');
   }
+}
+
+export async function listAll(onProgress?: (loaded: number) => void): Promise<Inventory> {
+  const { accountId } = await getAccountContext(true);
+  const seen = new Map<string, Conversation>();
+  const unsafeIds = new Set<string>();
+  const issues = new Set<InventoryIssue>();
+  const unreadProjects: string[] = [];
+  const readProjects: Project[] = [];
+  await readListing(accountId, false, seen, unsafeIds, issues, onProgress);
 
   // A project we cannot read is a hole in the inventory, never a silent omission.
   try {
@@ -448,7 +471,7 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
           if (prior && prior.projectId !== c.projectId) {
             seen.delete(c.id);
             unsafeIds.add(c.id);
-            issues.add('Chats with conflicting Project metadata were excluded.');
+            issues.add('conflicting_project');
             continue;
           }
           seen.set(c.id, c);
@@ -457,12 +480,11 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
         onProgress?.(seen.size);
       } catch {
         unreadProjects.push(project.name);
-        issues.add('Some Project conversations could not be read and were excluded.');
+        issues.add('project_unread');
       }
     }
   } catch {
-    unreadProjects.push('(project list unavailable)');
-    issues.add('The Project list could not be read, so Project conversations were excluded.');
+    issues.add('project_list_unread');
   }
 
   return {
@@ -477,6 +499,34 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
 }
 
 /**
+ * The archive. Unlike the history, its listing already contains Project chats, so Projects are
+ * read only for their names; without them those chats are listed ungrouped, still protected.
+ */
+export async function listArchived(onProgress?: (loaded: number) => void): Promise<Inventory> {
+  const { accountId } = await getAccountContext(true);
+  const seen = new Map<string, Conversation>();
+  const issues = new Set<InventoryIssue>();
+  await readListing(accountId, true, seen, new Set(), issues, onProgress);
+  // The archive listing is the authority here; a record it calls active is not ours to show.
+  for (const [id, c] of seen) if (c.archived !== true) seen.delete(id);
+  let projects: Project[] = [];
+  try {
+    projects = await retryRead(() => listProjects(PROJECTS_LIMIT, accountId));
+  } catch {
+    // Names only: grouping is a convenience, protection comes from each chat's own projectId.
+  }
+  return {
+    accountId,
+    conversations: [...seen.values()],
+    total: seen.size,
+    complete: issues.size === 0,
+    issues: [...issues],
+    unreadProjects: [],
+    projects,
+  };
+}
+
+/**
  * Archiving must leave the page's own world, so it goes through the bridge content script.
  *
  * The same PATCH sent from here is accepted and silently does nothing for many conversations;
@@ -487,7 +537,7 @@ export async function listAll(onProgress?: (loaded: number) => void): Promise<In
  */
 const BRIDGE_CHANNEL = 'chat-cleanup-bridge';
 
-export async function archiveViaPage(id: string, expectedAccountId?: string): Promise<void> {
+export async function archiveViaPage(id: string, expectedAccountId?: string, archived = true): Promise<void> {
   requireConversationId(id);
   // Pass the reviewed account into MAIN as well: the cached isolated session cannot detect
   // a workspace change between confirmation and the bridge's fresh session request.
@@ -518,7 +568,8 @@ export async function archiveViaPage(id: string, expectedAccountId?: string): Pr
           ? Math.max(0, Math.min(m.retryAfterMs, 300_000)) : undefined));
     }
     window.addEventListener('message', onMessage);
-    window.postMessage({ channel: BRIDGE_CHANNEL, type: 'archive', requestId, id, accountId }, '/');
+    window.postMessage({ channel: BRIDGE_CHANNEL, type: archived ? 'archive' : 'unarchive',
+      requestId, id, accountId }, '/');
   });
 }
 
@@ -526,6 +577,7 @@ export const apiAdapter: ConversationAdapter = {
   name: 'api',
   listVisibleConversations: async () => (await listPage(0, 28)).items,
   archive: (id) => archiveViaPage(id),
+  unarchive: (id) => archiveViaPage(id, undefined, false),
   // ChatGPT's own "Delete" sets is_visible:false. Destructive: caller must confirm.
   remove: (id) => patch(id, { is_visible: false }),
 };
@@ -535,6 +587,8 @@ export const apiAdapterFor = (accountId: string): ConversationAdapter => ({
   name: 'api',
   listVisibleConversations: async () => (await listPage(0, PAGE_LIMIT, accountId)).items,
   archive: (id) => archiveViaPage(id, accountId),
+  // The same write with `is_archived: false`; reversible, so it may use the page bridge too.
+  unarchive: (id) => archiveViaPage(id, accountId, false),
   // Deleting stays in the isolated world: it works there, it is irreversible, and the page
   // bridge is reachable by any script on chatgpt.com.
   remove: (id) => patch(id, { is_visible: false }, accountId),

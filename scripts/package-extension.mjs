@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, rmSync, statSync, utimesSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -13,6 +13,9 @@ const files = [
   'icons/icon32.png',
   'icons/icon48.png',
   'icons/icon128.png',
+  // One messages.json per shipped locale; nothing else from _locales is packaged.
+  ...readdirSync(resolve(root, 'dist/_locales')).sort()
+    .map((locale) => `_locales/${locale}/messages.json`),
 ];
 
 for (const file of files) {

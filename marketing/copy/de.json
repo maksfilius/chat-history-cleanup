@@ -1,0 +1,303 @@
+{
+  "brand": "Chat Cleanup",
+  "screens": {
+    "overview": {
+      "headline": "Dein ChatGPT-*Verlauf* im Griff",
+      "text": "Chats suchen, filtern, archivieren, aus dem Archiv holen und löschen.",
+      "pill": "Kein Tracking, keine Werbung"
+    },
+    "filters": {
+      "headline": "Finde die Chats, *die du brauchst*",
+      "text": "Filtere nach letzter Aktivität, Zeitraum, Titel oder Projekt."
+    },
+    "bulk": {
+      "headline": "ChatGPT-Chats gesammelt löschen & archivieren. *Kostenlos.*",
+      "text": "Unterhaltungen finden, verwalten und aus dem Archiv holen.",
+      "pill": "Ohne Paywall · Kein Zusatzkonto"
+    },
+    "archive": {
+      "headline": "Dein Archiv, endlich *aufgeräumt*",
+      "text": "Archivierte Chats finden und gesammelt aus dem Archiv holen oder löschen."
+    },
+    "safety": {
+      "headline": "Wichtige Chats bleiben *geschützt*",
+      "text": "Geschützte Chats werden standardmäßig übersprungen. Du prüfst jeden Vorgang vorher."
+    }
+  },
+  "project": "Produktlaunch",
+  "chats": [
+    "Produkt-Roadmap Q3",
+    "Checkliste Steuererklärung",
+    "Texte für die Landingpage",
+    "E-Mail-Serie zum Launch",
+    "Reise nach Lissabon",
+    "Essensplan für die Woche",
+    "Vertragsklausel übersetzen",
+    "Fehler im Checkout",
+    "Produktrecherche",
+    "Notizen zur React-Entwicklung",
+    "SQL-Join-Beispiel",
+    "Trainingsplan",
+    "Marketingstrategie",
+    "Docker-Konfiguration",
+    "Quartalsplanung",
+    "Regex für E-Mail-Validierung",
+    "Fragen fürs Vorstellungsgespräch",
+    "Datenbereinigung mit Python",
+    "Geschenkideen zum Geburtstag",
+    "Neuer Chat",
+    "Notizen zur Buchzusammenfassung",
+    "Hilfe zu Excel-Pivot-Tabellen",
+    "Altes Onboarding",
+    "Gliederung Konferenzvortrag",
+    "Wohnungssuche",
+    "Ideen für Podcast-Folgen",
+    "Budgetentwurf 2025",
+    "Feedback zum Logo",
+    "Checkliste Pressemappe",
+    "Ideen für Weihnachtskarten",
+    "Alter Lebenslauf-Entwurf",
+    "Tabellen-Makros"
+  ],
+  "site": {
+    "meta": {
+      "title": "ChatGPT-Chats gesammelt löschen & archivieren | Chat Cleanup",
+      "description": "Kostenlose Chrome-Erweiterung, um ChatGPT-Chats gesammelt zu löschen und zu archivieren. Verlauf durchsuchen, filtern, aus dem Archiv holen, Wichtiges schützen.",
+      "ogTitle": "Dein ChatGPT-Verlauf im Griff — Chat Cleanup",
+      "ogDescription": "ChatGPT-Chats suchen, filtern, gesammelt löschen, archivieren und aus dem Archiv holen – alles an einem Ort. Kostenlose Chrome-Erweiterung.",
+      "languageName": "Deutsch"
+    },
+    "nav": {
+      "skip": "Zum Inhalt springen",
+      "features": "Funktionen",
+      "how": "So funktioniert's",
+      "guides": "Anleitungen",
+      "news": "Neuigkeiten",
+      "language": "Sprache",
+      "cta": "Zu Chrome hinzufügen"
+    },
+    "hero": {
+      "title": "Dein ChatGPT-*Verlauf* im Griff.",
+      "lede": "Durchsuche und filtere deine Unterhaltungen, lösche oder archiviere sie gesammelt und hol sie aus dem Archiv zurück – alles an einem Ort.",
+      "cta": "Zu Chrome hinzufügen – kostenlos",
+      "secondary": "So funktioniert's",
+      "trust": [
+        "Gesammelt löschen ohne Bezahlschranke",
+        "Gesammelt archivieren",
+        "Kein zusätzliches Konto",
+        "Kein Tracking, keine Werbung"
+      ],
+      "alt": "Das Chat-Cleanup-Panel in ChatGPT mit sechs ausgewählten Chats und den Schaltflächen „6 archivieren“ und „6 löschen“; angeheftete und geschützte Chats sind markiert."
+    },
+    "benefits": [
+      {
+        "title": "Finden",
+        "text": "Titel durchsuchen und nach letzter Aktivität, Datum oder Projekt filtern."
+      },
+      {
+        "title": "Verwalten",
+        "text": "Chats und Archiv direkt nebeneinander bearbeiten."
+      },
+      {
+        "title": "Aufräumen",
+        "text": "Dutzende Unterhaltungen in einem Vorgang archivieren oder löschen."
+      },
+      {
+        "title": "Schützen",
+        "text": "Angeheftete, Projekt- und markierte Chats bleiben aus der Massenauswahl heraus."
+      }
+    ],
+    "features": {
+      "title": "ChatGPT-Chats gesammelt löschen, archivieren und aus dem Archiv holen",
+      "lede": "Alles, was du brauchst, um einen langen ChatGPT-Verlauf in Ordnung zu halten – direkt auf der Seite, die du ohnehin nutzt.",
+      "items": [
+        {
+          "id": "search",
+          "title": "Suche und Filter",
+          "text": "Finde eine Unterhaltung über Titel, letzte Aktivität, Zeitraum oder Projekt – auch in einem Verlauf mit Hunderten Chats."
+        },
+        {
+          "id": "delete",
+          "title": "Gesammelt löschen",
+          "text": "Wähle viele Chats aus und lösche sie in einem Vorgang – nach einer Bestätigung mit genauer Anzahl und allen Titeln."
+        },
+        {
+          "id": "archive",
+          "title": "Gesammelt archivieren",
+          "text": "Räume Chats aus der Seitenleiste, ohne sie zu löschen. Archivierte Chats bleiben in deinem Konto."
+        },
+        {
+          "id": "archive-manager",
+          "title": "Archiv verwalten",
+          "text": "Sieh deine archivierten Chats in einer Liste und hol mehrere auf einmal aus dem Archiv oder lösche sie."
+        },
+        {
+          "id": "protect",
+          "title": "Standardmäßig geschützt",
+          "text": "Angeheftete Chats, Projekt-Chats und von dir markierte Chats werden bei der Massenauswahl übersprungen."
+        },
+        {
+          "id": "resume",
+          "title": "Fortsetzbare Vorgänge",
+          "text": "Große Vorgänge laufen in gleichmäßigem Tempo, zeigen jeden Fehler, warten ab, wenn ChatGPT Anfragen begrenzt, und lassen sich nach dem Neuladen fortsetzen."
+        }
+      ]
+    },
+    "archive": {
+      "title": "Dein Archiv, endlich aufgeräumt",
+      "lede": "ChatGPT versteckt archivierte Chats in einem Einstellungsdialog. Chat Cleanup gibt ihnen einen eigenen Tab – mit denselben Werkzeugen wie für deinen Verlauf.",
+      "points": [
+        "Sieh deine archivierten Chats in einer Liste, auch die aus Projekten. Liefert ChatGPT nur einen Teil der Liste, weist das Panel dich darauf hin.",
+        "Durchsuche und filtere das Archiv nach Titel, Datum oder Projekt.",
+        "Hol mehrere Chats in einem Vorgang aus dem Archiv zurück in deinen Verlauf.",
+        "Lösche archivierte Chats, die du nicht mehr brauchst – nach einer eigenen Warnung."
+      ],
+      "more": "Mehr zum Archiv-Tab",
+      "alt": "Der Archiv-Tab in Chat Cleanup mit zehn archivierten Chats, davon drei ausgewählt, und den Schaltflächen „3 aus Archiv holen“ und „3 löschen“."
+    },
+    "how": {
+      "title": "Mehrere ChatGPT-Chats auf einmal löschen oder archivieren",
+      "lede": "Drei Schritte – und nichts ändert sich, bevor du bestätigst.",
+      "steps": [
+        {
+          "title": "Chat Cleanup in ChatGPT öffnen",
+          "text": "Klicke in der Ecke von chatgpt.com auf „Chats verwalten“. Das Panel öffnet sich neben deinen Unterhaltungen und folgt dem hellen oder dunklen Design von ChatGPT.",
+          "alt": "Das Chat-Cleanup-Panel mit 22 Unterhaltungen, den Tabs Chats und Archiv, einer Suche sowie markierten angehefteten und geschützten Chats."
+        },
+        {
+          "title": "Unterhaltungen finden und auswählen",
+          "text": "Suche, filtere nach letzter Aktivität oder Projekt und wähle Chats einzeln, per Umschalt-Klick oder alle auf einmal aus. Filter wählen nie von selbst etwas aus.",
+          "alt": "Chats gefiltert nach letzter Aktivität vor mehr als 180 Tagen: 10 von 22 angezeigt."
+        },
+        {
+          "title": "Prüfen, dann handeln",
+          "text": "Archivieren, aus dem Archiv holen oder löschen. Die Bestätigung zeigt, wie viele Chats betroffen sind, und listet sie auf; für das Löschen gibt es eine eigene Warnung. Verfolge den Fortschritt Chat für Chat.",
+          "alt": "Eine Bestätigung, 17 Unterhaltungen endgültig zu löschen, mit dem Hinweis, dass gelöschte Chats nicht wiederhergestellt werden können, und der Liste ihrer Titel."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Datenschutz von Grund auf. Umsichtig bei jedem Schritt.",
+      "lede": "Chat Cleanup läuft nur auf chatgpt.com und sendet Anfragen nur an ChatGPT – über deine angemeldete Sitzung. Deine Unterhaltungen werden weder an den Entwickler noch an Dritte gesendet.",
+      "privacyHeading": "Privatsphäre",
+      "privacyPoints": [
+        "Kein Chat-Cleanup-Konto, kein Backend des Entwicklers, keine Cloud-Synchronisierung.",
+        "Keine Analyse, keine Tracker und keine Werbung in der Erweiterung.",
+        "Lokal in Chrome werden nur eigene Daten gespeichert: Einstellungen, IDs geschützter Chats und unvollständige Vorgänge (Chat-IDs und Titel).",
+        "Zum Überprüfen eines Ergebnisses kann Chat Cleanup die Nachrichten eines Chats von ChatGPT laden. Sie werden weder analysiert, gespeichert noch an den Entwickler gesendet."
+      ],
+      "safetyHeading": "Sicherheit",
+      "safetyPoints": [
+        "Nichts wird archiviert oder gelöscht, bevor du den genauen Vorgang bestätigst.",
+        "Angeheftete, Projekt- und geschützte Chats werden von der Massenauswahl übersprungen. Von Hand kannst du sie trotzdem auswählen.",
+        "Unterbrochene Vorgänge werden in deinem Browser gespeichert, damit du sie fortsetzen kannst. Verwirfst du den gespeicherten Eintrag, werden keine Chats gelöscht und nichts rückgängig gemacht."
+      ],
+      "link": "Datenschutzerklärung lesen"
+    },
+    "faq": {
+      "title": "Häufige Fragen",
+      "items": [
+        {
+          "q": "Wie lösche ich mehrere ChatGPT-Chats auf einmal?",
+          "a": [
+            "Installiere Chat Cleanup, öffne chatgpt.com und klicke auf „Chats verwalten“. Hake die gewünschten Chats an – einzeln, als Bereich per Umschalt-Klick oder alles, was ein Filter anzeigt – und wähle dann „Löschen“. Prüfe Anzahl und Liste in der Bestätigung und bestätige.",
+            "Gelöschte Chats können nicht wiederhergestellt werden. Wenn du einen Chat vielleicht noch brauchst, archiviere ihn lieber."
+          ]
+        },
+        {
+          "q": "Kann ich mehrere ChatGPT-Chats gleichzeitig archivieren?",
+          "a": [
+            "Ja. Wähle die Chats aus und klicke auf „Archivieren“. Sie verschwinden aus der Seitenleiste, bleiben aber in deinem Konto, und du kannst sie später im Archiv-Tab wieder aus dem Archiv holen.",
+            "Nach dem Archivieren kann ChatGPT einige Minuten brauchen, bis die Seitenleiste aktualisiert ist."
+          ]
+        },
+        {
+          "q": "Wie finde ich alte ChatGPT-Chats?",
+          "a": [
+            "Suche nach dem Titel oder öffne die Filter und wähle einen Zeitraum der letzten Aktivität: älter als 30, 90 oder 180 Tage, älter als 1 Jahr oder einen eigenen Zeitraum. Du kannst auch nur ein Projekt oder nur Chats ohne Titel anzeigen."
+          ]
+        },
+        {
+          "q": "Wie verwalte ich archivierte Chats in ChatGPT?",
+          "a": [
+            "Wechsle zum Archiv-Tab. Er listet deine archivierten Chats auf, auch die aus Projekten, mit derselben Suche und denselben Filtern wie dein Verlauf. Dort kannst du Chats aus dem Archiv holen oder endgültig löschen. Liefert ChatGPT nur einen Teil der Liste, zeigt das Panel eine Warnung."
+          ]
+        },
+        {
+          "q": "Kann ich mehrere archivierte Chats auf einmal aus dem Archiv holen?",
+          "a": [
+            "Ja. Wähle im Archiv-Tab die Chats aus und klicke auf „Aus Archiv holen“. Nach deiner Bestätigung erscheinen sie wieder in deinem Verlauf. Die Seitenleiste von ChatGPT kann einige Minuten brauchen, bis sie dort auftauchen."
+          ]
+        },
+        {
+          "q": "Kann ich wichtige Chats schützen?",
+          "a": [
+            "Ja. Angeheftete Chats und Chats in Projekten werden von der Massenauswahl automatisch übersprungen, und du kannst jeden anderen Chat als geschützt markieren. „Alle auswählen“ und „Auswahl umkehren“ lassen geschützte Chats außen vor.",
+            "Der Schutz verhindert eine versehentliche Massenauswahl, sperrt einen Chat aber nicht. Du kannst einen geschützten Chat trotzdem von Hand auswählen – die Bestätigung weist dich dann darauf hin."
+          ]
+        },
+        {
+          "q": "Was ist der Unterschied zwischen Archivieren und Löschen?",
+          "a": [
+            "Archivieren nimmt einen Chat aus deinem Verlauf, ohne ihn zu löschen; du kannst ihn jederzeit wieder aus dem Archiv holen. Löschen ist endgültig und lässt sich nicht rückgängig machen."
+          ]
+        },
+        {
+          "q": "Kann man einen gelöschten ChatGPT-Chat wiederherstellen?",
+          "a": [
+            "Nein. Ein gelöschter Chat ist aus deinem Konto verschwunden, und Chat Cleanup kann ihn nicht zurückholen. Deshalb zeigt dir jeder Löschvorgang vorher die genaue Auswahl."
+          ]
+        },
+        {
+          "q": "Warum werden Chats nach dem Archivieren noch angezeigt?",
+          "a": [
+            "ChatGPT kann eine Archivierungsanfrage annehmen, bevor die Seitenleiste und die Archivliste aktualisiert sind. Warte ein paar Minuten, bevor du die Aktion wiederholst, und sieh dann noch einmal nach."
+          ]
+        },
+        {
+          "q": "Wie lösche ich alle meine ChatGPT-Chats?",
+          "a": [
+            "ChatGPT bietet unter Einstellungen → Datenkontrollen → Alle Chats löschen an, was alles entfernt und sich nicht rückgängig machen lässt. Nutze Chat Cleanup, wenn du eine Auswahl löschen und den Rest behalten möchtest."
+          ]
+        },
+        {
+          "q": "Ist Chat Cleanup kostenlos?",
+          "a": [
+            "Ja. Alle aktuellen Funktionen sind kostenlos, und wie viele Chats du löschen oder archivieren kannst, ist nicht durch eine Bezahlschranke begrenzt. ChatGPT kann sehr große Vorgänge verlangsamen; Chat Cleanup wartet dann und versucht es erneut oder pausiert, damit du später fortsetzen kannst.",
+            "Chat Cleanup ist eine unabhängige Erweiterung und steht in keiner Verbindung zu OpenAI."
+          ]
+        },
+        {
+          "q": "Speichert Chat Cleanup meine Unterhaltungen?",
+          "a": [
+            "Nein. Es liest Titel und Datumsangaben von ChatGPT, um deine Liste anzuzeigen. In deinem Browser speichert es nur eigene Daten: Einstellungen, die IDs der Chats, die du schützt, und – solange ein Vorgang unvollständig ist – die IDs und Titel der Chats darin. Nichts wird an den Entwickler gesendet."
+          ]
+        },
+        {
+          "q": "Welche Sprachen werden unterstützt?",
+          "a": [
+            "Das Panel ist auf Deutsch, Englisch, Japanisch, Koreanisch, traditionellem Chinesisch und Russisch verfügbar. Es folgt deiner Chrome-Sprache, und du kannst im Menü des Panels eine andere wählen."
+          ]
+        }
+      ]
+    },
+    "final": {
+      "title": "Deine Chats. Deine Kontrolle.",
+      "lede": "Gesammelt löschen und archivieren, ohne zusätzliches Konto. Nichts ändert sich, bevor du den Vorgang geprüft und bestätigt hast.",
+      "cta": "Zu Chrome hinzufügen"
+    },
+    "footer": {
+      "store": "Chrome Web Store",
+      "guides": "Anleitungen",
+      "news": "Neuigkeiten",
+      "privacy": "Datenschutzerklärung",
+      "support": "Support",
+      "disclaimer": "Chat Cleanup ist eine unabhängige Chrome-Erweiterung und steht in keiner Verbindung zu OpenAI; sie wird von OpenAI weder unterstützt noch gesponsert. ChatGPT ist eine Marke von OpenAI."
+    }
+  },
+  "store": {
+    "name": "ChatGPT-Chats gesammelt löschen & archivieren — Chat Cleanup",
+    "summary": "ChatGPT-Chats gratis gesammelt löschen & archivieren. Suchen, filtern, aus dem Archiv holen. Kein Zusatzkonto, keine Bezahlschranke.",
+    "description": "Chat Cleanup ergänzt chatgpt.com um ein Seitenpanel, in dem du viele Unterhaltungen auf einmal durchsuchen, filtern und auswählen, in einem Vorgang archivieren oder löschen, archivierte Chats aus dem Archiv holen und wichtige Chats schützen kannst.\n\nOHNE KÜNSTLICHE LIMITS\n• Alle aktuellen Funktionen sind kostenlos\n• Keine Bezahlschranke für die Anzahl der Chats, die du auswählst, archivierst oder löschst\n• Kein zusätzliches Konto\nChatGPT selbst kann sehr große Vorgänge verlangsamen. Chat Cleanup wartet dann und versucht es erneut oder pausiert, damit du später fortsetzen kannst.\n\nUNTERHALTUNGEN SCHNELL FINDEN\n• Chat-Titel durchsuchen\n• Nach letzter Aktivität filtern (älter als 30, 90 oder 180 Tage, älter als 1 Jahr) oder nach eigenem Zeitraum\n• Nur ein Projekt oder nur Chats ohne Titel anzeigen\n• Nach Aktivität oder Titel sortieren\n\nCHATS GESAMMELT VERWALTEN\n• Chats einzeln, als Bereich per Umschalt-Klick oder alle angezeigten auswählen\n• Viele Chats auf einmal archivieren – sie bleiben in deinem Konto\n• Viele Chats auf einmal löschen, nach einer gesonderten Warnung vor dem endgültigen Löschen\n• Fortschritt Chat für Chat verfolgen, jeden Fehler sehen, einen Vorgang jederzeit stoppen\n\nDEIN ARCHIV, AUFGERÄUMT\n• Deine archivierten Chats in einem eigenen Archiv-Tab sehen, auch Chats aus Projekten; liefert ChatGPT nur einen Teil der Liste, weist das Panel dich darauf hin\n• Das Archiv wie deinen Verlauf durchsuchen und filtern\n• Mehrere archivierte Chats auf einmal aus dem Archiv holen\n• Archivierte Chats, die du nicht mehr brauchst, endgültig löschen\n\nSCHUTZ UND SICHERHEIT\n• Nichts wird archiviert oder gelöscht, bevor du bestätigst\n• Die Bestätigung zeigt, wie viele Chats betroffen sind, und listet sie auf\n• Angeheftete Chats, Chats in Projekten und von dir geschützte Chats werden von „Alle auswählen“ und „Auswahl umkehren“ übersprungen. Von Hand kannst du sie trotzdem auswählen; die Bestätigung weist dich darauf hin.\n• Unterbrochene Vorgänge werden in deinem Browser gespeichert und lassen sich nach dem Neuladen fortsetzen\n\nPRIVATSPHÄRE\nChat Cleanup braucht kein eigenes Konto und hat kein Backend des Entwicklers, keine Analyse und keine Werbung. Es läuft nur auf chatgpt.com und kommuniziert ausschließlich mit ChatGPT – über deine bestehende angemeldete Sitzung. Um ein Ergebnis zu überprüfen, kann es Details eines ausgewählten Chats von ChatGPT laden; Nachrichteninhalte werden weder analysiert, gespeichert noch an den Entwickler gesendet. Einstellungen, IDs geschützter Chats und unvollständige Vorgänge (Chat-IDs und Titel) werden lokal in Chrome gespeichert.\n\nSO FUNKTIONIERT'S\n1. Öffne ChatGPT und klicke auf „Chats verwalten“.\n2. Wähle „Chats“ oder „Archiv“, dann suche, filtere und wähle aus.\n3. Prüfe den Vorgang und bestätige.\n4. Verfolge den Fortschritt.\n\nChat Cleanup funktioniert mit der ChatGPT-Website in Chrome und setzt ein angemeldetes ChatGPT-Konto voraus. Es ist eine unabhängige Erweiterung und steht in keiner Verbindung zu OpenAI; sie wird von OpenAI weder unterstützt noch empfohlen."
+  }
+}

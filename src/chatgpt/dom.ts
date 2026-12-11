@@ -40,6 +40,7 @@ export const domAdapter: ConversationAdapter = {
   name: 'dom',
   listVisibleConversations: async () => listDomConversations(),
   archive: async () => { throw new Error('DOM archive is unavailable: target cannot be verified'); },
+  unarchive: async () => { throw new Error('DOM unarchive is unavailable: target cannot be verified'); },
   remove: async () => { throw new Error('DOM delete is unavailable: target cannot be verified'); },
 };
 

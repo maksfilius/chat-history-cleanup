@@ -68,3 +68,29 @@ export function projectGroups(
     .map((p) => ({ id: p.id, name: p.name, ids: byProject.get(p.id) ?? [] }))
     .filter((g) => g.ids.length > 0);
 }
+
+export interface Inversion {
+  add: string[];
+  remove: string[];
+  /** Unselected protected rows that inverting did not pick up. */
+  skipped: number;
+}
+
+/**
+ * "Invert" within the rows the user can see: selected rows are deselected, unselected rows are
+ * selected — except protected ones, which a bulk gesture never picks up. Selected rows that are
+ * not shown are left alone.
+ */
+export function invertSelection(
+  shown: readonly Conversation[],
+  selected: ReadonlySet<string>,
+  protectedBy: ReadonlyMap<string, string>,
+): Inversion {
+  const out: Inversion = { add: [], remove: [], skipped: 0 };
+  for (const c of shown) {
+    if (selected.has(c.id)) out.remove.push(c.id);
+    else if (protectedBy.has(c.id)) out.skipped++;
+    else out.add.push(c.id);
+  }
+  return out;
+}

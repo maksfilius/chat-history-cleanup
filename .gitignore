@@ -17,3 +17,9 @@ PRO_FEATURES.md
 docs/product-spec.md
 PRE_RELEASE_AUDIT.md
 AUDIT_RESPONSE.md
+
+# intermediate panel captures for marketing renders
+marketing/.panels/
+
+# rendered site previews (test:site)
+marketing/.previews/

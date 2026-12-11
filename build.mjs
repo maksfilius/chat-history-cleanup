@@ -15,6 +15,7 @@ for (const [entry, outfile] of [
     entryPoints: [entry],
     bundle: true,
     format: 'iife',
+    loader: { '.svg': 'text' },
     target: 'chrome120',
     outfile,
     logLevel: 'info',
@@ -22,3 +23,4 @@ for (const [entry, outfile] of [
 }
 cpSync('public/manifest.json', 'dist/manifest.json');
 cpSync('public/icons', 'dist/icons', { recursive: true });
+cpSync('public/_locales', 'dist/_locales', { recursive: true });

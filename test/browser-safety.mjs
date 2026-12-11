@@ -244,11 +244,27 @@ try {
     throw error;
   }
   assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-row").length'), 2);
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-news').hidden`), true, 'no news on a first run');
+  await waitFor(`mem.newsSeen === '0.3.0'`);
   assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').textContent`),
     /partial list.*2 verified conversations.*cannot be selected/i);
-  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-chip').disabled`), false,
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-ftoggle').disabled`), false,
     'age filters must remain available for safely loaded rows');
   assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-t img").length'), 0, 'titles must be text');
+  // ChatGPT focuses its composer from a document-level key listener. Keystrokes typed into our
+  // search must reach the field and never that listener.
+  await evaluate(`globalThis.pageKeys = 0; document.addEventListener('keydown', () => pageKeys++, true)`, false);
+  const key = async (key, code, keyCode, text) => {
+    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode, ...(text ? { text } : {}) });
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode });
+  };
+  await click('.cc-q');
+  await key('S', 'KeyS', 83, 'S');
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-q').value`), 'S');
+  await key('Backspace', 'Backspace', 8);
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-q').value`), '');
+  assert.equal(await evaluate('pageKeys', false), 0, 'keystrokes in our search must not reach the page');
+  assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-row").length'), 2);
   // Execute in the PAGE world: isolated JS globals must not be visible, shared DOM still is.
   const pageResult = await evaluate(`(async () => {
     const root = document.getElementById('chat-cleanup-root').shadowRoot;
@@ -290,20 +306,20 @@ try {
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').checkVisibility()`), false);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').inert`), true);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-all').disabled`), true);
-    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-none').disabled`), true);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-lhd').inert`), true);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-stat').textContent`), '1 chat deleted');
     assert.equal(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-success .cc-check'))`), true);
     assert.equal(await evaluate(`testRoots.at(-1).activeElement?.className`), 'cc-back');
     // Exercise the selection guard directly: even a stale handler cannot select hidden chats.
-    await evaluate(`testRoots.at(-1).querySelector('.cc-all').onclick()`);
-    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sel').textContent`), '0 selected');
+    await evaluate(`testRoots.at(-1).querySelector('.cc-all').onchange()`);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-all').checked`), false);
     await snapshot('deletion-complete');
     await click('.cc-back');
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').checkVisibility()`), true);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').inert`), false);
     assert.equal(await evaluate(`testRoots.at(-1).querySelectorAll('.cc-row').length`), 1);
     assert.equal(await evaluate(`testRoots.at(-1).querySelectorAll('.cc-row input:checked').length`), 0);
-    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-none').disabled`), true);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-ft').hidden`), true, 'no action bar with nothing selected');
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-all').disabled`), false);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-note').hidden`), true);
     assert.equal(await evaluate(`testRoots.at(-1).activeElement?.className`), 'cc-all');
@@ -312,9 +328,16 @@ try {
     // A saved record we refuse to trust must not be resumed — and must not disable the panel
     // either. Refusing the record and refusing to work are different answers; a user cannot
     // reach chrome.storage, so an unusable record has to be dismissible from here.
-    await evaluate('mem.activeBatch = { version: 99 }');
+    await evaluate('mem.activeBatch = { version: 99 }; delete mem.newsSeen');
     await click('.cc-x');
     await click('.cc-open');
+    // A returning user (consent already given) sees the release line once, until dismissed.
+    await waitFor(`!testRoots.at(-1).querySelector('.cc-news').hidden`);
+    await click('.cc-news button');
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-news').hidden`), true);
+    await waitFor(`mem.newsSeen === '0.3.0'`);
+    // Opening loads asynchronously; wait for the notice instead of assuming one tick suffices.
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn').textContent.includes('could not be verified')`);
     assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').textContent`), /could not be verified/);
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').hidden`), false);
     // No resume was offered for it.
@@ -328,6 +351,7 @@ try {
     await click('.cc-warn button');
     assert.equal(await evaluate(`'activeBatch' in mem`), false, 'discard must actually clear storage');
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').hidden`), true);
+    await click('.cc-lmore');
     await click('.cc-none');
     console.log('PASS: malicious title, isolated globals, synthetic selection/confirmation rejection, trusted selection, cancel, exact count and target');
     console.log('PASS: a refused saved record is not resumed, does not disable the panel, and is dismissible');
@@ -338,6 +362,7 @@ try {
       await evaluate('writes = []; holdWrites = true; inventorySize = 4');
       await click('.cc-x');
       await click('.cc-open');
+      await waitFor(`testRoots.at(-1).querySelectorAll('.cc-row').length === 4`);
       await click('.cc-all');
       await click('.cc-ft button:last-child');
       await click('.cc-ok');
@@ -382,6 +407,9 @@ try {
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-result-kicker').textContent`), 'Cleanup needs attention');
     assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-result-copy').textContent`), /1 of 2 chats deleted. 1 failed/);
     assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-fail').textContent`), /Synthetic B — conversation no longer exists/);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-report').href`),
+      'mailto:chatcleanup.support@gmail.com?subject=Chat%20Cleanup', 'a failure offers the support email');
+    assert.equal(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-review'))`), false, 'no review prompt after a failure');
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').checkVisibility()`), false);
     await snapshot('partial-failure');
     await click('.cc-back');
@@ -437,6 +465,68 @@ try {
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sum').checkVisibility()`), false);
     await snapshot('cleanup-paused');
     console.log('PASS: partial failure and Stop show truthful reports; archive success, reduced motion and empty list work');
+
+    // Safeguards that live in the panel's batch code, pinned before that code moves.
+    const writesBefore = await evaluate('writes.length');
+    const noProgress = `!testRoots.at(-1).querySelector('.cc-prog')`;
+    // "Not now" keeps the unfinished batch; Discard forgets only the record and sends nothing.
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Resume')`);
+    await click('.cc-cancel');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('was kept')`);
+    assert.equal(await evaluate(`mem.activeBatch.ops.filter(op => op.state === 'queued').length`), 2,
+      'Not now keeps the saved batch');
+    const savedBatch = await evaluate('mem.activeBatch');
+    await click('.cc-warn button');
+    assert.equal(await evaluate(`'activeBatch' in mem`), false, 'Discard removes the record');
+    assert.equal(await evaluate('writes.length'), writesBefore, 'declining and discarding send nothing');
+    // A saved batch from another account is refused, never offered, and kept until discarded.
+    await evaluate(`mem.activeBatch = ${JSON.stringify({ ...savedBatch, accountId: 'other-account' })}`);
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('different ChatGPT account')`);
+    assert.equal(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-dlg'))`), false);
+    assert.equal(await evaluate(`mem.activeBatch.accountId`), 'other-account');
+    await click('.cc-warn button');
+    assert.equal(await evaluate(`'activeBatch' in mem`), false);
+    // Protection added (e.g. in another tab) between review and confirmation stops the batch.
+    const firstId = '00000000-0000-4000-8000-000000000001';
+    await waitFor(`testRoots.at(-1).querySelectorAll('.cc-row').length === 4`);
+    await click('.cc-row input');
+    await click('.cc-ft button:last-child');
+    await evaluate(`mem.protectedChats = ['${firstId}']`);
+    await click('.cc-ok');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('became protected')`);
+    assert.equal(await evaluate('writes.length'), writesBefore, 'a newly protected chat is never sent');
+    assert.equal(await evaluate(noProgress), true);
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-sel').textContent`), '0 selected');
+    await evaluate('mem.protectedChats = []');
+    // A cleanup running in another tab (live lease) blocks this one before any write.
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelectorAll('.cc-row').length === 4`);
+    await evaluate(`mem.batchLease = { owner: 'another-tab', renewedAt: Date.now() }`);
+    await click('.cc-row input');
+    await click('.cc-ft button:last-child');
+    await click('.cc-ok');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('Another ChatGPT tab')`);
+    assert.equal(await evaluate('writes.length'), writesBefore, 'a held lease prevents every write');
+    assert.equal(await evaluate(noProgress), true);
+    assert.equal(await evaluate(`'activeBatch' in mem`), false, 'and nothing is recorded as started');
+    await evaluate('delete mem.batchLease');
+    // Declining the data-access disclosure closes the panel without reading history.
+    await evaluate(`delete mem.privacyConsentVersion; globalThis.listCalls = 0;
+      { const real = fetch; fetch = (path, init) => {
+        if (String(path).includes('/conversations?')) listCalls++; return real(path, init); }; }`);
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Allow access')`);
+    await click('.cc-cancel');
+    await waitFor(`!testRoots.at(-1).querySelector('.cc-root')`);
+    assert.equal(await evaluate('listCalls'), 0, 'no history request without consent');
+    assert.equal(await evaluate(`'privacyConsentVersion' in mem`), false);
+    console.log('PASS: Not now keeps and Discard forgets a batch; other-account record refused; protection changed during review, a held lease and declined consent all prevent action');
   }
 } finally {
   clearTimeout(deadline);

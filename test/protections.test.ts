@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { olderThan, reviewSet, untitled } from '../src/cleanup/filters.ts';
-import { protectionFor, protectionSummary } from '../src/cleanup/protections.ts';
+import { protectionCounts, protectionFor } from '../src/cleanup/protections.ts';
 import type { Conversation } from '../src/types/conversation.ts';
 
 const NOW = Date.parse('2026-09-03T12:00:00Z');
@@ -18,14 +18,14 @@ const none = new Set<string>();
 
 test('each protection source is recognised', () => {
   assert.equal(protectionFor(chat('a'), none), null);
-  assert.equal(protectionFor(chat('b', { projectId: 'g-p-123' }), none), 'in a project');
+  assert.equal(protectionFor(chat('b', { projectId: 'g-p-123' }), none), 'project');
   assert.equal(protectionFor(chat('c', { isPinned: true }), none), 'pinned');
-  assert.equal(protectionFor(chat('d'), new Set(['d'])), 'set by you');
+  assert.equal(protectionFor(chat('d'), new Set(['d'])), 'manual');
 });
 
 test('a conversation without API metadata is protected, not assumed safe', () => {
   // The DOM adapter cannot see project or pin state, so it must never look clean.
-  assert.equal(protectionFor(chat('x', { source: 'dom' }), none), 'metadata unavailable');
+  assert.equal(protectionFor(chat('x', { source: 'dom' }), none), 'unverified');
 });
 
 test('a project chat is not protected by a plain custom-GPT gizmo', () => {
@@ -50,10 +50,10 @@ test('protection always wins over cleanup rules', () => {
   assert.deepEqual(
     [...prot.entries()].sort(),
     [
-      ['dom-sourced', 'metadata unavailable'],
-      ['manual', 'set by you'],
+      ['dom-sourced', 'unverified'],
+      ['manual', 'manual'],
       ['pinned', 'pinned'],
-      ['project', 'in a project'],
+      ['project', 'project'],
     ].sort(),
   );
 });
@@ -65,7 +65,7 @@ test('manual protection overrides everything, including a chat the rules love', 
 
   const after = reviewSet(convs, [olderThan(30)], new Set(['doomed']), NOW);
   assert.equal(after.suggested.has('doomed'), false);
-  assert.equal(after.protected.get('doomed'), 'set by you');
+  assert.equal(after.protected.get('doomed'), 'manual');
 });
 
 test('with no rules active nothing is suggested, but protections are still reported', () => {
@@ -75,17 +75,17 @@ test('with no rules active nothing is suggested, but protections are still repor
   assert.equal(r.protected.size, 1);
 });
 
-test('protectionSummary describes a hand-picked override', () => {
+test('protectionCounts names a hand-picked override', () => {
   // Shown in the confirm dialog so an override is never silent.
   const prot = new Map([
-    ['a', 'in a project'],
-    ['b', 'in a project'],
+    ['a', 'project'],
+    ['b', 'project'],
     ['c', 'pinned'],
-    ['d', 'set by you'],
-  ]);
-  assert.equal(protectionSummary(['a', 'b', 'c'], prot), '2 in a project, 1 pinned');
-  assert.equal(protectionSummary(['d'], prot), '1 set by you');
+    ['d', 'manual'],
+  ] as const);
+  assert.deepEqual(protectionCounts(['a', 'b', 'c'], prot), [['project', 2], ['pinned', 1]]);
+  assert.deepEqual(protectionCounts(['d'], prot), [['manual', 1]]);
   // Nothing protected in the selection -> nothing to warn about.
-  assert.equal(protectionSummary(['x', 'y'], prot), '');
-  assert.equal(protectionSummary([], prot), '');
+  assert.deepEqual(protectionCounts(['x', 'y'], prot), []);
+  assert.deepEqual(protectionCounts([], prot), []);
 });

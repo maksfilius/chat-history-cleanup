@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { projectGroups, selectAll, selectRange } from '../src/cleanup/selection.ts';
+import { projectGroups, selectAll, selectRange, invertSelection } from '../src/cleanup/selection.ts';
 import type { Conversation } from '../src/types/conversation.ts';
 
 const chat = (id: string, projectId: string | null = null): Conversation => ({
@@ -12,7 +12,7 @@ const chat = (id: string, projectId: string | null = null): Conversation => ({
 const convs = [chat('a'), chat('b'), chat('c'), chat('d'), chat('e')];
 const prot = new Map([
   ['b', 'pinned'],
-  ['d', 'in a project'],
+  ['d', 'project'],
 ]);
 
 test('select all takes every unprotected conversation and reports what it skipped', () => {
@@ -63,7 +63,7 @@ test('a shift-range spans what is rendered, not the whole inventory', () => {
   // With folders collapsed, render order and inventory order differ. A range computed over the
   // inventory would sweep up rows the user cannot see — the opposite of predictable.
   const rendered = [chat('loose-1'), chat('loose-2'), chat('p1', 'g-p-1')];
-  const r = selectRange(rendered, 0, 2, new Map([['p1', 'in a project']]));
+  const r = selectRange(rendered, 0, 2, new Map([['p1', 'project']]));
   assert.deepEqual(r.ids, ['loose-1', 'loose-2'], 'only visible, unprotected rows');
   assert.equal(r.skipped, 1);
 });
@@ -78,4 +78,11 @@ test('project grouping keeps every conversation reachable exactly once', () => {
   const loose = convs.filter((c) => !grouped.includes(c.id)).map((c) => c.id);
   assert.deepEqual(loose, ['a'], 'chats outside a project stay in the main list');
   assert.deepEqual([...grouped].sort(), ['p1', 'p2', 'q1'], 'and each project chat appears once');
+});
+
+test('invert flips the shown rows, never adds a protected one, and keeps hidden selections', () => {
+  const shown = ['a', 'b', 'c', 'd'].map((id) => ({ id, title: id, source: 'api' as const }));
+  const selected = new Set(['a', 'hidden']);
+  const prot = new Map([['b', 'pinned'], ['a', 'project']]);
+  assert.deepEqual(invertSelection(shown, selected, prot), { add: ['c', 'd'], remove: ['a'], skipped: 1 });
 });

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { apiAdapter, endpoints, forgetToken, mapApiItem, verify, ApiError } from '../src/chatgpt/api.ts';
 import { parseConversationHref } from '../src/chatgpt/selectors.ts';
 import { domAdapter } from '../src/chatgpt/dom.ts';
-import { protectionMap } from '../src/cleanup/protections.ts';
+import { PROTECTION_REASONS, protectionMap } from '../src/cleanup/protections.ts';
 import { loadProtected, setProtected } from '../src/storage/protectedChats.ts';
 import { projectGroups, selectAll } from '../src/cleanup/selection.ts';
 import { OperationQueue, type Operation } from '../src/queue/operationQueue.ts';
@@ -17,7 +17,7 @@ const b = chatId('B');
 const item = (id = a) => ({ id, title: '<img src=x onerror=alert(1)>' });
 const operation = (id = a): Operation => ({ ...item(id), kind: 'remove', state: 'queued', attempts: 0 });
 const adapter: ConversationAdapter = {
-  name: 'synthetic', listVisibleConversations: async () => [], archive: async () => {}, remove: async () => {},
+  name: 'synthetic', listVisibleConversations: async () => [], archive: async () => {}, unarchive: async () => {}, remove: async () => {},
 };
 const deps = { adapter, verify: async () => ({ state: 'deleted' as const }), sleep: async () => {} };
 
@@ -215,7 +215,7 @@ test('a batch record from an older version is refused without blocking startup',
   storageWith({ kind: 'remove', startedAt: Date.now(), ops: [liveOp] }); // no `version`
   const r = await loadRestorePoint();
   assert.equal(r.batch, null, 'an unversioned record is never resumed');
-  assert.match(r.invalid!, /Invalid or unsupported/, 'and the caller is told why');
+  assert.equal(r.invalid, 'invalid_record', 'and the caller is told why');
 });
 
 test('a corrupt record is refused the same way, never salvaged', async () => {
@@ -304,29 +304,26 @@ test('an ordinary account is not protected into uselessness', () => {
   const prot = protectionMap(items, new Set());
   assert.equal(prot.get(chatId(1)), undefined, 'an ordinary conversation is selectable');
   assert.equal(prot.get(chatId(2)), 'pinned');
-  assert.equal(prot.get(chatId(3)), 'in a project');
+  assert.equal(prot.get(chatId(3)), 'project');
   assert.deepEqual(selectAll(items, prot).ids, [chatId(1)]);
 
   // And a payload that genuinely omits the fields is still protected.
   const silent = mapApiItem({ id: chatId(4), title: 'x', create_time: null, update_time: null } as never);
-  assert.equal(protectionMap([silent], new Set()).get(chatId(4)), 'metadata unavailable');
+  assert.equal(protectionMap([silent], new Set()).get(chatId(4)), 'unverified');
 });
 
 test('every protection reason has a badge and an explanation', async () => {
   // A row that is skipped must always say why. An unlabelled reason would silently render as
   // a mystery badge, which is the opposite of the point.
-  const source = await readFile(new URL('../src/content/panel.ts', import.meta.url), 'utf8');
-  const reasons = ['in a project', 'pinned', 'set by you', 'metadata unavailable'];
-  for (const r of reasons) {
-    assert.ok(source.includes(`'${r}'`) || source.includes(`  ${r}:`), `${r} needs a badge`);
+  const messages = JSON.parse(await readFile(
+    new URL('../public/_locales/en/messages.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+  for (const r of PROTECTION_REASONS) {
+    for (const key of [`tag_${r}`, `why_${r}`, `override_${r}_one`, `override_${r}_other`]) {
+      assert.ok(messages[key], `${r} needs the message ${key}`);
+    }
   }
   // These are exactly the reasons protectionFor can return — keep the two lists in step.
   const prot = await readFile(new URL('../src/cleanup/protections.ts', import.meta.url), 'utf8');
-  for (const r of reasons) {
-    assert.ok(prot.includes(`'${r}'`), `${r} is no longer produced; drop its badge too`);
-  }
   const produced = [...prot.matchAll(/return '([a-z ]+)';/g)].map((m) => m[1]);
-  for (const r of produced) {
-    assert.ok(reasons.includes(r), `protectionFor returns "${r}" with no badge defined`);
-  }
+  assert.deepEqual(new Set(produced), new Set(PROTECTION_REASONS));
 });

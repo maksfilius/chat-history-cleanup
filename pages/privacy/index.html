@@ -20,7 +20,7 @@
       <header>
         <a class="brand" href="../"><img class="mark" src="../assets/logo.svg" alt="" width="30" height="30" /> Chat Cleanup</a>
         <h1>Privacy Policy</h1>
-        <p class="updated">Last updated: October 2, 2026</p>
+        <p class="updated">Last updated: December 5, 2026</p>
         <p class="summary">
           Chat Cleanup processes your ChatGPT history locally in your browser. It has no
           developer-operated backend, analytics, advertising, telemetry, or third-party reporting.
@@ -45,30 +45,31 @@
           <li>ChatGPT account/workspace ID and session authentication token;</li>
           <li>
             conversation IDs, titles, creation/update dates, archive and pinned status,
-            temporary-chat status when present, and Project membership;
+            temporary-chat status when present, and Project membership, for your history and,
+            when you open the Archive tab, for your archived chats;
           </li>
           <li>Project IDs and names;</li>
           <li>
             full conversation detail responses after you confirm a batch, solely to verify the
-            identity and final archive/deletion state of each selected conversation.
+            identity and final archive/unarchive/deletion state of each selected conversation.
           </li>
         </ul>
         <p>
           A detail response can contain message content. Chat Cleanup does not inspect message
           text for classification, index it, retain it, or send it to the developer. The
-          confirmation dialog repeats this disclosure before each archive/delete batch.
+          confirmation dialog repeats this disclosure before each archive/unarchive/delete batch.
         </p>
       </section>
 
       <section>
         <h2>How data is used and transmitted</h2>
         <p>
-          The data is used only to list cleanup candidates, apply protection rules, perform the
+          The data is used only to list your conversations and archived chats, apply protection rules, perform the
           actions you approve, verify their results, and recover an interrupted batch.
         </p>
         <p>
           Requests go only to <code>https://chatgpt.com</code> over HTTPS. They can include
-          conversation or Project IDs, the requested archive/delete flag, the ChatGPT account ID,
+          conversation or Project IDs, the requested archive/unarchive/delete flag, the ChatGPT account ID,
           session cookies, and a bearer token. Backend requests reject redirects. Requests made
           from the ChatGPT page may include its referrer according to the page’s browser policy.
           No ChatGPT data is transmitted to the extension developer or to another service.
@@ -85,6 +86,9 @@
           <li>the current privacy-disclosure consent version;</li>
           <li>conversation IDs you manually protect;</li>
           <li>temporary batch ownership information while a cleanup is running, to prevent overlapping batches;</li>
+          <li>a count of fully successful batches and whether you dismissed the one-time review request;</li>
+          <li>the release whose one-line “what’s new” note you have seen;</li>
+          <li>the panel language, if you picked one instead of Chrome’s;</li>
           <li>
             for an unfinished batch: schema version, ChatGPT account/workspace ID, action type,
             start time, and each selected conversation's ID, title, state, attempt count, and

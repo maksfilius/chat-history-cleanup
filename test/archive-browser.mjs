@@ -9,8 +9,9 @@ import { build } from 'esbuild';
 
 const id = '00000000-0000-4000-8000-000000000001';
 const { outputFiles } = await build({
-  stdin: { contents: `import { apiAdapterFor, listAll } from './src/chatgpt/api.ts';
-    globalThis.testApi = { archive: () => apiAdapterFor('reviewed-account').archive('${id}'), listAll };`,
+  stdin: { contents: `import { apiAdapterFor, listAll, listArchived } from './src/chatgpt/api.ts';
+    globalThis.testApi = { archive: () => apiAdapterFor('reviewed-account').archive('${id}'),
+      unarchive: () => apiAdapterFor('reviewed-account').unarchive('${id}'), listAll, listArchived };`,
     resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, write: false, format: 'iife', target: 'chrome120',
 });
@@ -42,12 +43,14 @@ async function serve(event) {
   else if (url.pathname === '/api/auth/session') result = { accessToken: 'test-token', account: { id: backendAccount } };
   else if (request.method === 'PATCH') {
     assert.equal(url.pathname, `/backend-api/conversation/${id}`);
-    assert.deepEqual(JSON.parse(request.postData), { is_archived: true });
+    const body = JSON.parse(request.postData);
+    assert.deepEqual(Object.keys(body), ['is_archived']);
+    assert.equal(typeof body.is_archived, 'boolean');
     const headers = new Headers(request.headers);
     assert.equal(headers.get('ChatGPT-Account-ID'), 'reviewed-account');
     assert.equal(headers.get('Authorization'), 'Bearer test-token');
     writes.push(request.url);
-    if (!malformed) backendArchived = true;
+    if (!malformed) backendArchived = body.is_archived;
     result = { success: !malformed };
   } else if (url.pathname === '/backend-api/conversations') {
     const archived = url.searchParams.get('is_archived') === 'true';
@@ -119,7 +122,16 @@ try {
     headers: { Authorization: 'Bearer test-token', 'ChatGPT-Account-ID': 'reviewed-account' }
   }).then(response => response.json()).then(body => body.items[0].id)`, false), id);
   assert.equal(writes.length, 1, 'reload does not replay a write');
+  assert.equal(await evaluate('testApi.listArchived().then(inventory => inventory.total)'), 1);
   console.log('PASS: MAIN archive changes backend state; fresh page lists it only in archive');
+  await evaluate('testApi.unarchive()');
+  assert.equal(writes.length, 2);
+  assert.equal(backendArchived, false);
+  await send('Page.navigate', { url: 'https://chatgpt.com/?reload=2' });
+  await isolate();
+  assert.equal(await evaluate('testApi.listAll().then(inventory => inventory.total)'), 1);
+  assert.equal(await evaluate('testApi.listArchived().then(inventory => inventory.total)'), 0);
+  console.log('PASS: MAIN unarchive returns the chat to the history; the archive list no longer has it');
   backendArchived = false; malformed = true;
   assert.equal(await evaluate(`testApi.archive().then(() => 'accepted', e => e.code)`), 'invalid_write_response');
   assert.equal(backendArchived, false);

@@ -17,7 +17,7 @@ const titles = [
   'Font search', 'Code fix', 'Weekend plans', 'Summary', 'Translation', 'Quick test',
   'Names', 'Debugging', 'New chat', 'Old idea', 'Sandbox',
 ];
-export const projects = [{ id: 'g-p-demo-writing', name: 'Writing' }];
+export let projects = [{ id: 'g-p-demo-writing', name: 'Writing' }];
 let conversations: DemoConversation[] = [];
 let activeRequests = 0;
 const delay = () => new Promise<void>((done) => setTimeout(done, 160));
@@ -33,6 +33,9 @@ export async function initialize() {
     archived: false,
     source: 'api',
   }));
+  // Marketing captures seed their own fictional Projects next to their own conversations.
+  const storedProjects = await readKey<typeof projects>('projects');
+  if (Array.isArray(storedProjects)) projects = storedProjects;
   const stored = await readKey<DemoConversation[]>('conversations');
   // Refresh fixture copy in existing demo tabs without resetting chats or saved batch state.
   const fixtureTitles = new Map(fixtures.map((chat) => [chat.id, chat.title]));
@@ -43,10 +46,28 @@ export async function initialize() {
   // The landing contains fictional local data, so the production first-run data disclosure
   // does not apply to this demo surface.
   await writeKey('privacyConsentVersion', 1);
+  // Visitors have no earlier version to compare with.
+  await writeKey('newsSeen', '0.3.0');
 }
 
 export const visibleConversations = (): Conversation[] =>
   conversations.filter((chat) => !chat.deleted && !chat.archived).map((chat) => ({ ...chat }));
+
+const inventoryOf = (list: Conversation[]): Inventory => ({
+  conversations: list,
+  total: list.length,
+  complete: true,
+  issues: [],
+  unreadProjects: [],
+  projects,
+  accountId: DEMO_ACCOUNT_ID,
+});
+
+export async function listArchived(onProgress?: (loaded: number) => void): Promise<Inventory> {
+  const archived = conversations.filter((chat) => !chat.deleted && chat.archived).map((chat) => ({ ...chat }));
+  onProgress?.(archived.length);
+  return inventoryOf(archived);
+}
 
 export async function listAll(onProgress?: (loaded: number) => void): Promise<Inventory> {
   const visible = visibleConversations();
@@ -66,15 +87,15 @@ export async function assertAccountContext(expectedAccountId: string) {
   if (expectedAccountId !== DEMO_ACCOUNT_ID) throw new ApiError(409, 'account_changed');
 }
 
-async function act(id: string, kind: 'archive' | 'remove') {
+async function act(id: string, kind: 'archive' | 'unarchive' | 'remove') {
   const chat = conversations.find((item) => item.id === id);
   if (!chat) throw new ApiError(404, 'conversation_not_found');
   if (chat.deleted) throw new ApiError(404, 'conversation_deleted');
   activeRequests++;
   try {
     await delay();
-    if (kind === 'archive') chat.archived = true;
-    else chat.deleted = true;
+    if (kind === 'remove') chat.deleted = true;
+    else chat.archived = kind === 'archive';
     await writeKey('conversations', conversations);
     // The fictional platform owns archive sidebar updates, as ChatGPT now does in production.
     if (kind === 'archive') removeRow(id);
@@ -85,6 +106,7 @@ export const apiAdapter: ConversationAdapter = {
   name: 'fictional-demo',
   listVisibleConversations: async () => visibleConversations(),
   archive: (id) => act(id, 'archive'),
+  unarchive: (id) => act(id, 'unarchive'),
   remove: (id) => act(id, 'remove'),
 };
 
