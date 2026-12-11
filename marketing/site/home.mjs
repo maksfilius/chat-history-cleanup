@@ -402,7 +402,8 @@ const CSS = `
       .privacy-link { margin-top: 34px; }
 
       /* faq */
-      .faq { border-top: 1px solid var(--line); max-width: 860px; }
+      #faq .wrap { width: min(900px, 100%); }
+      .faq { border-top: 1px solid var(--line); }
       .faq details { border-bottom: 1px solid var(--line); }
       .faq summary { cursor: pointer; list-style: none; padding: 20px 46px 20px 2px; font-weight: 620; position: relative; transition: color 0.2s; }
       .faq summary:hover { color: var(--lime); }
