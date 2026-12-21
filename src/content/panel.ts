@@ -29,7 +29,19 @@ import { CSS } from './styles.ts';
  *
  * Optional presentation-only styles let the landing highlight the real launch button.
  */
-export function createUi(extraStyles = ''): HTMLElement {
+/**
+ * A further action in the footer, between Archive and Delete. Read-only actions only: the
+ * destructive ones keep their own review and confirmation in batch.ts.
+ */
+export interface PanelAction {
+  label(count: number): string;
+  /** Why the action cannot run on this many selected chats, or '' when it can. */
+  blocked(count: number): string;
+  /** `ui.el` is the open panel; dialogs may be placed in it. */
+  run(chats: Conversation[], ui: { el: HTMLElement; note(text: string): void }): void | Promise<void>;
+}
+
+export function createUi(extraStyles = '', actions: readonly PanelAction[] = []): HTMLElement {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'closed' });
   // Content scripts share the DOM with page scripts. Programmatic clicks/change events must
@@ -143,12 +155,24 @@ export function createUi(extraStyles = ''): HTMLElement {
       const remove = document.createElement('button');
       remove.disabled = true;
       remove.textContent = t('delete');
-      const actions = document.createElement('div');
-      actions.className = 'cc-ft-btns';
-      actions.append(archive, remove);
-      ft.replaceChildren(info, actions);
+      extraButtons = actions.map((action) => {
+        const button = document.createElement('button');
+        button.disabled = true;
+        button.textContent = action.label(0);
+        button.onclick = () => {
+          if (!canSelect() || !inventory) return;
+          void action.run(inventory.conversations.filter((c) => selected.has(c.id)), { el, note: setNote });
+        };
+        return button;
+      });
+      const bar = document.createElement('div');
+      bar.className = 'cc-ft-btns';
+      bar.append(archive, ...extraButtons, remove);
+      ft.replaceChildren(info, bar);
       return [archive, remove];
     };
+    let extraButtons: HTMLButtonElement[] = [];
+    const disableExtra = () => { for (const b of extraButtons) b.disabled = true; };
 
     const list = el.querySelector('.cc-list') as HTMLElement;
     const summary = bar.el;
@@ -282,6 +306,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       ready = false;
       archiveBtn.disabled = true;
       deleteBtn.disabled = true;
+      disableExtra();
       allBox.disabled = true;
       warn.hidden = false;
       warn.textContent = t('storage_lost');
@@ -330,6 +355,12 @@ export function createUi(extraStyles = ''): HTMLElement {
       deleteBtn.disabled = blocked;
       archiveBtn.textContent = selected.size ? t(`${primaryKind()}_n`, { n: selected.size }) : t(primaryKind());
       deleteBtn.textContent = selected.size ? t('delete_n', { n: selected.size }) : t('delete');
+      extraButtons.forEach((button, i) => {
+        const why = actions[i]!.blocked(selected.size);
+        button.disabled = !canSelect() || Boolean(why);
+        button.title = why;
+        button.textContent = actions[i]!.label(selected.size);
+      });
 
       const convs = conversations();
       const filtered = isFiltered(filter);
@@ -611,6 +642,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         list.inert = true;
         archiveBtn.disabled = true;
         deleteBtn.disabled = true;
+        disableExtra();
       },
       reviewEnded: () => {
         list.inert = false;
@@ -750,6 +782,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       archiveBtn.textContent = t(primaryKind());
       archiveBtn.disabled = true;
       deleteBtn.disabled = true;
+      disableExtra();
       paintTabs();
       paintSummary();
       tabButtons.find((b) => b.dataset.section === next)?.focus({ preventScroll: true });

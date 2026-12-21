@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Export prototype</title>
+<link rel="stylesheet" href="page.css">
+<div id="app">
+  <aside>
+    <h2>Chats</h2>
+    <p><label>Open a ChatGPT export (.zip or conversations.json)<br><input type="file" id="file" accept=".zip,.json"></label></p>
+    <p id="import-status" role="status">Showing test chats. A chosen file is read on this computer and is not uploaded.</p>
+    <p><label>Search titles <input type="search" id="search"></label></p>
+    <div id="chats"></div>
+    <p><button id="bulk" disabled>Export selected</button></p>
+    <details><summary>Test controls</summary>
+      <p id="plan-label"></p>
+      <button id="pro">Mock Pro: on/off</button>
+      <button id="reset">Reset free exports</button>
+      <button id="edit">Change the open chat</button>
+      <button id="break">Fail the 3rd chat once</button>
+      <button id="print">Print preview (candidate A)</button>
+    </details>
+  </aside>
+  <main>
+    <header>
+      <h2 id="chat-title">Open a chat</h2>
+      <button id="quick" disabled>Export chat</button>
+      <button id="customize" disabled aria-expanded="false">Choose messages</button>
+    </header>
+    <p id="chat-notes"></p>
+    <p id="branch" hidden><label>This chat has several versions. Export the one ending with <select id="leaf"></select></label></p>
+    <div id="picker" hidden>
+      <button data-pick="all">All</button> <button data-pick="none">Clear</button> <button data-pick="ai">AI only</button>
+      <label>From <select id="from"></select></label> <label>to <select id="to"></select></label> <button data-pick="range">Select range</button>
+      <button id="export-picked">Export selected messages</button>
+    </div>
+    <div id="messages"></div>
+  </main>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <h2 id="dialog-title">Export</h2>
+  <p id="scope"></p>
+  <fieldset><legend>Format</legend>
+    <label><input type="radio" name="format" value="pdf" checked> PDF</label>
+    <label><input type="radio" name="format" value="md"> Markdown</label>
+    <label><input type="radio" name="format" value="json"> JSON</label>
+    <label><input type="radio" name="format" value="txt"> Text</label>
+  </fieldset>
+  <fieldset id="options"><legend>Document</legend>
+    <label>Page <select id="size"><option>A4</option><option value="LETTER">Letter</option></select></label>
+    <label>Font size <select id="font"><option>10</option><option selected>11</option><option>12</option><option>13</option><option>14</option></select></label>
+    <label><input type="checkbox" id="title" checked> Title</label>
+    <label><input type="checkbox" id="date" checked> Date</label>
+    <label><input type="checkbox" id="pages" checked> Page numbers</label>
+  </fieldset>
+  <p id="trial"></p>
+  <p>Files are made on this computer. Nothing is uploaded.</p>
+  <p id="preview-label">Content preview. Pages may break differently.</p>
+  <div id="preview" tabindex="0" role="region" aria-labelledby="preview-label"></div>
+  <p id="status" role="status"></p>
+  <p>
+    <button id="start">Export</button>
+    <button id="cancel" hidden>Cancel export</button>
+    <button id="retry" hidden>Retry failed</button>
+    <button id="save-partial" hidden>Save the finished ones</button>
+    <button id="close">Close</button>
+  </p>
+</dialog>
+<div id="print-root"></div>
+<script src="page.js"></script>
+</html>

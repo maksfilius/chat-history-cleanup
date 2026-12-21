@@ -23,3 +23,8 @@ marketing/.panels/
 
 # rendered site previews (test:site)
 marketing/.previews/
+
+# export spike: downloaded fonts, built harness and generated documents
+spike/export/fonts/
+spike/export/dist/
+spike/export/out/

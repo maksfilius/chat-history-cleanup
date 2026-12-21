@@ -20,6 +20,30 @@ export const selectors = {
   rowMenuButton: '[data-testid$="-options"], button[aria-haspopup="menu"]',
   /** Menu items are matched by text at call time, not by class. */
   menuItem: '[role="menuitem"]',
+  // --- the open conversation (export reads these only after the user asks for it) ---
+  // Two layouts are read. Before 2026-12: one element per message with the role as an attribute.
+  // Since then (seen 2026-12-18): a user bubble and an assistant response per turn, in
+  // virtualized turns whose content is removed when far off screen.
+  /** A user's message. */
+  userMessage: '[data-user-message-bubble], [data-message-author-role="user"]',
+  /** An assistant's reply. */
+  assistantMessage: '[data-chatgpt-assistant-response], [data-message-author-role="assistant"]',
+  /** Carries the message id inside a reply, in the newer layout. */
+  messageId: '[data-chatgpt-selection-message-id]',
+  /** Carries the user message id around the bubble, in the newer layout (space-separated list). */
+  messageIds: '[data-chatgpt-search-message-ids]',
+  /** Rendered assistant markdown. */
+  assistantText: '.markdown, [data-markdown-text-style="assistant-message"]',
+  /** A user's message as typed: plain text with its line breaks. */
+  userText: '.whitespace-pre-wrap',
+  /** One question-and-answer turn; empty while virtualized away. */
+  virtualTurn: '[data-virtualized-turn]',
+  /** The scrolling transcript. */
+  threadScroller: '[data-mcp-app-scroll-host], .thread-scroll-container',
+  /** What ChatGPT itself leaves out when a reply is copied: buttons, separators, action bars. */
+  notCopied: '[data-markdown-copy="exclude"], [inert]',
+  /** Present while a reply is being written (stop button; older class on the reply). */
+  streaming: '[data-testid="stop-button"], .result-streaming',
 } as const;
 
 /**

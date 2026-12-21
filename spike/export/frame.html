@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Export</title>
+<body>
+<div class="cc-root" role="dialog" aria-labelledby="x-title">
+  <div class="cc-hd"><b id="x-title">Export</b><button type="button" class="cc-x" id="x-close" title="Close" aria-label="Close"></button></div>
+  <div class="cc-warn" id="x-warn" hidden></div>
+  <div class="x-body">
+    <p class="x-chat"><b id="x-chat"></b><span id="x-count"></span></p>
+    <fieldset class="cc-fset" id="x-scope"><legend>Messages</legend>
+      <label class="cc-radio"><input type="radio" name="scope" value="all" checked><span>Whole chat</span><b class="cc-n" id="n-all"></b></label>
+      <label class="cc-radio"><input type="radio" name="scope" value="ai"><span>AI responses only</span><b class="cc-n" id="n-ai"></b></label>
+      <label class="cc-radio"><input type="radio" name="scope" value="range"><span>A range of messages</span></label>
+      <div class="cc-range" id="x-range" hidden>
+        <label>From <select id="x-from"></select></label><label>to <select id="x-to"></select></label>
+      </div>
+      <label class="cc-radio"><input type="radio" name="scope" value="pick"><span>Choose messages</span></label>
+      <div id="x-pick" hidden>
+        <div class="x-row"><button type="button" class="cc-btn" id="x-all">Select all</button><button type="button" class="cc-btn" id="x-none">Clear selection</button></div>
+        <div class="x-msgs" id="x-msgs"></div>
+      </div>
+    </fieldset>
+    <fieldset class="cc-fset"><legend>Format</legend>
+      <div class="x-formats">
+        <label><input type="radio" name="format" value="pdf" checked><span>PDF</span></label>
+        <label><input type="radio" name="format" value="md"><span>Markdown</span></label>
+        <label><input type="radio" name="format" value="txt"><span>Text</span></label>
+        <label><input type="radio" name="format" value="json"><span>JSON</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="cc-fset" id="x-doc"><legend>Document</legend>
+      <div class="x-row">
+        <label class="x-sel">Page <select id="x-size"><option>A4</option><option value="LETTER">Letter</option></select></label>
+        <label class="x-sel">Font size <select id="x-font"><option>10</option><option selected>11</option><option>12</option><option>13</option><option>14</option></select></label>
+      </div>
+      <label class="cc-fcheck"><input type="checkbox" id="x-title-on" checked><span>Title</span></label>
+      <label class="cc-fcheck"><input type="checkbox" id="x-date-on" checked><span>Date, when ChatGPT shows one</span></label>
+      <label class="cc-fcheck" id="x-pages-row"><input type="checkbox" id="x-pages" checked><span>Page numbers</span></label>
+    </fieldset>
+    <details class="x-preview"><summary>Preview</summary>
+      <p class="x-muted">Pages may break differently in the file.</p>
+      <div id="x-preview" tabindex="0" role="region" aria-label="Preview"></div>
+    </details>
+    <details class="x-dev"><summary>Test controls (dev build)</summary>
+      <p id="x-plan"></p>
+      <p class="x-muted" id="x-read"></p>
+      <div class="x-row"><button type="button" class="cc-btn" id="x-pro">Switch plan</button><button type="button" class="cc-btn" id="x-reset">Reset free PDFs</button></div>
+    </details>
+  </div>
+  <div class="cc-ft">
+    <div class="cc-ft-info"><span class="cc-sel" id="x-selected"></span><span class="cc-note" id="x-trial"></span><span class="cc-note" id="x-status" role="status"></span></div>
+    <div class="cc-ft-btns"><button type="button" class="cc-primary" id="x-start">Export</button><button type="button" id="x-cancel" hidden>Cancel export</button><button type="button" id="x-reread" hidden>Read the chat again</button></div>
+    <p class="x-muted">The file is made on this computer. Nothing is uploaded. The chat itself is not changed.</p>
+  </div>
+</div>
+<script src="frame.js"></script>
+</html>

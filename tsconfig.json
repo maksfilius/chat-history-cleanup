@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
-  "include": ["src", "test", "landing"]
+  "include": ["src", "test", "landing", "spike"]
 }

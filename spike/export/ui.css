@@ -1,0 +1,12 @@
+#app, dialog { font: 14px/1.4 system-ui; }
+#app { display: grid; grid-template-columns: 340px 1fr; gap: 24px; }
+#app label, dialog label { margin-right: 10px; }
+#chats button { border: 0; background: none; padding: 4px; text-align: left; cursor: pointer; }
+#app header { display: flex; gap: 12px; align-items: center; }
+#chats { max-height: 60vh; overflow: auto; }
+#messages label { display: block; padding: 4px 0; border-bottom: 1px solid #ddd; }
+body:not(.picking) #messages input { display: none; }
+dialog { width: min(720px, 90vw); }
+#preview { height: 320px; overflow: auto; border: 1px solid #bbb; padding: 12px; }
+#print-root { display: none; }
+@media print { #app, dialog { display: none !important; } #print-root { display: block; } body { margin: 0; } }
