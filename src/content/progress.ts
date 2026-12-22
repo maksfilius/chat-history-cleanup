@@ -18,7 +18,7 @@ export function progressView(host: HTMLElement, kind: OpKind, total: number, onB
   const foot = host.querySelector('.cc-ft') as HTMLElement;
   const el = document.createElement('div');
   el.className = 'cc-prog';
-  el.innerHTML = `<h3 class="cc-stat" role="status" aria-live="polite" aria-atomic="true"></h3><div class="cc-bar"><i style="width:0"></i></div>
+  el.innerHTML = `<div class="cc-spin" aria-hidden="true"></div><h3 class="cc-stat" role="status" aria-live="polite" aria-atomic="true"></h3><div class="cc-bar"><i style="width:0"></i></div>
     <div class="cc-fail"></div>`;
   body.replaceChildren(el);
   foot.innerHTML = '<button class="cc-stop"></button>';

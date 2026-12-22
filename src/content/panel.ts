@@ -1,3 +1,5 @@
+import { selectors } from '../chatgpt/selectors.ts';
+import { openReviewPage } from '../review/reviewRequest.ts';
 import { asApiError, listAll, listArchived, type Inventory } from '../chatgpt/api.ts';
 import { AGE_PRESETS, olderThan, ruleCount, untitled } from '../cleanup/filters.ts';
 import { defaultFilter, isFiltered, SORT_KEYS, viewRows } from '../cleanup/view.ts';
@@ -78,6 +80,15 @@ export function createUi(extraStyles = ''): HTMLElement {
 
   const openBtn = root.querySelector('.cc-open') as HTMLButtonElement;
   openBtn.textContent = t('launcher');
+  // Same distance from the bottom as ChatGPT's message box, so the two sit on one line.
+  const alignLauncher = () => {
+    const box = document.querySelector(selectors.composer)?.getBoundingClientRect();
+    const gap = box && box.height ? innerHeight - box.bottom : -1;
+    openBtn.style.bottom = gap >= 8 && gap <= 120 ? `${Math.round(gap)}px` : '';
+  };
+  alignLauncher();
+  addEventListener('resize', alignLauncher);
+  setInterval(alignLauncher, 1500); // ponytail: polling; the composer moves without a resize event
   openBtn.onclick = () => open();
   // A language picked in the panel outlives the page; until it is read, Chrome's applies.
   void readKey<unknown>(LANGUAGE_KEY).then((value) => {
@@ -85,7 +96,15 @@ export function createUi(extraStyles = ''): HTMLElement {
     openBtn.textContent = t('launcher');
   });
 
+  // The toolbar icon asks for the panel: open it, or bring the open one forward. Never a second.
+  host.addEventListener('cc-open', () => {
+    const current = root.querySelector<HTMLElement>('.cc-root');
+    if (current) current.querySelector<HTMLElement>('.cc-x')?.focus({ preventScroll: true });
+    else open();
+  });
+
   function open() {
+    if (root.querySelector('.cc-root')) return;
     openBtn.style.display = 'none';
     const el = document.createElement('div');
     el.className = 'cc-root';
@@ -104,6 +123,7 @@ export function createUi(extraStyles = ''): HTMLElement {
     closeBtn.title = t('close');
     closeBtn.setAttribute('aria-label', t('close'));
     (el.querySelector('.cc-total') as HTMLElement).textContent = t('loading');
+    showSkeleton(el.querySelector('.cc-list') as HTMLElement);
     const sortSelect = el.querySelector('.cc-sort') as HTMLSelectElement;
     sortSelect.setAttribute('aria-label', t('filter_sort'));
     sortSelect.title = t('filter_sort');
@@ -530,6 +550,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       items: [
         { label: t('report_problem'), title: t('report_problem_aria'),
           run: () => { window.location.href = links.support; } },
+        { label: t('review_leave'), className: 'cc-leave-review', run: () => void openReviewPage() },
         { label: t('language_auto'), className: 'cc-lang-auto', section: t('language_heading'), checked: () => chosenLanguage() === null,
           disabled: busy, run: () => void chooseLanguage(null) },
         ...(Object.keys(LANGUAGES) as Language[]).map((code) => ({
@@ -714,17 +735,41 @@ export function createUi(extraStyles = ''): HTMLElement {
             ...inv.issues.map((issue) => t(`issue_${issue}`)),
             ...(inv.unreadProjects.length
               ? [t('partial_unread', { names: formatList(inv.unreadProjects) })] : []),
-            t('partial_retry'),
           ].join(' ');
+          warn.append(' ', retryButton());
         }
         refresh();
       } catch (err) {
         if (seq !== loadSeq) return;
         total.textContent = '';
+        list.replaceChildren();
         loadWarning = true;
         warn.hidden = false;
         warn.textContent = loadFailure(asApiError(err));
+        warn.append(' ', retryButton());
       }
+    }
+
+    /** Loads the list again in place: the honest next step after a failed or partial load. */
+    function retryButton() {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'cc-retry';
+      retry.textContent = t('load_retry');
+      retry.onclick = () => {
+        if (reportOpen || batch.reviewing || shared.inFlight) return;
+        warn.hidden = true;
+        warn.textContent = '';
+        loadWarning = false;
+        ready = false;
+        inventory = null;
+        visible = [];
+        showSkeleton(list);
+        total.textContent = t('loading');
+        paintSummary();
+        void loadSection(false);
+      };
+      return retry;
     }
 
     /** Another list: nothing selected carries over, and filters start fresh. */
@@ -745,7 +790,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       if (ready) ready = false;
       inventory = null;
       visible = [];
-      list.replaceChildren();
+      showSkeleton(list);
       total.textContent = t('loading');
       archiveBtn.textContent = t(primaryKind());
       archiveBtn.disabled = true;
@@ -762,12 +807,10 @@ export function createUi(extraStyles = ''): HTMLElement {
      * version. A first run has nothing to compare with, so it only records the release.
      */
     async function whatsNew(returning: boolean) {
+      if (!returning) await writeKey(TIP_KEY, 'open');
       const seen = await readKeyState<unknown>(NEWS_KEY);
-      if (!seen.ok || seen.value === NEWS_RELEASE) return;
-      if (!returning) {
-        await writeKey(NEWS_KEY, NEWS_RELEASE);
-        return;
-      }
+      if (seen.ok && seen.value !== NEWS_RELEASE && !returning) await writeKey(NEWS_KEY, NEWS_RELEASE);
+      if (!seen.ok || seen.value === NEWS_RELEASE || !returning) return firstTip();
       const news = el.querySelector('.cc-news') as HTMLElement;
       const dismiss = news.querySelector('button') as HTMLButtonElement;
       (news.querySelector('span') as HTMLElement).textContent = t('news_030');
@@ -775,6 +818,24 @@ export function createUi(extraStyles = ''): HTMLElement {
       dismiss.onclick = () => {
         news.hidden = true;
         void writeKey(NEWS_KEY, NEWS_RELEASE);
+      };
+      news.hidden = false;
+    }
+
+    /**
+     * For people new to Chat Cleanup: one closable line on how it works, in the same slot as the
+     * news, until they close it. It selects nothing and teaches nothing step by step.
+     */
+    async function firstTip() {
+      const tip = await readKeyState<unknown>(TIP_KEY);
+      if (!tip.ok || tip.value !== 'open') return;
+      const news = el.querySelector('.cc-news') as HTMLElement;
+      const dismiss = news.querySelector('button') as HTMLButtonElement;
+      (news.querySelector('span') as HTMLElement).textContent = t('tip_first');
+      dismiss.textContent = t('news_dismiss');
+      dismiss.onclick = () => {
+        news.hidden = true;
+        void writeKey(TIP_KEY, 'closed');
       };
       news.hidden = false;
     }
@@ -797,6 +858,8 @@ export function createUi(extraStyles = ''): HTMLElement {
 /** The release the "what's new" line announces; bump it only when there is news to tell. */
 const NEWS_RELEASE = '0.3.0';
 const NEWS_KEY = 'newsSeen';
+/** The first-run tip: 'open' until closed; never set for people who used an earlier version. */
+const TIP_KEY = 'firstTip';
 /** A language picked by hand ("en", "de", …); absent means "follow Chrome". */
 const LANGUAGE_KEY = 'language';
 
@@ -807,4 +870,19 @@ function emptyState(title: string, body: string): HTMLElement {
   heading.textContent = title;
   box.append(heading, body);
   return box;
+}
+
+/** Placeholder rows while the list loads: the shape of what is coming, not an empty box. */
+function showSkeleton(list: HTMLElement) {
+  const box = document.createElement('div');
+  box.className = 'cc-skel';
+  box.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 9; i++) {
+    const row = document.createElement('div');
+    row.className = 'cc-skel-row';
+    row.innerHTML = `<i></i><span><b style="width:${[72, 54, 63, 80, 47, 68, 58, 75, 50][i]}%"></b><b style="width:28%;height:7px"></b></span>`;
+    row.style.opacity = String(1 - i * 0.08);
+    box.append(row);
+  }
+  list.replaceChildren(box);
 }

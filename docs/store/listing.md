@@ -43,7 +43,9 @@ Productivity
 
 - **storage** — stores the disclosure-consent version, manually protected conversation IDs,
   unfinished queue state (conversation IDs and titles) and small interface preferences (panel
-  language, review prompt, last release announced) in the current Chrome profile.
+  language, review request state, first-run tip, last release announced) in the current Chrome profile.
+- **activeTab** — when the toolbar icon is clicked, reads that tab's address to open the panel
+  on chatgpt.com or show how to open ChatGPT. No script is injected into other websites.
 - **Access to chatgpt.com** — injects the panel and sends the user-approved list, archive,
   unarchive, delete, and verification requests to ChatGPT. No other website is accessed.
 

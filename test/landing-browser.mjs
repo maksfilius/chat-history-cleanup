@@ -223,7 +223,18 @@ try {
   assert.equal(await evaluate(`document.querySelector('#history-count').textContent`), '4');
   assert.equal(await ui(`root.querySelector('.cc-back').textContent`), 'Back to list');
   await screenshot('desktop-complete');
-  assert.equal(await ui(`Boolean(root.querySelector('.cc-review'))`), false, 'no review prompt after the first success');
+  // The review request comes after the first finished operation, inside the result, without a modal.
+  await waitUi(`root.querySelector('.cc-result .cc-review')`);
+  assert.equal(await ui(`root.querySelector('.cc-review strong').textContent`), 'Share your experience');
+  assert.equal(await ui(`root.querySelector('.cc-review span').textContent`), 'Your feedback helps us improve Chat Cleanup.');
+  assert.equal(await ui(`root.querySelector('.cc-review-leave').textContent`), 'Leave a review');
+  assert.equal(await ui(`root.querySelector('.cc-review-later').textContent`), 'Maybe later');
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-dlg'))`), false, 'no modal');
+  await click('.cc-review-later');
+  assert.equal(await ui(`Boolean(root.querySelector('.cc-review'))`), false, 'Maybe later closes it');
+  const shown = JSON.parse(await evaluate(`sessionStorage.getItem('chat-cleanup-demo-v2:reviewRequest')`));
+  assert.equal(shown.shows, 1);
+  assert.equal(shown.visited, false);
   assert.equal(await ui(`Boolean(root.querySelector('.cc-report'))`), false, 'a clean result needs no report link');
   await click('.cc-back');
   assert.equal(await ui(`root.querySelector('.cc-total').textContent`), '4 conversations');
@@ -252,8 +263,6 @@ try {
   const pausedCount = await evaluate(`document.querySelector('#history-count').textContent`);
   await new Promise(resolve => setTimeout(resolve, 200));
   assert.equal(await evaluate(`document.querySelector('#history-count').textContent`), pausedCount);
-  // "Replay" cleared the demo storage; stand in for one earlier successful batch.
-  await evaluate(`sessionStorage.setItem('chat-cleanup-demo-v2:feedback', JSON.stringify({ successes: 1, dismissed: false }))`);
   // Recovery goes through the same saved-state prompt after page reload.
   await cdp('Page.reload');
   await waitUi(`root.querySelector('.cc-open')`);
@@ -264,12 +273,13 @@ try {
   await screenshot('desktop-resume');
   await click('.cc-ok');
   await waitUi(`root.querySelector('.cc-back') && root.querySelector('.cc-stat').textContent === '26 archive requests accepted by ChatGPT'`);
+  // "Replay" cleared the demo storage, so this finished (resumed) batch asks again.
   await waitUi(`root.querySelector('.cc-review')`);
-  assert.equal(await ui(`root.querySelector('.cc-review a').href`),
-    'https://chromewebstore.google.com/detail/ldaeofnbfjlljghcfflkalndgfkdeahi/reviews');
-  await click('.cc-review button');
+  await evaluate(`window.opened = []; window.open = (...a) => { window.opened.push(a); return null; }`);
+  await click('.cc-review-leave');
+  assert.deepEqual(await evaluate(`window.opened`), [['https://chromewebstore.google.com/detail/ldaeofnbfjlljghcfflkalndgfkdeahi/reviews', '_blank', 'noopener,noreferrer']]);
   assert.equal(await ui(`Boolean(root.querySelector('.cc-review'))`), false);
-  assert.equal(await evaluate(`JSON.parse(sessionStorage.getItem('chat-cleanup-demo-v2:feedback')).dismissed`), true);
+  assert.equal(JSON.parse(await evaluate(`sessionStorage.getItem('chat-cleanup-demo-v2:reviewRequest')`)).visited, true);
   assert.equal(await evaluate(`document.querySelector('#history-count').textContent`), '4');
   // Archive tab: the archived chats, Unarchive as the primary action, nothing carried over.
   await click('.cc-back');

@@ -64,7 +64,13 @@ Chat Cleanup lets a user review and bulk-archive, bulk-unarchive or bulk-delete 
 `storage`:
 
 ```text
-Stores the disclosure-consent version, manually protected conversation IDs, unfinished queue state (conversation IDs and titles) and small interface preferences (chosen panel language, review prompt, last release announced) in the current Chrome profile, so a safe batch can be recovered after a reload.
+Stores the disclosure-consent version, manually protected conversation IDs, unfinished queue state (conversation IDs and titles) and small interface preferences (chosen panel language, review request state, first-run tip, last release announced) in the current Chrome profile, so a safe batch can be recovered after a reload.
+```
+
+`activeTab`:
+
+```text
+When the user clicks the toolbar icon, reads the address of that one tab to decide whether to open the Chat Cleanup panel there (chatgpt.com) or show how to open ChatGPT. No script is injected and no other website is read or changed.
 ```
 
 Host access / `https://chatgpt.com/*`:

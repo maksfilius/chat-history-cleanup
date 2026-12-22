@@ -9,13 +9,12 @@ import { OperationQueue, type OpKind, type Operation, type QueueDeps } from '../
 import { clearBatch, saveBatch } from '../queue/persistence.ts';
 import { readKeyState, writeKey } from '../storage/local.ts';
 import { loadProtected } from '../storage/protectedChats.ts';
+import { maybeAskForReview } from '../review/reviewRequest.ts';
 import { confirmDialog } from './dialog.ts';
-import { links } from './messages.ts';
 import type { progressView } from './progress.ts';
 
 export const CONSENT_KEY = 'privacyConsentVersion';
 const CONSENT_VERSION = 1;
-const FEEDBACK_KEY = 'feedback';
 
 type ProgressView = ReturnType<typeof progressView>;
 export type Picked = { id: string; title: string };
@@ -278,45 +277,11 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
       view.finish(queue.done, queue.failed, queue.haltedBy);
       queueView = null;
       ui.refreshSummary();
-      if (queue.done === queue.ops.length && !queue.haltedBy) void askForReview();
+      // A finished operation, whatever its outcome: the request is timed, never filtered by result.
+      const result = el.querySelector<HTMLElement>('.cc-result');
+      if (queue.pending === 0 && queue.done > 0 && result && ui.isReportOpen()) void maybeAskForReview(result);
     });
     if (!locked.acquired || leaseBusy) ui.warn(t('other_tab_running'));
-  }
-
-  /**
-   * After the second fully successful batch, one quiet line in the report asks for a Store
-   * review. Either answer ends it for good. Never after a failure, a halt or a refusal, and
-   * silent when storage is unavailable.
-   */
-  async function askForReview() {
-    const stored = await readKeyState<unknown>(FEEDBACK_KEY);
-    if (!stored.ok) return;
-    const prior = stored.value && typeof stored.value === 'object'
-      ? stored.value as { successes?: unknown; dismissed?: unknown } : {};
-    if (prior.dismissed === true) return;
-    const successes = (Number.isSafeInteger(prior.successes) ? prior.successes as number : 0) + 1;
-    if (!(await writeKey(FEEDBACK_KEY, { successes, dismissed: false }))) return;
-    const result = el.querySelector('.cc-result');
-    if (successes < 2 || !result || !ui.isReportOpen()) return;
-    const box = document.createElement('div');
-    box.className = 'cc-review';
-    const text = document.createElement('span');
-    text.textContent = t('review_prompt');
-    const rate = document.createElement('a');
-    rate.href = links.reviews;
-    rate.target = '_blank';
-    rate.rel = 'noopener noreferrer';
-    rate.textContent = t('review_rate');
-    const later = document.createElement('button');
-    later.textContent = t('not_now');
-    const done = () => {
-      box.remove();
-      void writeKey(FEEDBACK_KEY, { successes, dismissed: true });
-    };
-    rate.onclick = done;
-    later.onclick = done;
-    box.append(text, rate, later);
-    result.append(box);
   }
 
   function queueDeps(kind: OpKind, startedAt: number, accountId: string): QueueDeps {

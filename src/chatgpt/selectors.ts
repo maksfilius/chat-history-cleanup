@@ -20,6 +20,8 @@ export const selectors = {
   rowMenuButton: '[data-testid$="-options"], button[aria-haspopup="menu"]',
   /** Menu items are matched by text at call time, not by class. */
   menuItem: '[role="menuitem"]',
+  /** The message box at the bottom; the launcher lines up with it. Not found: a fixed offset. */
+  composer: 'form[data-type="unified-composer"], form:has(#prompt-textarea)',
 } as const;
 
 /**

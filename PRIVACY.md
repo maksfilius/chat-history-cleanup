@@ -1,6 +1,6 @@
 # Privacy Policy — Chat Cleanup
 
-Last updated: 2026-12-05
+Last updated: 2026-12-22
 
 ## Summary
 
@@ -45,7 +45,9 @@ The extension stores the following in `chrome.storage.local` for this Chrome pro
 - the current privacy-disclosure consent version;
 - conversation IDs you manually protect;
 - temporary batch ownership information while a cleanup is running, to prevent overlapping batches;
-- a count of fully successful batches and whether you dismissed the one-time review request;
+- for the review request: how many times it was shown (at most two), when it was last shown, and
+  whether you opened the Chrome Web Store review page from it (not whether you left a review);
+- whether you closed the first-run tip;
 - the release whose one-line "what's new" note you have seen;
 - the panel language, if you picked one instead of Chrome's;
 - for an unfinished batch: schema version, ChatGPT account/workspace ID, action type, start time,
@@ -67,6 +69,9 @@ different account.
 - `storage` stores consent, protected conversation IDs, and unfinished queue state locally.
 - Access to `https://chatgpt.com/*` lets the content script provide the cleanup UI and communicate
   with ChatGPT on the page where you invoke it.
+- `activeTab` lets the toolbar icon see the address of the tab you clicked it on, only at that
+  click, to open the panel on ChatGPT or explain how to open it elsewhere. It does not read or
+  change other websites.
 
 No other Chrome permissions are requested.
 

@@ -103,10 +103,13 @@ export function groupHeader(
   el.title = t(open ? 'group_collapse' : 'group_show_title', { name: g.name });
   el.onclick = onToggle;
 
-  // Drawn with a border rather than a glyph: ▸ renders as a near-invisible speck at this size,
-  // so the folder gave no sign of whether it was open.
+  // A project tile, the name over its count, and a chevron at the end that turns when it opens.
+  const ico = document.createElement('span');
+  ico.className = 'cc-grp-ico';
+  ico.innerHTML = icons.folder; // static icon markup
   const chev = document.createElement('span');
   chev.className = 'cc-grp-chev';
+  chev.innerHTML = icons.chevron; // static icon markup
 
   const name = document.createElement('span');
   name.className = 'cc-grp-name';
@@ -117,7 +120,10 @@ export function groupHeader(
   meta.textContent = tn('group_meta', g.ids.length) +
     (chosen ? ` · ${t('group_selected', { n: chosen })}` : '');
 
-  el.append(chev, name, meta);
+  const text = document.createElement('span');
+  text.className = 'cc-grp-txt';
+  text.append(name, meta);
+  el.append(ico, text);
 
   if (open) {
     // Only an opened folder offers to select its chats. On a closed one the button made the
@@ -139,5 +145,6 @@ export function groupHeader(
     hint.textContent = t('group_show');
     el.append(hint);
   }
+  el.append(chev);
   return el;
 }

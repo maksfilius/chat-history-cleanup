@@ -244,10 +244,16 @@ try {
     throw error;
   }
   assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-row").length'), 2);
-  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-news').hidden`), true, 'no news on a first run');
-  await waitFor(`mem.newsSeen === '0.3.0'`);
+  // A first run gets no release news, but the closable first-run tip in the same place.
+  await waitFor(`testRoots.at(-1).querySelector('.cc-news').hidden === false`);
+  assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-news span').textContent`), /^Tip: /, 'first-run tip, not news');
+  await waitFor(`mem.newsSeen === '0.3.0' && mem.firstTip === 'open'`);
   assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').textContent`),
-    /partial list.*2 verified conversations.*cannot be selected/i);
+    /partial list.*2 verified conversations.*cannot be selected.*Try again$/i);
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-warn .cc-retry').textContent`), 'Try again');
+  await click('.cc-news button');
+  assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-news').hidden`), true);
+  await waitFor(`mem.firstTip === 'closed'`);
   assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-ftoggle').disabled`), false,
     'age filters must remain available for safely loaded rows');
   assert.equal(await evaluate('testRoots.at(-1).querySelectorAll(".cc-t img").length'), 0, 'titles must be text');
@@ -386,6 +392,7 @@ try {
       assert.deepEqual(await evaluate('mem.activeBatch.ops.map(op => op.state)'), ['done', 'done', 'queued', 'queued']);
       await click('.cc-x');
       await click('.cc-open');
+      await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')`);
       assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-dlg h3').textContent`), /^Resume/);
       await click('.cc-ok');
       await waitFor('writes.length === 4');

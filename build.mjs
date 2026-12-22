@@ -10,6 +10,8 @@ mkdirSync('dist', { recursive: true });
 for (const [entry, outfile] of [
   ['src/content/index.ts', 'dist/content.js'],
   ['src/content/pageBridge.ts', 'dist/pageBridge.js'],
+  ['src/background/index.ts', 'dist/background.js'],
+  ['src/popup/index.ts', 'dist/popup.js'],
 ]) {
   await build({
     entryPoints: [entry],
@@ -22,5 +24,6 @@ for (const [entry, outfile] of [
   });
 }
 cpSync('public/manifest.json', 'dist/manifest.json');
+cpSync('public/popup.html', 'dist/popup.html');
 cpSync('public/icons', 'dist/icons', { recursive: true });
 cpSync('public/_locales', 'dist/_locales', { recursive: true });
