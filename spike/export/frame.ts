@@ -30,7 +30,10 @@ html,body{margin:0;height:100%;background:var(--cc-bg)}
 .cc-radio .cc-n{color:var(--cc-muted);font-weight:400}
 .x-row{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
 .x-sel{display:flex;align-items:center;gap:6px;color:var(--cc-muted);font-size:12px}
-select{height:30px;padding:0 7px;border-radius:7px;border:1px solid var(--cc-line-strong);background:var(--cc-surface);color:var(--cc-text);font:inherit}
+select{height:30px;padding:0 30px 0 10px;border-radius:7px;border:1px solid var(--cc-line-strong);color:var(--cc-text);font:inherit;
+  appearance:none;cursor:pointer;background:var(--cc-surface) no-repeat right 10px center/10px 6px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+select:hover{border-color:var(--cc-muted)}
 .x-formats{display:flex;gap:6px;flex-wrap:wrap}
 .x-formats label{position:relative}.x-formats input{position:absolute;opacity:0}
 .x-formats span{display:block;padding:6px 12px;border:1px solid var(--cc-line-strong);border-radius:999px;cursor:pointer}
