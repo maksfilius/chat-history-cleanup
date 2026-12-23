@@ -877,11 +877,13 @@ function showSkeleton(list: HTMLElement) {
   const box = document.createElement('div');
   box.className = 'cc-skel';
   box.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < 9; i++) {
+  // Shaped like real rows (box, title, age) and enough of them to fill a tall panel; the list
+  // clips the rest and fades it out, so it never scrolls.
+  const widths = [62, 44, 71, 53, 38, 66, 49, 57, 74, 41, 60, 35];
+  for (let i = 0; i < 30; i++) {
     const row = document.createElement('div');
     row.className = 'cc-skel-row';
-    row.innerHTML = `<i></i><span><b style="width:${[72, 54, 63, 80, 47, 68, 58, 75, 50][i]}%"></b><b style="width:28%;height:7px"></b></span>`;
-    row.style.opacity = String(1 - i * 0.08);
+    row.innerHTML = `<i></i><b style="width:${widths[i % widths.length]}%"></b><em></em>`;
     box.append(row);
   }
   list.replaceChildren(box);

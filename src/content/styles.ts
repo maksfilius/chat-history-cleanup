@@ -265,15 +265,16 @@ export const CSS = `
  .cc-success .cc-result-icon,.cc-success .cc-check{animation:none}
  .cc-bar>i,.cc-ft .cc-back,.cc-grp-chev,.cc-grp,.cc-btn,.cc-ft button{transition:none}
 }
-.cc-skel{padding:6px 0}
+.cc-skel{height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .cc-skel-row{display:flex;gap:10px;align-items:center;height:36px;padding:0 12px 0 14px}
 .cc-skel-row i{flex:none;width:14px;height:14px;border-radius:4px}
-.cc-skel-row b{display:block;height:10px;border-radius:5px}
-.cc-skel-row i,.cc-skel-row b{background:linear-gradient(90deg,var(--cc-line) 0%,var(--cc-line-strong) 50%,var(--cc-line) 100%);
- background-size:300% 100%;animation:cc-shimmer 1.4s ease-in-out infinite}
-.cc-skel-row span{flex:1;display:grid;gap:5px}
-@keyframes cc-shimmer{from{background-position:100% 0}to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.cc-skel-row i,.cc-skel-row b,.cc-spin{animation:none}}
+.cc-skel-row b{display:block;height:9px;border-radius:5px}
+.cc-skel-row em{width:26px;height:8px;border-radius:4px;margin-left:auto}
+.cc-skel-row i,.cc-skel-row b,.cc-skel-row em{background:linear-gradient(100deg,var(--cc-line) 40%,var(--cc-line-strong) 50%,var(--cc-line) 60%);
+ background-size:200% 100%;background-attachment:fixed;animation:cc-shimmer 1.6s linear infinite}
+.cc-list:has(.cc-skel){overflow:hidden}
+@keyframes cc-shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+@media(prefers-reduced-motion:reduce){.cc-skel-row i,.cc-skel-row b,.cc-skel-row em,.cc-spin{animation:none}}
 .cc-open{position:fixed;right:16px;bottom:16px;z-index:2147483646;display:flex;align-items:center;gap:8px;
  padding:10px 16px;border-radius:12px;border:1px solid var(--cc-accent);background:var(--cc-accent);
  color:var(--cc-accent-ink);cursor:pointer;font:600 13px system-ui,sans-serif;box-shadow:0 4px 20px #0006}

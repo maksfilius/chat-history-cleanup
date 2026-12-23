@@ -134,14 +134,27 @@ locale).
       remote code, developer server, or third-party request appears.
 - [ ] `chrome.storage.local` contains only these keys: `privacyConsentVersion`, `protectedChats`
       (IDs), `activeBatch` (schema, account ID, kind, start time, chat IDs, titles, per-chat state,
-      attempts, errors) while a batch is unfinished, `batchLease` while a queue runs, `feedback`
-      (review-prompt counter), `newsSeen` (last release announced) and `language` (only when a
-      language was chosen by hand). It never contains the bearer token or messages.
+      attempts, errors) while a batch is unfinished, `batchLease` while a queue runs,
+      `reviewRequest` (shows, last shown, Store page opened; an old `feedback` record is migrated
+      and removed), `newsSeen` (last release announced), `firstTip` (first-run tip closed) and
+      `language` (only when a language was chosen by hand). It never contains the bearer token or messages.
 - [ ] Full detail response message content is not logged, rendered, or persisted.
 - [ ] `unzip -Z1 chat-cleanup.zip` lists exactly manifest, `_locales/{de,en,ja,ko,ru,zh_TW}/messages.json`,
-      content bundle, MAIN pageBridge bundle, and four icons.
+      content bundle, MAIN pageBridge bundle, background worker, popup page and script, and four icons.
 - [ ] Screenshot assets use disposable titles and contain no account email, real message content,
       or other personal information.
+
+## Toolbar icon, first-run tip, review request (0.3.1)
+
+- [ ] Toolbar icon on chatgpt.com opens the panel; a second click adds no second panel.
+- [ ] Toolbar icon on another site offers "Open ChatGPT"; on a ChatGPT tab opened before
+      install/update it asks for one reload, and after it the icon opens the panel.
+- [ ] Launcher sits level with ChatGPT's message box.
+- [ ] Clean install: after consent the tip shows once; "Got it" hides it for good.
+- [ ] Update from 0.3.0 (with consent): no tip; review card after the next finished operation.
+- [ ] Review card after a finished archive/unarchive/delete only; "Maybe later" hides it;
+      "Leave a review" opens the Store reviews in a new tab; menu item does the same.
+- [ ] A failed or partial list load shows "Try again", which reloads the list in place.
 
 ## Sign-off record
 
