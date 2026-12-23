@@ -1,26 +1,31 @@
 # Chrome Web Store dashboard submission
 
-Use this checklist for version `0.3.0`. Keep these answers consistent with `listing.md` and
+Use this checklist for version `0.3.1`. Keep these answers consistent with `listing.md` and
 `PRIVACY.md`.
 
 ## 1. Package
 
 - Open the existing published item `ldaeofnbfjlljghcfflkalndgfkdeahi`. On Package, choose
   **Upload New Package** and upload `chat-cleanup.zip`. Do not create a second Store item.
-- Confirm name: `ChatGPT Bulk Delete & Archive — Chat Cleanup` (new in 0.3.0;
-  the item ID and URL stay the same, the URL slug may change and old links redirect).
-- Confirm version: `0.3.0`.
-- Confirm the package declares only `storage` and `https://chatgpt.com/*`.
+- Confirm name: `ChatGPT Bulk Delete & Archive — Chat Cleanup` (unchanged since 0.3.0).
+- Confirm version: `0.3.1`.
+- Confirm the package declares only `storage`, `activeTab` (new in 0.3.1, no install warning)
+  and `https://chatgpt.com/*`, plus the toolbar `action` popup and a `background` service worker.
+  Add the `activeTab` justification below on the Privacy practices tab before submitting.
 - The package contains `_locales` for en, de, ja, ko, ru and zh_TW; the dashboard then offers
   those languages for localized listings.
 
-Expected SHA-256:
+Expected SHA-256: fill in from `npm run package` of the final build (after the 0.3.1 localization
+pass and the last regression run); every rebuild with changed sources changes it.
 
 ```text
-23bf92f5558441f9a1a3561c622db05fc6a734533f2ee6577b776275769b9f53
+<final 0.3.1 SHA-256>
 ```
 
 ## 2. Store listing
+
+Unchanged in 0.3.1: keep the current name, descriptions and screenshots. The items below are
+the 0.3.0 setup, for reference.
 
 - Primary language: `English`.
 - Category: `Productivity`.
@@ -140,7 +145,7 @@ No test credentials are supplied. Paste:
 ```text
 Prerequisite: Sign in to https://chatgpt.com/ with a reviewer-owned ChatGPT account that has at least two disposable conversations. Chat Cleanup has no separate account, backend, payment, or credentials.
 
-1. Open https://chatgpt.com/ and click the Manage chats button in the lower-right corner.
+1. Open https://chatgpt.com/ and click the Manage chats button in the lower-right corner, or the Chat Cleanup toolbar icon. On another website the icon offers to open ChatGPT.
 2. Review the data-access disclosure and click Allow and continue.
 3. Select conversations manually or with the list checkbox; the filters panel narrows the list by age, date, Project or untitled chats.
 4. Click Archive, review the exact titles and count, and confirm. Progress and the completion report remain visible. The report attributes archive confirmation to ChatGPT; its sidebar and Archived chats list may update later. Wait for the lists to update before repeating the action.

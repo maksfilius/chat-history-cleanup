@@ -3,13 +3,13 @@ import { removeRow } from '../chatgpt/dom.ts';
 import { protectionCounts, type ProtectionReason } from '../cleanup/protections.ts';
 import { formatList, lang, t, tn } from '../i18n.ts';
 import {
-  acquireLease, HEARTBEAT_MS, releaseLease, renewLease, withExclusiveBatchLock,
+  acquireLease, currentHolder, HEARTBEAT_MS, releaseLease, renewLease, withExclusiveBatchLock,
 } from '../queue/lease.ts';
 import { OperationQueue, type OpKind, type Operation, type QueueDeps } from '../queue/operationQueue.ts';
-import { clearBatch, saveBatch } from '../queue/persistence.ts';
+import { clearBatch, loadRestorePoint, saveBatch } from '../queue/persistence.ts';
 import { readKeyState, writeKey } from '../storage/local.ts';
 import { loadProtected } from '../storage/protectedChats.ts';
-import { maybeAskForReview } from '../review/reviewRequest.ts';
+import { maybeAskForReview, reviewDue } from '../review/reviewRequest.ts';
 import { confirmDialog } from './dialog.ts';
 import type { progressView } from './progress.ts';
 
@@ -186,6 +186,17 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
 
   /** Review the exact list, re-check protection, then run. The only way a batch starts. */
   async function confirmAndRun(kind: OpKind, picked: Picked[]) {
+    // A new batch writes the one recovery record. While an unfinished batch is saved there, it
+    // must be resumed or discarded on purpose first, never silently replaced. (A record that can
+    // never be resumed, i.e. unreadable, is not held back this way; the panel reports it.)
+    const prior = await loadRestorePoint();
+    if (prior.batch?.ops.some((o) => o.state !== 'done' && o.state !== 'failed')) {
+      // Saved by a batch still running in another tab: say so, rather than "resume it here".
+      const holder = await currentHolder();
+      if (holder && holder !== shared.ownerId) ui.warn(t('other_tab_running'));
+      else ui.warn(t('batch_kept'), true);
+      return;
+    }
     const manualAtReview = new Set(ui.manual());
     const yes = await reviewConfirmation(kind !== 'remove'
       ? {
@@ -277,9 +288,11 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
       view.finish(queue.done, queue.failed, queue.haltedBy);
       queueView = null;
       ui.refreshSummary();
-      // A finished operation, whatever its outcome: the request is timed, never filtered by result.
+      // Only a finished operation that did something (partial success included); never a
+      // stopped one or one where every chat failed. Awaited inside the cross-tab lock, so two
+      // tabs cannot both read "not asked yet" and both ask.
       const result = el.querySelector<HTMLElement>('.cc-result');
-      if (queue.pending === 0 && queue.done > 0 && result && ui.isReportOpen()) void maybeAskForReview(result);
+      if (reviewDue(queue.done, queue.pending) && result && ui.isReportOpen()) await maybeAskForReview(result);
     });
     if (!locked.acquired || leaseBusy) ui.warn(t('other_tab_running'));
   }

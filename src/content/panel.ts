@@ -707,7 +707,13 @@ export function createUi(extraStyles = ''): HTMLElement {
     let loadWarning = false;
     /** Only the latest load may install its result: switching tabs quickly must not mix lists. */
     let loadSeq = 0;
-    async function loadSection(first: boolean) {
+    /**
+     * The saved batch is read with the first list that loads, not merely the first attempt: a
+     * failed first load followed by "Try again" or a tab switch must still offer it.
+     */
+    let restoreChecked = false;
+    async function loadSection() {
+      const checkRestore = !restoreChecked;
       const seq = ++loadSeq;
       const reading = section;
       try {
@@ -717,11 +723,12 @@ export function createUi(extraStyles = ''): HTMLElement {
           }),
           loadProtected(),
           // Settles either way: a record we refuse to trust must not brick the panel.
-          first ? loadRestorePoint() : Promise.resolve(null),
+          checkRestore ? loadRestorePoint() : Promise.resolve(null),
         ]);
         if (seq !== loadSeq || !el.isConnected) return;
         inventory = inv;
         manual = saved;
+        if (checkRestore) restoreChecked = true;
         bar.sync();
         ready = true;
         if (restored?.invalid) showRejectedBatch(restored.invalid);
@@ -767,7 +774,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         showSkeleton(list);
         total.textContent = t('loading');
         paintSummary();
-        void loadSection(false);
+        void loadSection();
       };
       return retry;
     }
@@ -798,7 +805,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       paintTabs();
       paintSummary();
       tabButtons.find((b) => b.dataset.section === next)?.focus({ preventScroll: true });
-      void loadSection(false);
+      void loadSection();
     }
     paintTabs();
 
@@ -848,7 +855,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       if (consent !== 'allowed') return;
       detachProtectionListener = onKeyChange('protectedChats', protectionChange);
       void whatsNew(returning);
-      await loadSection(true);
+      await loadSection();
     })();
   }
 

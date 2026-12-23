@@ -155,6 +155,14 @@ locale).
 - [ ] Review card after a finished archive/unarchive/delete only; "Maybe later" hides it;
       "Leave a review" opens the Store reviews in a new tab; menu item does the same.
 - [ ] A failed or partial list load shows "Try again", which reloads the list in place.
+- [ ] Saved unfinished batch + failed first load: "Try again" loads the list and then offers Resume.
+- [ ] With an unfinished batch kept ("Not now"), starting a new batch is refused with the kept
+      notice; the saved record is unchanged until Resume or Discard.
+- [ ] No review card after Stop, after a cancelled review, or when every chat failed; a partial
+      success (some done, some failed) may show it.
+- [ ] Two ChatGPT tabs: a finished operation in each shows the card at most once in total
+      within 14 days.
+- [ ] "Leave a review" from the menu before any card stops automatic cards for good.
 
 ## Sign-off record
 

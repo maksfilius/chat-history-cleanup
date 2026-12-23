@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fromLegacyFeedback, parseReviewState, REVIEW_INTERVAL_MS, shouldAskForReview } from '../src/review/reviewRequest.ts';
+import { fromLegacyFeedback, parseReviewState, REVIEW_INTERVAL_MS, reviewDue, shouldAskForReview } from '../src/review/reviewRequest.ts';
 import { popupState } from '../src/popup/decide.ts';
 
 const day = 24 * 60 * 60 * 1000;
@@ -43,4 +43,11 @@ test('never again once the review page was opened', () => {
 test('a damaged record is read safely', () => {
   assert.deepEqual(parseReviewState({ shows: -1, lastShownAt: 'x', visited: 'yes' }), { shows: 0, visited: false });
   assert.deepEqual(parseReviewState('nonsense'), { shows: 0, visited: false });
+});
+
+test('asks only after a finished operation that did something, partial success included', () => {
+  assert.equal(reviewDue(5, 0), true, 'all done');
+  assert.equal(reviewDue(3, 0), true, 'partial success: 3 done, the rest failed');
+  assert.equal(reviewDue(0, 0), false, 'every chat failed');
+  assert.equal(reviewDue(2, 3), false, 'stopped or interrupted: chats still pending');
 });

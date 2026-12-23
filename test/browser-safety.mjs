@@ -485,6 +485,16 @@ try {
     assert.equal(await evaluate(`mem.activeBatch.ops.filter(op => op.state === 'queued').length`), 2,
       'Not now keeps the saved batch');
     const savedBatch = await evaluate('mem.activeBatch');
+    // A kept batch is never silently replaced: a new batch is refused before any review.
+    await waitFor(`testRoots.at(-1).querySelectorAll('.cc-row input:not(:checked)').length > 0`);
+    await click('.cc-row input');
+    await click('.cc-ft button:last-child');
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    assert.equal(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-dlg'))`), false, 'no review over a kept batch');
+    assert.deepEqual(await evaluate('mem.activeBatch'), savedBatch, 'the kept batch is untouched');
+    assert.equal(await evaluate('writes.length'), writesBefore);
+    assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-warn').textContent`), /was kept/);
+    await click('.cc-row input:checked');
     await click('.cc-warn button');
     assert.equal(await evaluate(`'activeBatch' in mem`), false, 'Discard removes the record');
     assert.equal(await evaluate('writes.length'), writesBefore, 'declining and discarding send nothing');
@@ -522,6 +532,23 @@ try {
     assert.equal(await evaluate(noProgress), true);
     assert.equal(await evaluate(`'activeBatch' in mem`), false, 'and nothing is recorded as started');
     await evaluate('delete mem.batchLease');
+    // A saved batch survives a failed first load: "Try again" still offers to resume it.
+    await evaluate(`mem.activeBatch = ${JSON.stringify(savedBatch)}; globalThis.failLists = 1;
+      { const real = fetch; fetch = (path, init) => String(path).includes('/conversations?') && failLists-- > 0
+        ? Promise.resolve(new Response('{}', { status: 403 })) : real(path, init); }`);
+    await click('.cc-x');
+    await click('.cc-open');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn .cc-retry')`);
+    assert.equal(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-dlg'))`), false, 'nothing offered without a list');
+    assert.deepEqual(await evaluate('mem.activeBatch'), savedBatch);
+    await click('.cc-warn .cc-retry');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Resume')`);
+    await click('.cc-cancel');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('was kept')`);
+    assert.deepEqual(await evaluate('mem.activeBatch'), savedBatch, 'still kept after Try again and Not now');
+    await click('.cc-warn button');
+    assert.equal(await evaluate(`'activeBatch' in mem`), false);
+    assert.equal(await evaluate('writes.length'), writesBefore);
     // Declining the data-access disclosure closes the panel without reading history.
     await evaluate(`delete mem.privacyConsentVersion; globalThis.listCalls = 0;
       { const real = fetch; fetch = (path, init) => {
@@ -533,7 +560,7 @@ try {
     await waitFor(`!testRoots.at(-1).querySelector('.cc-root')`);
     assert.equal(await evaluate('listCalls'), 0, 'no history request without consent');
     assert.equal(await evaluate(`'privacyConsentVersion' in mem`), false);
-    console.log('PASS: Not now keeps and Discard forgets a batch; other-account record refused; protection changed during review, a held lease and declined consent all prevent action');
+    console.log('PASS: Not now keeps and Discard forgets a batch; a kept batch blocks a new one; Try again after a failed load still offers resume; other-account record refused; protection changed during review, a held lease and declined consent all prevent action');
   }
 } finally {
   clearTimeout(deadline);

@@ -27,6 +27,13 @@ export function parseReviewState(value: unknown): ReviewState {
   return { shows, ...(last === undefined ? {} : { lastShownAt: last }), visited: v.visited === true };
 }
 
+/**
+ * Which operations may be followed by the request: finished (nothing left pending, so not
+ * stopped or interrupted) and at least one chat done. How many failed does not matter: the
+ * request is never filtered by how well things went.
+ */
+export const reviewDue = (done: number, pending: number): boolean => pending === 0 && done > 0;
+
 export function shouldAskForReview(state: ReviewState, now: number): boolean {
   if (state.visited || state.shows >= REVIEW_MAX_SHOWS) return false;
   return state.lastShownAt === undefined || now - state.lastShownAt >= REVIEW_INTERVAL_MS;
@@ -55,7 +62,10 @@ async function migrateFeedback(): Promise<ReviewState> {
 export async function openReviewPage(): Promise<void> {
   window.open(REVIEW_URL, '_blank', 'noopener,noreferrer');
   const stored = await readKeyState<unknown>(REVIEW_KEY);
-  if (stored.ok) await writeKey(REVIEW_KEY, { ...parseReviewState(stored.value), visited: true });
+  if (!stored.ok) return;
+  // Straight from the menu before any request was shown: the old record has nothing left to say.
+  const state = stored.value === undefined ? await migrateFeedback() : parseReviewState(stored.value);
+  await writeKey(REVIEW_KEY, { ...state, visited: true });
 }
 
 /**
