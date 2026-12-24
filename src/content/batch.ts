@@ -189,8 +189,7 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
     // A new batch writes the one recovery record. While an unfinished batch is saved there, it
     // must be resumed or discarded on purpose first, never silently replaced. (A record that can
     // never be resumed, i.e. unreadable, is not held back this way; the panel reports it.)
-    const prior = await loadRestorePoint();
-    if (prior.batch?.ops.some((o) => o.state !== 'done' && o.state !== 'failed')) {
+    if (await unfinishedSaved()) {
       // Saved by a batch still running in another tab: say so, rather than "resume it here".
       const holder = await currentHolder();
       if (holder && holder !== shared.ownerId) ui.warn(t('other_tab_running'));
@@ -231,7 +230,14 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
       kind,
       startedAt,
       accountId,
+      true,
     );
+  }
+
+  /** True while the one recovery record holds a batch with chats still to do. */
+  async function unfinishedSaved(): Promise<boolean> {
+    const prior = await loadRestorePoint();
+    return prior.batch?.ops.some((o) => o.state !== 'done' && o.state !== 'failed') ?? false;
   }
 
   /** Shared by a fresh batch and a resumed one, so both persist and report identically. */
@@ -240,6 +246,8 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
     kind: OpKind,
     startedAt: number,
     accountId: string,
+    /** A new batch, which would write over the recovery record; a resumed one continues it. */
+    fresh = false,
   ) {
     // One writer at a time across every tab. Two panels running the same restored batch would
     // overwrite each other's progress and could send the same delete twice.
@@ -254,9 +262,17 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
       return;
     }
     let leaseBusy = false;
+    let keptBatch = false;
     const locked = await withExclusiveBatchLock(async () => {
       if (!(await acquireLease(shared.ownerId))) {
         leaseBusy = true;
+        return;
+      }
+      // Checked again under both locks: another tab may have saved an unfinished batch (then
+      // stopped) after this one's review began. A new batch must not write over it.
+      if (fresh && await unfinishedSaved()) {
+        keptBatch = true;
+        await releaseLease(shared.ownerId);
         return;
       }
       shared.inFlight = true;
@@ -295,6 +311,7 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
       if (reviewDue(queue.done, queue.pending) && result && ui.isReportOpen()) await maybeAskForReview(result);
     });
     if (!locked.acquired || leaseBusy) ui.warn(t('other_tab_running'));
+    else if (keptBatch) ui.warn(t('batch_kept'), true);
   }
 
   function queueDeps(kind: OpKind, startedAt: number, accountId: string): QueueDeps {

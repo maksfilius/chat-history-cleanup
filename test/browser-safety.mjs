@@ -532,6 +532,21 @@ try {
     assert.equal(await evaluate(noProgress), true);
     assert.equal(await evaluate(`'activeBatch' in mem`), false, 'and nothing is recorded as started');
     await evaluate('delete mem.batchLease');
+    // Two-tab race: another tab saves an unfinished batch while this review is open. The check
+    // repeated under the exclusive lock refuses to start, and the saved record is untouched.
+    await waitFor(`testRoots.at(-1).querySelectorAll('.cc-row').length === 4`);
+    if (!(await evaluate(`Boolean(testRoots.at(-1).querySelector('.cc-row input:checked'))`))) await click('.cc-row input');
+    await click('.cc-ft button:last-child');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Delete')`);
+    await evaluate(`mem.activeBatch = ${JSON.stringify(savedBatch)}`);
+    await click('.cc-ok');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('was kept')`);
+    assert.deepEqual(await evaluate('mem.activeBatch'), savedBatch, 'a batch saved meanwhile is never overwritten');
+    assert.equal(await evaluate('writes.length'), writesBefore, 'and nothing is sent');
+    assert.equal(await evaluate(noProgress), true);
+    assert.equal(await evaluate(`'batchLease' in mem`), false, 'the lease is given back');
+    await click('.cc-warn button');
+    assert.equal(await evaluate(`'activeBatch' in mem`), false);
     // A saved batch survives a failed first load: "Try again" still offers to resume it.
     await evaluate(`mem.activeBatch = ${JSON.stringify(savedBatch)}; globalThis.failLists = 1;
       { const real = fetch; fetch = (path, init) => String(path).includes('/conversations?') && failLists-- > 0
@@ -560,7 +575,7 @@ try {
     await waitFor(`!testRoots.at(-1).querySelector('.cc-root')`);
     assert.equal(await evaluate('listCalls'), 0, 'no history request without consent');
     assert.equal(await evaluate(`'privacyConsentVersion' in mem`), false);
-    console.log('PASS: Not now keeps and Discard forgets a batch; a kept batch blocks a new one; Try again after a failed load still offers resume; other-account record refused; protection changed during review, a held lease and declined consent all prevent action');
+    console.log('PASS: Not now keeps and Discard forgets a batch; a kept batch blocks a new one, also when saved by another tab during review; Try again after a failed load still offers resume; other-account record refused; protection changed during review, a held lease and declined consent all prevent action');
   }
 } finally {
   clearTimeout(deadline);

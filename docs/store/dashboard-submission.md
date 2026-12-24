@@ -15,11 +15,11 @@ Use this checklist for version `0.3.1`. Keep these answers consistent with `list
 - The package contains `_locales` for en, de, es, fr, ja, ko, pt_BR, ru, tr and zh_TW; the dashboard then offers
   those languages for localized listings.
 
-Expected SHA-256: fill in from `npm run package` of the final build (after the 0.3.1 localization
-pass and the last regression run); every rebuild with changed sources changes it.
+Expected SHA-256 of the final 0.3.1 build (ten locales, 202,472 bytes, built 2026-12-24 from the
+commit that recorded this line; any later source change changes it):
 
 ```text
-<final 0.3.1 SHA-256>
+fae7b181ca360c5c6e9fd09d8003f8745eb2bd2be7eb7dd259a2bd69a91b6145
 ```
 
 ## 2. Store listing

@@ -54,8 +54,6 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
       support; nothing about the batch is attached.
 - [ ] The header **…** menu switches the panel language (and back to Chrome language); the choice
       survives a page reload and is not offered while a batch is running.
-- [ ] The review prompt appears only after the second fully successful batch, never after a
-      failure or Stop, and either answer hides it for good.
 
 ## Archive (0.3.0)
 
@@ -152,12 +150,14 @@ locale).
 - [ ] Launcher sits level with ChatGPT's message box.
 - [ ] Clean install: after consent the tip shows once; "Got it" hides it for good.
 - [ ] Update from 0.3.0 (with consent): no tip; review card after the next finished operation.
-- [ ] Review card after a finished archive/unarchive/delete only; "Maybe later" hides it;
+- [ ] Review card after a finished archive/unarchive/delete only; "Maybe later" hides it until
+      the next finished operation at least 14 days later (two cards at most);
       "Leave a review" opens the Store reviews in a new tab; menu item does the same.
 - [ ] A failed or partial list load shows "Try again", which reloads the list in place.
 - [ ] Saved unfinished batch + failed first load: "Try again" loads the list and then offers Resume.
 - [ ] With an unfinished batch kept ("Not now"), starting a new batch is refused with the kept
-      notice; the saved record is unchanged until Resume or Discard.
+      notice; the saved record is unchanged until Resume or Discard. Same when another tab saves
+      (stops) a batch while this tab's confirmation is open.
 - [ ] No review card after Stop, after a cancelled review, or when every chat failed; a partial
       success (some done, some failed) may show it.
 - [ ] Two ChatGPT tabs: a finished operation in each shows the card at most once in total
