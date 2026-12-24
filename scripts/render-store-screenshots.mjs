@@ -10,8 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch } from './lib/headless.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const LANGS = ['en', 'de', 'ja', 'ko', 'zh-tw', 'ru'];
-const HTML_LANG = { 'zh-tw': 'zh-TW' };
+const LANGS = ['en', 'de', 'ja', 'ko', 'zh-tw', 'ru', 'es', 'pt-br', 'fr', 'tr'];
+const HTML_LANG = { 'zh-tw': 'zh-TW', 'pt-br': 'pt-BR' };
 const langs = process.argv.slice(2).length ? process.argv.slice(2) : LANGS;
 
 const PANEL = { x: 686, y: 44, w: 506 };

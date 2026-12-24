@@ -4,9 +4,9 @@ import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8');
-const LANGS = { en: '', de: 'de/', ja: 'ja/', ko: 'ko/', 'zh-tw': 'zh-tw/', ru: 'ru/' } as const;
-const HREFLANG: Record<string, string> = { en: 'en', de: 'de', ja: 'ja', ko: 'ko', 'zh-tw': 'zh-TW', ru: 'ru' };
-const LOCALE: Record<string, string> = { en: 'en', de: 'de', ja: 'ja', ko: 'ko', 'zh-tw': 'zh_TW', ru: 'ru' };
+const LANGS = { en: '', de: 'de/', ja: 'ja/', ko: 'ko/', 'zh-tw': 'zh-tw/', ru: 'ru/', es: 'es/', 'pt-br': 'pt-br/', fr: 'fr/', tr: 'tr/' } as const;
+const HREFLANG: Record<string, string> = { en: 'en', de: 'de', ja: 'ja', ko: 'ko', 'zh-tw': 'zh-TW', ru: 'ru', es: 'es', 'pt-br': 'pt-BR', fr: 'fr', tr: 'tr' };
+const LOCALE: Record<string, string> = { en: 'en', de: 'de', ja: 'ja', ko: 'ko', 'zh-tw': 'zh_TW', ru: 'ru', es: 'es', 'pt-br': 'pt_BR', fr: 'fr', tr: 'tr' };
 const copy = (lang: string) => JSON.parse(read(`marketing/copy/${lang}.json`));
 
 function shape(value: unknown): unknown {

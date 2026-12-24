@@ -266,7 +266,7 @@ const CSS = `
       :lang(zh-TW) h1 { word-break: keep-all; }
       :lang(ja) :is(h1, h2, h3, .lede) { word-break: auto-phrase; }
       :is(:lang(ja), :lang(ko), :lang(zh-TW)) h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
-      :is(:lang(ru), :lang(de)) h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); }
+      :is(:lang(ru), :lang(de), :lang(es), :lang(pt), :lang(fr), :lang(tr)) h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); }
       p { margin: 0; text-wrap: pretty; }
       .lede { color: var(--ink-soft); font-size: clamp(1.05rem, 1.8vw, 1.2rem); }
       section { position: relative; padding-block: clamp(72px, 9vw, 120px); }

@@ -17,6 +17,10 @@ export const SITE_LANGS = [
   { code: 'ko', hreflang: 'ko', ogLocale: 'ko_KR', path: 'ko/', short: 'KO' },
   { code: 'zh-tw', hreflang: 'zh-TW', ogLocale: 'zh_TW', path: 'zh-tw/', short: '繁中' },
   { code: 'ru', hreflang: 'ru', ogLocale: 'ru_RU', path: 'ru/', short: 'RU' },
+  { code: 'es', hreflang: 'es', ogLocale: 'es_ES', path: 'es/', short: 'ES' },
+  { code: 'pt-br', hreflang: 'pt-BR', ogLocale: 'pt_BR', path: 'pt-br/', short: 'PT' },
+  { code: 'fr', hreflang: 'fr', ogLocale: 'fr_FR', path: 'fr/', short: 'FR' },
+  { code: 'tr', hreflang: 'tr', ogLocale: 'tr_TR', path: 'tr/', short: 'TR' },
 ];
 
 const copies = Object.fromEntries(SITE_LANGS.map((l) =>

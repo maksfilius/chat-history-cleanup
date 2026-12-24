@@ -12,7 +12,7 @@ Use this checklist for version `0.3.1`. Keep these answers consistent with `list
 - Confirm the package declares only `storage`, `activeTab` (new in 0.3.1, no install warning)
   and `https://chatgpt.com/*`, plus the toolbar `action` popup and a `background` service worker.
   Add the `activeTab` justification below on the Privacy practices tab before submitting.
-- The package contains `_locales` for en, de, ja, ko, ru and zh_TW; the dashboard then offers
+- The package contains `_locales` for en, de, es, fr, ja, ko, pt_BR, ru, tr and zh_TW; the dashboard then offers
   those languages for localized listings.
 
 Expected SHA-256: fill in from `npm run package` of the final build (after the 0.3.1 localization
@@ -24,15 +24,16 @@ pass and the last regression run); every rebuild with changed sources changes it
 
 ## 2. Store listing
 
-Unchanged in 0.3.1: keep the current name, descriptions and screenshots. The items below are
-the 0.3.0 setup, for reference.
+New in 0.3.1: localized listings for es, pt_BR, fr and tr (description and five screenshots each).
+The existing six listings keep their name, description and screenshots. AI-translated; no
+native-speaker review yet.
 
 - Primary language: `English`.
 - Category: `Productivity`.
 - Detailed description: copy the `## en` description from `listing-localized.md`.
-- Localized listings (de, ja, ko, ru, zh_TW): description from the matching section of
+- Localized listings (de, es, fr, ja, ko, pt_BR, ru, tr, zh_TW): description from the matching section of
   `listing-localized.md`. Name and summary come from the package's `_locales` automatically.
-  Upload that language's own screenshots from `docs/store/assets/<lang>/` (zh_TW → `zh-tw/`).
+  Upload that language's own screenshots from `docs/store/assets/<lang>/` (zh_TW → `zh-tw/`, pt_BR → `pt-br/`).
 - Store icon, if the dashboard asks for it: `public/icons/icon128.png`.
 - Screenshots, in order:
   1. `docs/store/assets/en/01-bulk-delete-and-archive-1280x800.png`

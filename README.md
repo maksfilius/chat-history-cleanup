@@ -32,7 +32,8 @@ and prepared [permission request](docs/openai-permission-request.md).
 - Archive tab: lists archived chats (Project chats included) with the same search and filters,
   and can unarchive them or delete them permanently. If ChatGPT returns only part of a list, the
   panel says so instead of presenting it as complete.
-- UI in English, German, Japanese, Korean, Russian and Traditional Chinese
+- UI in English, German, Spanish, French, Japanese, Korean, Brazilian Portuguese, Russian, Turkish
+  and Traditional Chinese
   (`public/_locales/`). The panel follows Chrome's language unless one is chosen in its **…** menu.
 - **…** menu: report a problem by email (nothing is attached) and choose the panel language.
 - Protects pinned chats, Project chats, manually protected chats, and records whose protection
@@ -75,7 +76,7 @@ npm run package
 `npm run package` creates `chat-cleanup.zip` from a clean allowlisted `dist/`: `manifest.json`,
 `content.js`, and the four icon files. It prints the archive SHA-256.
 
-`npm run test:site` renders the generated site in `pages/` (six homepages and the shared pages)
+`npm run test:site` renders the generated site in `pages/` (ten homepages and the shared pages)
 at desktop and mobile widths and writes previews to `marketing/.previews/`. Store screenshots,
 the promo tile, localized listings and homepages are generated from `marketing/copy/<lang>.json`
 with `npm run build:marketing`; see [marketing/README.md](marketing/README.md).

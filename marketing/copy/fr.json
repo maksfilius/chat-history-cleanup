@@ -1,0 +1,303 @@
+{
+  "brand": "Chat Cleanup",
+  "screens": {
+    "overview": {
+      "headline": "Reprenez la main sur votre *historique* ChatGPT",
+      "text": "Recherchez, filtrez, archivez, désarchivez et supprimez vos conversations.",
+      "pill": "Sans pistage ni publicité"
+    },
+    "filters": {
+      "headline": "Trouvez les conversations *utiles*",
+      "text": "Filtrez par dernière activité, période, titre ou Projet."
+    },
+    "bulk": {
+      "headline": "Supprimez et archivez vos chats ChatGPT en masse. *Gratuit.*",
+      "text": "Trouvez, gérez et désarchivez vos conversations.",
+      "pill": "Sans limite payante · Sans autre compte"
+    },
+    "archive": {
+      "headline": "Vos archives, enfin *en ordre*",
+      "text": "Trouvez, désarchivez ou supprimez en masse vos conversations archivées."
+    },
+    "safety": {
+      "headline": "Vos échanges importants *protégés*",
+      "text": "Les conversations protégées sont ignorées par défaut. Vérifiez chaque lot avant de confirmer."
+    }
+  },
+  "project": "Lancement produit",
+  "chats": [
+    "Feuille de route T3",
+    "Déclaration d’impôts",
+    "Textes de la landing page",
+    "E-mails de lancement",
+    "Voyage à Lisbonne",
+    "Menus de la semaine",
+    "Traduire une clause",
+    "Bug dans le paiement",
+    "Étude produit",
+    "Notes de développement React",
+    "Exemple de jointure SQL",
+    "Programme de sport",
+    "Stratégie marketing",
+    "Configuration Docker",
+    "Planification trimestrielle",
+    "Regex pour valider un e-mail",
+    "Questions d’entretien",
+    "Nettoyage de données Python",
+    "Idées de cadeau",
+    "Nouvelle conversation",
+    "Notes de lecture",
+    "Tableau croisé Excel",
+    "Ancien onboarding",
+    "Plan de la conférence",
+    "Recherche d’appartement",
+    "Idées pour le podcast",
+    "Budget 2025, brouillon",
+    "Retours sur le logo",
+    "Dossier de presse",
+    "Idées de cartes de vœux",
+    "Ancien CV",
+    "Macros de tableur"
+  ],
+  "site": {
+    "meta": {
+      "title": "Supprimer plusieurs conversations ChatGPT | Chat Cleanup",
+      "description": "Extension Chrome gratuite pour supprimer et archiver vos conversations ChatGPT en masse. Recherchez, filtrez, désarchivez et protégez les plus importantes.",
+      "ogTitle": "Reprenez la main sur votre historique ChatGPT — Chat Cleanup",
+      "ogDescription": "Recherchez, filtrez, supprimez en masse, archivez et désarchivez vos conversations ChatGPT, au même endroit. Extension Chrome gratuite.",
+      "languageName": "Français"
+    },
+    "nav": {
+      "skip": "Aller au contenu",
+      "features": "Fonctionnalités",
+      "how": "Fonctionnement",
+      "guides": "Guides",
+      "news": "Nouveautés",
+      "language": "Langue",
+      "cta": "Ajouter à Chrome"
+    },
+    "hero": {
+      "title": "Reprenez la main sur votre *historique* ChatGPT.",
+      "lede": "Recherchez, filtrez, supprimez en masse, archivez et désarchivez vos conversations, au même endroit.",
+      "cta": "Ajouter à Chrome, gratuit",
+      "secondary": "Voir le fonctionnement",
+      "trust": [
+        "Suppression en masse sans limite payante",
+        "Archivage et désarchivage en masse",
+        "Sans autre compte",
+        "Sans pistage ni publicité"
+      ],
+      "alt": "Le panneau Chat Cleanup dans ChatGPT avec six conversations sélectionnées et les boutons Archiver (6) et Supprimer (6) ; les conversations épinglées et protégées sont signalées."
+    },
+    "benefits": [
+      {
+        "title": "Trouver",
+        "text": "Recherchez dans les titres et filtrez par dernière activité, dates ou Projet."
+      },
+      {
+        "title": "Gérer",
+        "text": "Travaillez sur vos conversations et vos archives dans le même panneau."
+      },
+      {
+        "title": "Nettoyer",
+        "text": "Archivez ou supprimez des dizaines de conversations en un seul lot."
+      },
+      {
+        "title": "Protéger",
+        "text": "Les conversations épinglées, de Projets et protégées restent hors de la sélection groupée."
+      }
+    ],
+    "features": {
+      "title": "Supprimez, archivez et désarchivez vos conversations ChatGPT en masse",
+      "lede": "Tout ce qu’il faut pour garder un long historique ChatGPT en ordre, dans la page que vous utilisez déjà.",
+      "items": [
+        {
+          "id": "search",
+          "title": "Recherche et filtres",
+          "text": "Trouvez une conversation par titre, dernière activité, période ou Projet, même dans un historique de plusieurs centaines de conversations."
+        },
+        {
+          "id": "delete",
+          "title": "Suppression en masse",
+          "text": "Sélectionnez de nombreuses conversations et supprimez-les en un seul lot, après une confirmation indiquant le nombre exact et les titres."
+        },
+        {
+          "id": "archive",
+          "title": "Archivage en masse",
+          "text": "Allégez la barre latérale sans rien supprimer. Les conversations archivées restent dans votre compte."
+        },
+        {
+          "id": "archive-manager",
+          "title": "Gestionnaire d’archives",
+          "text": "Consultez vos conversations archivées dans une seule liste, puis désarchivez-en ou supprimez-en plusieurs à la fois."
+        },
+        {
+          "id": "protect",
+          "title": "Protection par défaut",
+          "text": "Les conversations épinglées, celles des Projets et celles que vous marquez sont ignorées par la sélection groupée."
+        },
+        {
+          "id": "resume",
+          "title": "Lots à reprendre",
+          "text": "Les gros lots avancent à un rythme régulier, affichent chaque échec, patientent quand ChatGPT limite les requêtes et peuvent être repris après un rechargement."
+        }
+      ]
+    },
+    "archive": {
+      "title": "Vos archives, enfin en ordre",
+      "lede": "ChatGPT relègue les conversations archivées dans une fenêtre de paramètres. Chat Cleanup leur donne leur propre onglet, avec les mêmes outils que votre historique.",
+      "points": [
+        "Consultez vos conversations archivées dans une seule liste, y compris celles des Projets. Si ChatGPT ne renvoie qu’une partie de la liste, le panneau vous le signale.",
+        "Recherchez et filtrez dans les archives par titre, date ou Projet.",
+        "Remettez plusieurs conversations dans votre historique en un seul lot.",
+        "Supprimez les conversations archivées devenues inutiles, après un avertissement distinct."
+      ],
+      "more": "En savoir plus sur le gestionnaire d’archives",
+      "alt": "L’onglet Archives de Chat Cleanup avec dix conversations archivées, dont trois sélectionnées, et les boutons Désarchiver (3) et Supprimer (3)."
+    },
+    "how": {
+      "title": "Comment supprimer ou archiver plusieurs conversations ChatGPT",
+      "lede": "Trois étapes, et rien ne change avant votre confirmation.",
+      "steps": [
+        {
+          "title": "Ouvrez Chat Cleanup dans ChatGPT",
+          "text": "Cliquez sur « Gérer les conversations » dans le coin de chatgpt.com. Le panneau s’ouvre à côté de vos conversations et suit le thème clair ou sombre de ChatGPT.",
+          "alt": "Le panneau Chat Cleanup affichant 22 conversations, les onglets Conversations et Archives, la recherche, et les conversations épinglées et protégées signalées."
+        },
+        {
+          "title": "Trouvez et sélectionnez",
+          "text": "Recherchez, filtrez par dernière activité ou Projet, puis sélectionnez les conversations une par une, avec Maj + clic ou toutes à la fois. Les filtres ne sélectionnent jamais rien d’eux-mêmes.",
+          "alt": "Conversations filtrées sur une dernière activité de plus de 180 jours : 10 sur 22 affichées."
+        },
+        {
+          "title": "Vérifiez, puis agissez",
+          "text": "Archivez, désarchivez ou supprimez. La confirmation indique combien de conversations sont concernées et les énumère ; la suppression a son propre avertissement. Suivez la progression conversation par conversation.",
+          "alt": "Une confirmation de suppression définitive de 17 conversations, rappelant que les conversations supprimées ne peuvent pas être récupérées et listant leurs titres."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privé par conception. Prudent par défaut.",
+      "lede": "Chat Cleanup fonctionne uniquement sur chatgpt.com et n’envoie de requêtes qu’à ChatGPT, via votre session ouverte. Vos conversations ne sont envoyées ni au développeur ni à des tiers.",
+      "privacyHeading": "Confidentialité",
+      "privacyPoints": [
+        "Pas de compte Chat Cleanup, pas de serveur du développeur, pas de synchronisation dans le cloud.",
+        "Ni mesure d’audience, ni traceurs, ni publicité dans l’extension.",
+        "Seules ses propres données sont enregistrées localement dans Chrome : réglages, identifiants des conversations protégées et lots inachevés (identifiants et titres).",
+        "Vérifier un résultat peut charger les messages d’une conversation depuis ChatGPT. Ils ne sont ni analysés, ni conservés, ni envoyés au développeur."
+      ],
+      "safetyHeading": "Sécurité",
+      "safetyPoints": [
+        "Rien n’est archivé ni supprimé avant que vous confirmiez le lot exact.",
+        "La sélection groupée ignore les conversations épinglées, de Projets et protégées. Vous pouvez toujours en choisir une à la main.",
+        "Les lots interrompus sont enregistrés dans votre navigateur pour que vous puissiez les reprendre. Abandonner cet enregistrement ne supprime aucune conversation et n’annule rien."
+      ],
+      "link": "Lire la politique de confidentialité"
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "items": [
+        {
+          "q": "Comment supprimer plusieurs conversations ChatGPT à la fois ?",
+          "a": [
+            "Installez Chat Cleanup, ouvrez chatgpt.com et cliquez sur « Gérer les conversations ». Cochez les conversations voulues (une par une, par plages avec Maj + clic, ou tout ce qu’un filtre affiche), puis choisissez « Supprimer ». Vérifiez le nombre et la liste dans la confirmation, puis confirmez.",
+            "Les conversations supprimées ne peuvent pas être récupérées. Si vous risquez d’avoir encore besoin d’une conversation, archivez-la plutôt."
+          ]
+        },
+        {
+          "q": "Puis-je archiver plusieurs conversations à la fois ?",
+          "a": [
+            "Oui. Sélectionnez les conversations et choisissez « Archiver ». Elles quittent la barre latérale mais restent dans votre compte, et vous pourrez les désarchiver plus tard depuis l’onglet Archives.",
+            "ChatGPT peut mettre quelques minutes à actualiser sa barre latérale après un archivage."
+          ]
+        },
+        {
+          "q": "Comment retrouver d’anciennes conversations ChatGPT ?",
+          "a": [
+            "Recherchez par titre, ou ouvrez les filtres et choisissez une période de dernière activité : plus de 30, 90 ou 180 jours, plus d’un an, ou une période précise. Vous pouvez aussi n’afficher qu’un seul Projet ou que les conversations sans titre."
+          ]
+        },
+        {
+          "q": "Comment gérer les conversations archivées ?",
+          "a": [
+            "Passez à l’onglet Archives. Il liste vos conversations archivées, y compris celles des Projets, avec la même recherche et les mêmes filtres que votre historique. Vous pouvez y désarchiver des conversations ou les supprimer définitivement. Si ChatGPT ne renvoie qu’une partie de la liste, le panneau affiche un avertissement."
+          ]
+        },
+        {
+          "q": "Puis-je désarchiver plusieurs conversations à la fois ?",
+          "a": [
+            "Oui. Dans l’onglet Archives, sélectionnez les conversations et choisissez « Désarchiver ». Après votre confirmation, elles reviennent dans votre historique. La barre latérale de ChatGPT peut mettre quelques minutes à les afficher."
+          ]
+        },
+        {
+          "q": "Puis-je protéger les conversations importantes ?",
+          "a": [
+            "Oui. La sélection groupée ignore automatiquement les conversations épinglées et celles des Projets, et vous pouvez marquer toute autre conversation comme protégée. « Tout sélectionner » et « Inverser la sélection » laissent les conversations protégées de côté.",
+            "La protection évite une sélection groupée accidentelle ; elle ne verrouille pas la conversation. Vous pouvez toujours sélectionner une conversation protégée à la main, et la confirmation vous le signale."
+          ]
+        },
+        {
+          "q": "Quelle est la différence entre archiver et supprimer ?",
+          "a": [
+            "Archiver retire une conversation de votre historique sans la supprimer ; vous pouvez la désarchiver à tout moment. Supprimer est définitif et ne peut pas être annulé."
+          ]
+        },
+        {
+          "q": "Peut-on récupérer une conversation ChatGPT supprimée ?",
+          "a": [
+            "Non. Une fois supprimée, une conversation disparaît de votre compte et Chat Cleanup ne peut pas la récupérer. C’est pourquoi chaque suppression affiche d’abord le lot exact."
+          ]
+        },
+        {
+          "q": "Pourquoi des conversations apparaissent-elles encore après l’archivage ?",
+          "a": [
+            "ChatGPT peut accepter une demande d’archivage avant d’actualiser sa barre latérale et sa liste d’archives. Attendez quelques minutes avant de répéter l’action, puis vérifiez de nouveau."
+          ]
+        },
+        {
+          "q": "Comment supprimer toutes mes conversations ChatGPT ?",
+          "a": [
+            "ChatGPT propose Paramètres → Contrôles des données → Supprimer tous les chats, qui efface tout sans retour possible. Utilisez Chat Cleanup lorsque vous voulez choisir un lot et garder le reste."
+          ]
+        },
+        {
+          "q": "Chat Cleanup est-il gratuit ?",
+          "a": [
+            "Oui. Toutes les fonctionnalités actuelles sont gratuites, et aucune limite payante ne restreint le nombre de conversations que vous pouvez supprimer ou archiver. ChatGPT peut ralentir les très gros lots ; Chat Cleanup patiente alors et réessaie, ou se met en pause pour que vous puissiez reprendre plus tard.",
+            "Chat Cleanup est une extension indépendante, non affiliée à OpenAI."
+          ]
+        },
+        {
+          "q": "Chat Cleanup conserve-t-il mes conversations ?",
+          "a": [
+            "Non. Il lit les titres et les dates depuis ChatGPT pour afficher votre liste. Dans votre navigateur, il ne garde que ses propres données : les réglages, les identifiants des conversations que vous protégez et, tant qu’un lot est inachevé, les identifiants et titres de ses conversations. Rien n’est envoyé au développeur."
+          ]
+        },
+        {
+          "q": "Quelles langues sont prises en charge ?",
+          "a": [
+            "Le panneau est disponible en français, anglais, allemand, espagnol, portugais du Brésil, turc, russe, japonais, coréen et chinois traditionnel. Il suit la langue de Chrome, et vous pouvez en choisir une autre dans le menu du panneau."
+          ]
+        }
+      ]
+    },
+    "final": {
+      "title": "Vos conversations. Votre contrôle.",
+      "lede": "Supprimez et archivez en masse, sans autre compte. Rien ne change avant que vous ayez vérifié et confirmé le lot.",
+      "cta": "Ajouter à Chrome"
+    },
+    "footer": {
+      "store": "Chrome Web Store",
+      "guides": "Guides",
+      "news": "Nouveautés",
+      "privacy": "Politique de confidentialité",
+      "support": "Assistance",
+      "disclaimer": "Chat Cleanup est une extension Chrome indépendante, non affiliée à OpenAI, ni approuvée ni sponsorisée par OpenAI. ChatGPT est une marque d’OpenAI."
+    }
+  },
+  "store": {
+    "name": "Supprimer et archiver vos chats ChatGPT en masse — Chat Cleanup",
+    "summary": "Supprimez et archivez vos chats ChatGPT en masse, gratuitement. Recherche, filtres, désarchivage. Sans autre compte.",
+    "description": "Chat Cleanup ajoute à chatgpt.com un panneau latéral où vous pouvez rechercher, filtrer et sélectionner de nombreuses conversations à la fois, les archiver ou les supprimer en un seul lot, désarchiver des conversations et garder les plus importantes à l’abri.\n\nSANS LIMITE ARTIFICIELLE\n• Toutes les fonctionnalités actuelles sont gratuites\n• Aucune limite payante sur le nombre de conversations sélectionnées, archivées ou supprimées\n• Sans autre compte\nChatGPT peut lui-même ralentir les très gros lots. Chat Cleanup patiente alors et réessaie, ou se met en pause pour que vous puissiez reprendre plus tard.\n\nTROUVEZ VITE VOS CONVERSATIONS\n• Recherchez dans les titres\n• Filtrez par dernière activité (plus de 30, 90 ou 180 jours, plus d’un an) ou par période précise\n• Affichez un seul Projet ou uniquement les conversations sans titre\n• Triez par activité ou par titre\n\nGÉREZ VOS CONVERSATIONS EN MASSE\n• Sélectionnez les conversations une par une, par plages avec Maj + clic, ou toutes celles affichées\n• Archivez de nombreuses conversations à la fois : elles restent dans votre compte\n• Supprimez de nombreuses conversations à la fois, après un avertissement distinct de suppression définitive\n• Suivez la progression conversation par conversation, voyez chaque échec et arrêtez un lot à tout moment (les conversations déjà supprimées le restent)\n\nVOS ARCHIVES, EN ORDRE\n• Consultez vos conversations archivées dans leur propre onglet Archives, y compris celles des Projets ; si ChatGPT ne renvoie qu’une partie de la liste, le panneau vous le signale\n• Recherchez et filtrez dans les archives comme dans votre historique\n• Désarchivez plusieurs conversations à la fois\n• Supprimez définitivement les conversations archivées devenues inutiles\n\nPROTECTION ET SÉCURITÉ\n• Rien n’est archivé ni supprimé avant votre confirmation\n• La confirmation indique combien de conversations sont concernées et les énumère\n• « Tout sélectionner » et « Inverser la sélection » ignorent les conversations épinglées, celles des Projets et celles que vous marquez comme protégées. Vous pouvez toujours en sélectionner une à la main ; la confirmation vous le signale.\n• Les lots interrompus sont enregistrés dans votre navigateur et peuvent être repris après un rechargement\n\nCONFIDENTIALITÉ\nChat Cleanup ne demande pas de compte propre et n’a ni serveur du développeur, ni mesure d’audience, ni publicité. Il fonctionne uniquement sur chatgpt.com et ne communique qu’avec ChatGPT, via votre session déjà ouverte. Pour vérifier un résultat, il peut charger depuis ChatGPT les détails d’une conversation sélectionnée ; le contenu des messages n’est ni analysé, ni conservé, ni envoyé au développeur. Les réglages, les identifiants des conversations protégées et les lots inachevés (identifiants et titres) sont enregistrés localement dans Chrome.\n\nFONCTIONNEMENT\n1. Ouvrez ChatGPT et cliquez sur « Gérer les conversations ».\n2. Choisissez Conversations ou Archives, puis recherchez, filtrez et sélectionnez.\n3. Vérifiez le lot et confirmez.\n4. Suivez la progression.\n\nChat Cleanup fonctionne avec le site ChatGPT dans Chrome et nécessite un compte ChatGPT connecté. C’est une extension indépendante, non affiliée à OpenAI ni approuvée par OpenAI."
+  }
+}

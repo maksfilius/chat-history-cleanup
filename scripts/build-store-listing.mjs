@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export const STORE_LANGS = { en: 'en', de: 'de', ja: 'ja', ko: 'ko', 'zh-tw': 'zh_TW', ru: 'ru' };
+export const STORE_LANGS = { en: 'en', de: 'de', ja: 'ja', ko: 'ko', 'zh-tw': 'zh_TW', ru: 'ru', es: 'es', 'pt-br': 'pt_BR', fr: 'fr', tr: 'tr' };
 const sections = [];
 for (const [code, locale] of Object.entries(STORE_LANGS)) {
   const { store } = JSON.parse(readFileSync(resolve(root, `marketing/copy/${code}.json`), 'utf8'));

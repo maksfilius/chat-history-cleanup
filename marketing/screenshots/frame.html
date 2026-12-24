@@ -34,7 +34,7 @@
   /* Korean breaks at spaces; Japanese at phrase boundaries (Chrome's auto-phrase); Chinese anywhere. */
   :is(:lang(ko), :lang(zh-TW)) :is(h1, p.text) { word-break: keep-all; }
   :lang(ja) :is(h1, p.text) { word-break: auto-phrase; }
-  :lang(ru) h1, :lang(de) h1 { font-size: 52px; }
+  :is(:lang(ru), :lang(de), :lang(es), :lang(pt), :lang(fr), :lang(tr)) h1 { font-size: 52px; }
   p.text { font-size: 23px; line-height: 1.42; color: var(--soft); max-width: 23em; text-wrap: pretty; }
   :is(:lang(ja), :lang(ko), :lang(zh-TW)) p.text { font-size: 22px; line-height: 1.6; }
   .pill { align-self: flex-start; margin-top: 8px; padding: 10px 20px; border-radius: 999px; font-size: 17px; font-weight: 600;

@@ -1,4 +1,4 @@
-// Renders the generated static site in pages/ (six homepages plus the shared pages) at desktop
+// Renders the generated static site in pages/ (ten homepages plus the shared pages) at desktop
 // and mobile widths and checks what a static test cannot: layout overflow, image loading,
 // link targets, the language menu, CTAs, accessible names and leftover placeholders.
 // Full-page previews go to marketing/.previews/ (gitignored).
@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('../pages/', import.meta.url));
 const out = fileURLToPath(new URL('../marketing/.previews/', import.meta.url));
 const ORIGIN = 'https://chatcleanup.com/';
 const STORE = 'https://chromewebstore.google.com/detail/';
-const HOMES = ['', 'de/', 'ja/', 'ko/', 'zh-tw/', 'ru/'];
+const HOMES = ['', 'de/', 'ja/', 'ko/', 'zh-tw/', 'ru/', 'es/', 'pt-br/', 'fr/', 'tr/'];
 const OTHER = ['features/archive-manager/', 'blog/', 'changelog/', 'privacy/'];
 const VIEWS = [{ name: 'desktop', width: 1440, height: 900, mobile: false }, { name: 'mobile', width: 390, height: 844, mobile: true }];
 
@@ -81,8 +81,8 @@ for (const view of VIEWS) {
 
     if (HOMES.includes(path)) {
       if (f.canonical !== ORIGIN + path) fail(where, `canonical ${f.canonical}`);
-      if (f.hreflang.length !== 7 || !f.hreflang.includes(`x-default ${ORIGIN}`)) fail(where, `hreflang set: ${f.hreflang.length}`);
-      if (f.langMenu.length !== 6 || f.langMenu.some((href) => !fileExists(href))) fail(where, `language menu has ${f.langMenu.length} working links`);
+      if (f.hreflang.length !== HOMES.length + 1 || !f.hreflang.includes(`x-default ${ORIGIN}`)) fail(where, `hreflang set: ${f.hreflang.length}`);
+      if (f.langMenu.length !== HOMES.length || f.langMenu.some((href) => !fileExists(href))) fail(where, `language menu has ${f.langMenu.length} working links`);
       const ctas = f.links.filter((l) => l.href.startsWith(STORE));
       if (ctas.length < 2 || new Set(ctas.map((l) => l.href)).size !== 1) fail(where, 'store CTAs missing or inconsistent');
       // Desktop and mobile previews of each homepage.

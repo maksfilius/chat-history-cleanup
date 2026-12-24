@@ -298,3 +298,199 @@ Chat Cleanup не требует отдельного аккаунта; у ра�
 4. Следите за прогрессом.
 
 Chat Cleanup работает с веб-версией ChatGPT в Chrome и требует входа в аккаунт ChatGPT. Это независимое расширение, не связанное с OpenAI и не одобренное OpenAI.
+
+## es
+
+Name (61/75): Eliminar y archivar chats de ChatGPT en bloque — Chat Cleanup
+
+Summary (117/132): Elimina y archiva chats de ChatGPT en bloque, gratis. Busca, filtra y desarchiva. Sin otra cuenta ni límites de pago.
+
+Chat Cleanup añade a chatgpt.com un panel lateral donde puedes buscar, filtrar y seleccionar muchas conversaciones a la vez, archivarlas o eliminarlas en un solo lote, desarchivar chats y mantener a salvo los importantes.
+
+SIN LÍMITES ARTIFICIALES
+• Todas las funciones actuales son gratuitas
+• Sin límite de pago en la cantidad de chats que seleccionas, archivas o eliminas
+• Sin otra cuenta
+El propio ChatGPT puede ralentizar los lotes muy grandes. En ese caso, Chat Cleanup espera y reintenta, o se pausa para que puedas reanudar más tarde.
+
+ENCUENTRA CONVERSACIONES RÁPIDO
+• Busca por título
+• Filtra por última actividad (más de 30, 90 o 180 días, más de un año) o por un intervalo de fechas propio
+• Muestra un solo Proyecto o solo los chats sin título
+• Ordena por actividad o título
+
+GESTIONA CHATS EN BLOQUE
+• Selecciona chats uno a uno, por rangos con Mayús + clic o todos los visibles
+• Archiva muchos chats a la vez: siguen en tu cuenta
+• Elimina muchos chats a la vez, tras una advertencia aparte de eliminación permanente
+• Sigue el progreso chat a chat, ve cada fallo y detén un lote cuando quieras (los chats ya eliminados no se recuperan)
+
+TU ARCHIVO, EN ORDEN
+• Consulta tus chats archivados en su propia pestaña Archivo, incluidos los de Proyectos; si ChatGPT devuelve solo una parte de la lista, el panel te avisa
+• Busca y filtra en el archivo igual que en tu historial
+• Desarchiva varios chats a la vez
+• Elimina de forma permanente los chats archivados que ya no necesites
+
+PROTECCIÓN Y SEGURIDAD
+• No se archiva ni se elimina nada hasta que confirmes
+• La confirmación indica cuántos chats se verán afectados y los enumera
+• «Seleccionar todo» e «Invertir selección» omiten los chats fijados, los de Proyectos y los que marques como protegidos. Puedes seleccionar uno a mano; la confirmación te lo indicará.
+• Los lotes interrumpidos se guardan en tu navegador y se pueden reanudar tras recargar
+
+PRIVACIDAD
+Chat Cleanup no necesita una cuenta propia y no tiene servidores del desarrollador, analíticas ni anuncios. Funciona solo en chatgpt.com y se comunica únicamente con ChatGPT, a través de tu sesión ya iniciada. Para comprobar un resultado, puede cargar desde ChatGPT los detalles de un chat seleccionado; el contenido de los mensajes no se analiza, no se guarda ni se envía al desarrollador. Los ajustes, los ID de los chats protegidos y los lotes sin terminar (ID y títulos de chats) se guardan localmente en Chrome.
+
+CÓMO FUNCIONA
+1. Abre ChatGPT y haz clic en «Gestionar chats».
+2. Elige Chats o Archivo y luego busca, filtra y selecciona.
+3. Revisa el lote y confirma.
+4. Sigue el progreso.
+
+Chat Cleanup funciona con el sitio web de ChatGPT en Chrome y requiere una cuenta de ChatGPT con la sesión iniciada. Es una extensión independiente y no está afiliada a OpenAI ni respaldada por OpenAI.
+
+## pt_BR
+
+Name (63/75): Excluir e arquivar conversas do ChatGPT em massa — Chat Cleanup
+
+Summary (119/132): Exclua e arquive conversas do ChatGPT em massa, grátis. Busque, filtre e desarquive. Sem outra conta nem limites pagos.
+
+O Chat Cleanup adiciona ao chatgpt.com um painel lateral onde você pode buscar, filtrar e selecionar muitas conversas de uma vez, arquivar ou excluir todas em um só lote, desarquivar conversas e manter as importantes protegidas.
+
+SEM LIMITES ARTIFICIAIS
+• Todos os recursos atuais são gratuitos
+• Sem limite pago para a quantidade de conversas que você seleciona, arquiva ou exclui
+• Sem outra conta
+O próprio ChatGPT pode desacelerar lotes muito grandes. Nesse caso, o Chat Cleanup espera e tenta de novo, ou pausa para você retomar depois.
+
+ENCONTRE CONVERSAS RAPIDAMENTE
+• Busque pelo título
+• Filtre por última atividade (mais de 30, 90 ou 180 dias, mais de um ano) ou por um período específico
+• Mostre um só Projeto ou apenas as conversas sem título
+• Ordene por atividade ou título
+
+GERENCIE CONVERSAS EM MASSA
+• Selecione conversas uma a uma, em intervalos com Shift + clique ou todas as exibidas
+• Arquive muitas conversas de uma vez: elas continuam na sua conta
+• Exclua muitas conversas de uma vez, após um aviso separado de exclusão permanente
+• Acompanhe o progresso conversa por conversa, veja cada falha e interrompa um lote quando quiser (as conversas já excluídas não voltam)
+
+SEU ARQUIVO, ORGANIZADO
+• Veja suas conversas arquivadas em uma aba Arquivo própria, incluindo as de Projetos; se o ChatGPT retornar só parte da lista, o painel avisa
+• Busque e filtre o arquivo como no histórico
+• Desarquive várias conversas de uma vez
+• Exclua permanentemente as conversas arquivadas de que não precisa mais
+
+PROTEÇÃO E SEGURANÇA
+• Nada é arquivado ou excluído até você confirmar
+• A confirmação mostra quantas conversas serão afetadas e lista todas
+• “Selecionar tudo” e “Inverter seleção” ignoram conversas fixadas, de Projetos e marcadas por você como protegidas. Você ainda pode selecionar uma manualmente; a confirmação avisa sobre isso.
+• Lotes interrompidos ficam salvos no navegador e podem ser retomados após recarregar
+
+PRIVACIDADE
+O Chat Cleanup não precisa de conta própria e não tem servidores do desenvolvedor, análise de uso nem anúncios. Ele funciona só no chatgpt.com e se comunica somente com o ChatGPT, pela sua sessão já iniciada. Para verificar um resultado, ele pode carregar do ChatGPT os detalhes de uma conversa selecionada; o conteúdo das mensagens não é analisado, guardado nem enviado ao desenvolvedor. Configurações, IDs de conversas protegidas e lotes inacabados (IDs e títulos das conversas) ficam salvos localmente no Chrome.
+
+COMO FUNCIONA
+1. Abra o ChatGPT e clique em “Gerenciar conversas”.
+2. Escolha Conversas ou Arquivo e depois busque, filtre e selecione.
+3. Revise o lote e confirme.
+4. Acompanhe o progresso.
+
+O Chat Cleanup funciona com o site do ChatGPT no Chrome e requer uma conta do ChatGPT com sessão iniciada. É uma extensão independente, não afiliada à OpenAI nem endossada por ela.
+
+## fr
+
+Name (63/75): Supprimer et archiver vos chats ChatGPT en masse — Chat Cleanup
+
+Summary (116/132): Supprimez et archivez vos chats ChatGPT en masse, gratuitement. Recherche, filtres, désarchivage. Sans autre compte.
+
+Chat Cleanup ajoute à chatgpt.com un panneau latéral où vous pouvez rechercher, filtrer et sélectionner de nombreuses conversations à la fois, les archiver ou les supprimer en un seul lot, désarchiver des conversations et garder les plus importantes à l’abri.
+
+SANS LIMITE ARTIFICIELLE
+• Toutes les fonctionnalités actuelles sont gratuites
+• Aucune limite payante sur le nombre de conversations sélectionnées, archivées ou supprimées
+• Sans autre compte
+ChatGPT peut lui-même ralentir les très gros lots. Chat Cleanup patiente alors et réessaie, ou se met en pause pour que vous puissiez reprendre plus tard.
+
+TROUVEZ VITE VOS CONVERSATIONS
+• Recherchez dans les titres
+• Filtrez par dernière activité (plus de 30, 90 ou 180 jours, plus d’un an) ou par période précise
+• Affichez un seul Projet ou uniquement les conversations sans titre
+• Triez par activité ou par titre
+
+GÉREZ VOS CONVERSATIONS EN MASSE
+• Sélectionnez les conversations une par une, par plages avec Maj + clic, ou toutes celles affichées
+• Archivez de nombreuses conversations à la fois : elles restent dans votre compte
+• Supprimez de nombreuses conversations à la fois, après un avertissement distinct de suppression définitive
+• Suivez la progression conversation par conversation, voyez chaque échec et arrêtez un lot à tout moment (les conversations déjà supprimées le restent)
+
+VOS ARCHIVES, EN ORDRE
+• Consultez vos conversations archivées dans leur propre onglet Archives, y compris celles des Projets ; si ChatGPT ne renvoie qu’une partie de la liste, le panneau vous le signale
+• Recherchez et filtrez dans les archives comme dans votre historique
+• Désarchivez plusieurs conversations à la fois
+• Supprimez définitivement les conversations archivées devenues inutiles
+
+PROTECTION ET SÉCURITÉ
+• Rien n’est archivé ni supprimé avant votre confirmation
+• La confirmation indique combien de conversations sont concernées et les énumère
+• « Tout sélectionner » et « Inverser la sélection » ignorent les conversations épinglées, celles des Projets et celles que vous marquez comme protégées. Vous pouvez toujours en sélectionner une à la main ; la confirmation vous le signale.
+• Les lots interrompus sont enregistrés dans votre navigateur et peuvent être repris après un rechargement
+
+CONFIDENTIALITÉ
+Chat Cleanup ne demande pas de compte propre et n’a ni serveur du développeur, ni mesure d’audience, ni publicité. Il fonctionne uniquement sur chatgpt.com et ne communique qu’avec ChatGPT, via votre session déjà ouverte. Pour vérifier un résultat, il peut charger depuis ChatGPT les détails d’une conversation sélectionnée ; le contenu des messages n’est ni analysé, ni conservé, ni envoyé au développeur. Les réglages, les identifiants des conversations protégées et les lots inachevés (identifiants et titres) sont enregistrés localement dans Chrome.
+
+FONCTIONNEMENT
+1. Ouvrez ChatGPT et cliquez sur « Gérer les conversations ».
+2. Choisissez Conversations ou Archives, puis recherchez, filtrez et sélectionnez.
+3. Vérifiez le lot et confirmez.
+4. Suivez la progression.
+
+Chat Cleanup fonctionne avec le site ChatGPT dans Chrome et nécessite un compte ChatGPT connecté. C’est une extension indépendante, non affiliée à OpenAI ni approuvée par OpenAI.
+
+## tr
+
+Name (60/75): ChatGPT sohbetlerini toplu silme ve arşivleme — Chat Cleanup
+
+Summary (128/132): ChatGPT sohbetlerini ücretsiz toplu silin ve arşivleyin. Arayın, filtreleyin, arşivden çıkarın. Ek hesap veya ücretli sınır yok.
+
+Chat Cleanup, chatgpt.com’a bir yan panel ekler. Bu panelde çok sayıda sohbeti aynı anda arayabilir, filtreleyebilir ve seçebilir, tek işlemde arşivleyebilir veya silebilir, sohbetleri arşivden çıkarabilir ve önemli olanları koruyabilirsiniz.
+
+YAPAY SINIR YOK
+• Mevcut tüm özellikler ücretsiz
+• Seçtiğiniz, arşivlediğiniz veya sildiğiniz sohbet sayısında ücretli sınır yok
+• Ek hesap yok
+ChatGPT çok büyük işlemleri kendisi yavaşlatabilir. Bu durumda Chat Cleanup bekleyip yeniden dener veya daha sonra sürdürebilmeniz için duraklar.
+
+SOHBETLERİ HIZLA BULUN
+• Sohbet başlıklarında arayın
+• Son etkinliğe (30, 90 veya 180 günden eski, bir yıldan eski) ya da özel bir tarih aralığına göre filtreleyin
+• Yalnızca tek bir Projeyi veya yalnızca başlıksız sohbetleri gösterin
+• Etkinliğe veya başlığa göre sıralayın
+
+SOHBETLERİ TOPLU YÖNETİN
+• Sohbetleri tek tek, Shift + tıklama ile aralık olarak veya gösterilenlerin tümünü seçin
+• Çok sayıda sohbeti aynı anda arşivleyin; hesabınızda kalırlar
+• Ayrı bir kalıcı silme uyarısının ardından çok sayıda sohbeti aynı anda silin
+• İlerlemeyi sohbet sohbet izleyin, her hatayı görün, işlemi istediğiniz zaman durdurun (silinmiş sohbetler geri gelmez)
+
+ARŞİVİNİZ DÜZENLİ
+• Projelerdekiler dahil, arşivlenmiş sohbetlerinizi ayrı bir Arşiv sekmesinde görün; ChatGPT listenin yalnızca bir kısmını döndürürse panel sizi bilgilendirir
+• Arşivde, geçmişinizde olduğu gibi arayın ve filtreleyin
+• Birden fazla sohbeti aynı anda arşivden çıkarın
+• Artık gerekmeyen arşivlenmiş sohbetleri kalıcı olarak silin
+
+KORUMA VE GÜVENLİK
+• Siz onaylayana kadar hiçbir şey arşivlenmez veya silinmez
+• Onay penceresi kaç sohbetin etkileneceğini gösterir ve bunları listeler
+• “Tümünü seç” ve “Seçimi tersine çevir”; sabitlenmiş sohbetleri, Projelerdeki sohbetleri ve korunan olarak işaretlediklerinizi atlar. Yine de istediğinizi elle seçebilirsiniz; onay penceresi bunu belirtir.
+• Yarıda kalan işlemler tarayıcınızda saklanır ve sayfa yenilendikten sonra sürdürülebilir
+
+GİZLİLİK
+Chat Cleanup kendine ait bir hesap gerektirmez; geliştiriciye ait sunucusu, analiz aracı ve reklamı yoktur. Yalnızca chatgpt.com’da çalışır ve mevcut açık oturumunuz üzerinden yalnızca ChatGPT ile iletişim kurar. Bir sonucu doğrulamak için seçilen bir sohbetin ayrıntılarını ChatGPT’den yükleyebilir; mesaj içeriği analiz edilmez, saklanmaz ve geliştiriciye gönderilmez. Ayarlar, korunan sohbetlerin kimlikleri ve tamamlanmamış işlemler (sohbet kimlikleri ve başlıkları) Chrome’da yerel olarak saklanır.
+
+NASIL ÇALIŞIR?
+1. ChatGPT’yi açın ve “Sohbetleri yönet” düğmesine tıklayın.
+2. Sohbetler veya Arşiv sekmesini seçin, ardından arayın, filtreleyin ve seçin.
+3. İşlemi inceleyin ve onaylayın.
+4. İlerlemeyi izleyin.
+
+Chat Cleanup, Chrome’da ChatGPT web sitesiyle çalışır ve oturum açılmış bir ChatGPT hesabı gerektirir. Bağımsız bir uzantıdır; OpenAI ile bağlantılı değildir ve OpenAI tarafından onaylanmamıştır.

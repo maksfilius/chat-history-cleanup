@@ -4,7 +4,7 @@ Deployed by `.github/workflows/pages.yml` on every push to `main` that touches `
 
 | Path                          | Source                                                               |
 | ----------------------------- | -------------------------------------------------------------------- |
-| `/`, `/de/`, `/ja/`, `/ko/`, `/zh-tw/`, `/ru/` | **Generated** by `npm run build:site` from `marketing/site/home.mjs` + `marketing/copy/<lang>.json`. Do not edit the HTML. |
+| `/`, `/de/`, `/ja/`, `/ko/`, `/zh-tw/`, `/ru/`, `/es/`, `/pt-br/`, `/fr/`, `/tr/` | **Generated** by `npm run build:site` from `marketing/site/home.mjs` + `marketing/copy/<lang>.json`. Do not edit the HTML. |
 | `/features/archive-manager/`  | hand-written feature page (English)                                  |
 | `/blog/`                      | `pages/blog/` — index plus one directory per post                    |
 | `/changelog/`                 | `pages/changelog/index.html`                                         |

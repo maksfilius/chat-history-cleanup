@@ -70,13 +70,13 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 
 ## Languages (0.3.0)
 
-Packaged locales: `en`, `de`, `ja`, `ko`, `ru`, `zh_TW`. Run these once per locale (switching with
+Packaged locales: `en`, `de`, `es`, `fr`, `ja`, `ko`, `pt_BR`, `ru`, `tr`, `zh_TW`. Run these once per locale (switching with
 the **…** menu is enough; repeat the first item with Chrome's UI language for at least one non-English
 locale).
 
 - [ ] With no language chosen, the panel follows Chrome's UI language; an unsupported Chrome
       language falls back to English.
-- [ ] **…** → language lists all six languages plus "Chrome language"; the choice applies at once,
+- [ ] **…** → language lists all ten languages plus "Chrome language"; the choice applies at once,
       survives a reload, and "Chrome language" removes it.
 - [ ] Launcher (`Manage chats` / `Chats verwalten` / `チャット管理` / `채팅 관리` / `Управление чатами` /
       `管理對話`), tabs, filters, sort menu, counters, dialogs, progress, failure report and the
@@ -139,7 +139,7 @@ locale).
       and removed), `newsSeen` (last release announced), `firstTip` (first-run tip closed) and
       `language` (only when a language was chosen by hand). It never contains the bearer token or messages.
 - [ ] Full detail response message content is not logged, rendered, or persisted.
-- [ ] `unzip -Z1 chat-cleanup.zip` lists exactly manifest, `_locales/{de,en,ja,ko,ru,zh_TW}/messages.json`,
+- [ ] `unzip -Z1 chat-cleanup.zip` lists exactly manifest, `_locales/{de,en,es,fr,ja,ko,pt_BR,ru,tr,zh_TW}/messages.json`,
       content bundle, MAIN pageBridge bundle, background worker, popup page and script, and four icons.
 - [ ] Screenshot assets use disposable titles and contain no account email, real message content,
       or other personal information.

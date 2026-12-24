@@ -15,6 +15,10 @@
     <link rel="alternate" hreflang="ko" href="https://chatcleanup.com/ko/" />
     <link rel="alternate" hreflang="zh-TW" href="https://chatcleanup.com/zh-tw/" />
     <link rel="alternate" hreflang="ru" href="https://chatcleanup.com/ru/" />
+    <link rel="alternate" hreflang="es" href="https://chatcleanup.com/es/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://chatcleanup.com/pt-br/" />
+    <link rel="alternate" hreflang="fr" href="https://chatcleanup.com/fr/" />
+    <link rel="alternate" hreflang="tr" href="https://chatcleanup.com/tr/" />
     <link rel="alternate" hreflang="x-default" href="https://chatcleanup.com/" />
     <meta property="og:url" content="https://chatcleanup.com/zh-tw/" />
     <meta property="og:type" content="website" />
@@ -25,6 +29,10 @@
     <meta property="og:locale:alternate" content="ja_JP" />
     <meta property="og:locale:alternate" content="ko_KR" />
     <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="tr_TR" />
     <meta property="og:title" content="掌控你的 ChatGPT 對話紀錄 — Chat Cleanup" />
     <meta property="og:description" content="搜尋、篩選、批次刪除、封存與取消封存 ChatGPT 對話，一次搞定。免費的 Chrome 擴充功能。" />
     <meta property="og:image" content="https://chatcleanup.com/assets/og/zh-tw.jpg" />
@@ -63,7 +71,7 @@
       :lang(zh-TW) h1 { word-break: keep-all; }
       :lang(ja) :is(h1, h2, h3, .lede) { word-break: auto-phrase; }
       :is(:lang(ja), :lang(ko), :lang(zh-TW)) h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
-      :is(:lang(ru), :lang(de)) h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); }
+      :is(:lang(ru), :lang(de), :lang(es), :lang(pt), :lang(fr), :lang(tr)) h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); }
       p { margin: 0; text-wrap: pretty; }
       .lede { color: var(--ink-soft); font-size: clamp(1.05rem, 1.8vw, 1.2rem); }
       section { position: relative; padding-block: clamp(72px, 9vw, 120px); }
@@ -241,7 +249,7 @@
           <a class="hide-md" href="../changelog/">最新消息</a>
           <details class="lang">
       <summary aria-label="語言: 繁體中文"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.9 10h14.2M10 2.75c2 2.1 3 4.5 3 7.25s-1 5.15-3 7.25c-2-2.1-3-4.5-3-7.25s1-5.15 3-7.25Z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>繁中</span></summary>
-      <ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="../zh-tw/" hreflang="zh-TW" lang="zh-TW" aria-current="page">繁體中文</a></li><li><a href="../ru/" hreflang="ru" lang="ru">Русский</a></li></ul>
+      <ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="../zh-tw/" hreflang="zh-TW" lang="zh-TW" aria-current="page">繁體中文</a></li><li><a href="../ru/" hreflang="ru" lang="ru">Русский</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../tr/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
     </details>
           <a class="btn btn-lime btn-sm" href="https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi" target="_blank" rel="noopener">加到 Chrome<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </nav>
@@ -400,7 +408,7 @@
             </details>
             <details>
               <summary>支援哪些語言？</summary>
-              <div class="answer"><p>面板提供英文、德文、日文、韓文、繁體中文與俄文介面。預設會跟隨你的 Chrome 語言，你也可以從面板選單中選擇其他語言。</p></div>
+              <div class="answer"><p>面板提供英文、德文、日文、韓文、繁體中文、俄文、西班牙文、巴西葡萄牙文、法文與土耳其文介面。預設會跟隨你的 Chrome 語言，你也可以從面板選單中選擇其他語言。</p></div>
             </details>
           </div>
         </div>
@@ -428,7 +436,7 @@
           <a href="../privacy/">隱私權政策</a>
           <a href="mailto:chatcleanup.support@gmail.com">支援</a>
         </nav>
-        <ul class="footer-langs" aria-label="語言"><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="../zh-tw/" hreflang="zh-TW" lang="zh-TW" aria-current="page">繁體中文</a></li><li><a href="../ru/" hreflang="ru" lang="ru">Русский</a></li></ul>
+        <ul class="footer-langs" aria-label="語言"><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="../zh-tw/" hreflang="zh-TW" lang="zh-TW" aria-current="page">繁體中文</a></li><li><a href="../ru/" hreflang="ru" lang="ru">Русский</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../tr/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
         <p class="disclaimer">Chat Cleanup 是獨立的 Chrome 擴充功能，與 OpenAI 沒有關聯，也未獲得 OpenAI 認可或贊助。ChatGPT 是 OpenAI 的商標。</p>
       </div>
     </footer>
@@ -438,6 +446,6 @@
       document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); } });
     </script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Chat Cleanup","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","url":"https://chatcleanup.com/zh-tw/","inLanguage":"zh-TW","installUrl":"https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi","description":"免費的 Chrome 擴充功能，批次刪除與封存 ChatGPT 對話。搜尋與篩選對話紀錄、取消封存已封存的對話，並保護重要對話。","screenshot":"https://chatcleanup.com/assets/og/zh-tw.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true},{"@type":"FAQPage","inLanguage":"zh-TW","mainEntity":[{"@type":"Question","name":"如何一次刪除多則 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"安裝 Chat Cleanup，開啟 chatgpt.com 並點選「管理對話」。勾選要處理的對話 — 可逐一勾選、按住 Shift 點選一個範圍，或選取篩選後顯示的全部對話 — 然後選擇「刪除」。在確認畫面中核對數量與清單後再確認。 已刪除的對話無法復原。如果之後可能還會用到，請改用封存。"}},{"@type":"Question","name":"可以一次封存多則對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。選取對話後選擇「封存」。對話會從側邊欄移除，但仍保留在你的帳戶中，之後可以從「封存」分頁取消封存。 封存後，ChatGPT 可能需要幾分鐘才會更新側邊欄。"}},{"@type":"Question","name":"如何找到很久以前的 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"搜尋標題，或開啟篩選並選擇最後活動的時間：超過 30、90 或 180 天、超過 1 年，或自訂日期範圍。你也可以只顯示單一專案，或只顯示未命名的對話。"}},{"@type":"Question","name":"如何管理已封存的對話？","acceptedAnswer":{"@type":"Answer","text":"切換到「封存」分頁。這裡會列出你已封存的對話（包括專案中的對話），並提供與對話紀錄相同的搜尋與篩選。你可以在這裡取消封存對話，或將它們永久刪除。如果 ChatGPT 只傳回部分清單，面板會顯示警告。"}},{"@type":"Question","name":"可以一次取消封存多則對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。在「封存」分頁中選取對話，然後選擇「取消封存」。確認後，對話就會回到你的對話紀錄。ChatGPT 的側邊欄可能需要幾分鐘才會顯示。"}},{"@type":"Question","name":"可以保護重要的對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。已釘選的對話與專案中的對話會自動被批次選取略過，你也可以將其他任何對話標記為受保護。「全選」和「反向選取」都不會納入受保護的對話。 保護功能是為了避免在批次選取時誤選，並不會鎖定對話。你仍可手動選取受保護的對話，確認畫面也會特別提醒。"}},{"@type":"Question","name":"封存和刪除有什麼不同？","acceptedAnswer":{"@type":"Answer","text":"封存會將對話移出你的對話紀錄，但不會刪除，隨時都可以取消封存。刪除則是永久性的，無法復原。"}},{"@type":"Question","name":"已刪除的 ChatGPT 對話可以復原嗎？","acceptedAnswer":{"@type":"Answer","text":"不行。對話一經刪除就會從你的帳戶中消失，Chat Cleanup 也無法將它復原。因此每次刪除前，都會先顯示確切的批次內容。"}},{"@type":"Question","name":"為什麼封存後對話還在？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT 可能已接受封存請求，但側邊欄與封存清單尚未更新。請等待幾分鐘再檢查，不要立刻重複操作。"}},{"@type":"Question","name":"如何刪除所有 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT 提供「設定 → 資料控管 → 刪除所有聊天」，會刪除全部內容且無法復原。如果你想選擇要處理的批次、保留其餘對話，請使用 Chat Cleanup。"}},{"@type":"Question","name":"Chat Cleanup 是免費的嗎？","acceptedAnswer":{"@type":"Answer","text":"是的。目前所有功能都免費，可刪除或封存的對話數量也沒有付費限制。ChatGPT 可能會放慢非常大型的批次；這時 Chat Cleanup 會等待後重試，或暫停讓你稍後繼續。 Chat Cleanup 是獨立的擴充功能，與 OpenAI 沒有關聯。"}},{"@type":"Question","name":"Chat Cleanup 會儲存我的對話嗎？","acceptedAnswer":{"@type":"Answer","text":"不會。它會從 ChatGPT 讀取標題與日期來顯示清單。在你的瀏覽器中，它只保留自己的資料：設定、你保護的對話 ID，以及批次未完成時其中對話的 ID 與標題。不會傳送任何資料給開發者。"}},{"@type":"Question","name":"支援哪些語言？","acceptedAnswer":{"@type":"Answer","text":"面板提供英文、德文、日文、韓文、繁體中文與俄文介面。預設會跟隨你的 Chrome 語言，你也可以從面板選單中選擇其他語言。"}}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Chat Cleanup","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","url":"https://chatcleanup.com/zh-tw/","inLanguage":"zh-TW","installUrl":"https://chromewebstore.google.com/detail/chat-cleanup-%E2%80%94-bulk-archi/ldaeofnbfjlljghcfflkalndgfkdeahi","description":"免費的 Chrome 擴充功能，批次刪除與封存 ChatGPT 對話。搜尋與篩選對話紀錄、取消封存已封存的對話，並保護重要對話。","screenshot":"https://chatcleanup.com/assets/og/zh-tw.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true},{"@type":"FAQPage","inLanguage":"zh-TW","mainEntity":[{"@type":"Question","name":"如何一次刪除多則 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"安裝 Chat Cleanup，開啟 chatgpt.com 並點選「管理對話」。勾選要處理的對話 — 可逐一勾選、按住 Shift 點選一個範圍，或選取篩選後顯示的全部對話 — 然後選擇「刪除」。在確認畫面中核對數量與清單後再確認。 已刪除的對話無法復原。如果之後可能還會用到，請改用封存。"}},{"@type":"Question","name":"可以一次封存多則對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。選取對話後選擇「封存」。對話會從側邊欄移除，但仍保留在你的帳戶中，之後可以從「封存」分頁取消封存。 封存後，ChatGPT 可能需要幾分鐘才會更新側邊欄。"}},{"@type":"Question","name":"如何找到很久以前的 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"搜尋標題，或開啟篩選並選擇最後活動的時間：超過 30、90 或 180 天、超過 1 年，或自訂日期範圍。你也可以只顯示單一專案，或只顯示未命名的對話。"}},{"@type":"Question","name":"如何管理已封存的對話？","acceptedAnswer":{"@type":"Answer","text":"切換到「封存」分頁。這裡會列出你已封存的對話（包括專案中的對話），並提供與對話紀錄相同的搜尋與篩選。你可以在這裡取消封存對話，或將它們永久刪除。如果 ChatGPT 只傳回部分清單，面板會顯示警告。"}},{"@type":"Question","name":"可以一次取消封存多則對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。在「封存」分頁中選取對話，然後選擇「取消封存」。確認後，對話就會回到你的對話紀錄。ChatGPT 的側邊欄可能需要幾分鐘才會顯示。"}},{"@type":"Question","name":"可以保護重要的對話嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。已釘選的對話與專案中的對話會自動被批次選取略過，你也可以將其他任何對話標記為受保護。「全選」和「反向選取」都不會納入受保護的對話。 保護功能是為了避免在批次選取時誤選，並不會鎖定對話。你仍可手動選取受保護的對話，確認畫面也會特別提醒。"}},{"@type":"Question","name":"封存和刪除有什麼不同？","acceptedAnswer":{"@type":"Answer","text":"封存會將對話移出你的對話紀錄，但不會刪除，隨時都可以取消封存。刪除則是永久性的，無法復原。"}},{"@type":"Question","name":"已刪除的 ChatGPT 對話可以復原嗎？","acceptedAnswer":{"@type":"Answer","text":"不行。對話一經刪除就會從你的帳戶中消失，Chat Cleanup 也無法將它復原。因此每次刪除前，都會先顯示確切的批次內容。"}},{"@type":"Question","name":"為什麼封存後對話還在？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT 可能已接受封存請求，但側邊欄與封存清單尚未更新。請等待幾分鐘再檢查，不要立刻重複操作。"}},{"@type":"Question","name":"如何刪除所有 ChatGPT 對話？","acceptedAnswer":{"@type":"Answer","text":"ChatGPT 提供「設定 → 資料控管 → 刪除所有聊天」，會刪除全部內容且無法復原。如果你想選擇要處理的批次、保留其餘對話，請使用 Chat Cleanup。"}},{"@type":"Question","name":"Chat Cleanup 是免費的嗎？","acceptedAnswer":{"@type":"Answer","text":"是的。目前所有功能都免費，可刪除或封存的對話數量也沒有付費限制。ChatGPT 可能會放慢非常大型的批次；這時 Chat Cleanup 會等待後重試，或暫停讓你稍後繼續。 Chat Cleanup 是獨立的擴充功能，與 OpenAI 沒有關聯。"}},{"@type":"Question","name":"Chat Cleanup 會儲存我的對話嗎？","acceptedAnswer":{"@type":"Answer","text":"不會。它會從 ChatGPT 讀取標題與日期來顯示清單。在你的瀏覽器中，它只保留自己的資料：設定、你保護的對話 ID，以及批次未完成時其中對話的 ID 與標題。不會傳送任何資料給開發者。"}},{"@type":"Question","name":"支援哪些語言？","acceptedAnswer":{"@type":"Answer","text":"面板提供英文、德文、日文、韓文、繁體中文、俄文、西班牙文、巴西葡萄牙文、法文與土耳其文介面。預設會跟隨你的 Chrome 語言，你也可以從面板選單中選擇其他語言。"}}]}]}</script>
   </body>
 </html>

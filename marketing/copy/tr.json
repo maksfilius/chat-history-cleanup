@@ -1,0 +1,303 @@
+{
+  "brand": "Chat Cleanup",
+  "screens": {
+    "overview": {
+      "headline": "ChatGPT *geçmişinizin* kontrolü sizde",
+      "text": "Sohbetleri arayın, filtreleyin, arşivleyin, arşivden çıkarın ve silin.",
+      "pill": "İzleme ve reklam yok"
+    },
+    "filters": {
+      "headline": "Aradığınız sohbeti *hemen bulun*",
+      "text": "Son etkinliğe, tarih aralığına, başlığa veya Projeye göre filtreleyin."
+    },
+    "bulk": {
+      "headline": "ChatGPT sohbetlerini toplu silin ve arşivleyin. *Ücretsiz.*",
+      "text": "Sohbetlerinizi bulun, yönetin ve arşivden çıkarın.",
+      "pill": "Ücretli sınır yok · Ek hesap yok"
+    },
+    "archive": {
+      "headline": "Arşiviniz nihayet *düzenli*",
+      "text": "Arşivlenmiş sohbetleri bulun, toplu olarak arşivden çıkarın veya silin."
+    },
+    "safety": {
+      "headline": "Önemli sohbetleriniz *güvende*",
+      "text": "Korunan sohbetler varsayılan olarak atlanır. Her işlemi onaylamadan önce inceleyin."
+    }
+  },
+  "project": "Ürün lansmanı",
+  "chats": [
+    "3. çeyrek ürün planı",
+    "Vergi beyannamesi listesi",
+    "Açılış sayfası metinleri",
+    "Lansman e-postaları",
+    "Lizbon gezisi",
+    "Haftalık yemek planı",
+    "Sözleşme maddesi çevirisi",
+    "Ödeme adımında hata",
+    "Ürün araştırması",
+    "React geliştirme notları",
+    "SQL JOIN örneği",
+    "Antrenman programı",
+    "Pazarlama stratejisi",
+    "Docker yapılandırması",
+    "Üç aylık planlama",
+    "E-posta doğrulama regex’i",
+    "Mülakat soruları",
+    "Python ile veri temizleme",
+    "Doğum günü hediyesi fikirleri",
+    "Yeni sohbet",
+    "Kitap özeti notları",
+    "Excel özet tablo yardımı",
+    "Eski karşılama akışı",
+    "Konferans konuşması taslağı",
+    "Ev arama",
+    "Podcast bölüm fikirleri",
+    "2025 bütçe taslağı",
+    "Logo geri bildirimi",
+    "Basın kiti listesi",
+    "Yılbaşı kartı fikirleri",
+    "Eski özgeçmiş taslağı",
+    "E-tablo makroları"
+  ],
+  "site": {
+    "meta": {
+      "title": "ChatGPT Sohbetlerini Toplu Silme ve Arşivleme | Chat Cleanup",
+      "description": "ChatGPT sohbetlerini toplu silmek ve arşivlemek için ücretsiz Chrome uzantısı. Geçmişinizde arayın, filtreleyin, arşivden çıkarın ve önemli olanları koruyun.",
+      "ogTitle": "ChatGPT geçmişinizin kontrolü sizde — Chat Cleanup",
+      "ogDescription": "ChatGPT sohbetlerinizi tek yerden arayın, filtreleyin, toplu silin, arşivleyin ve arşivden çıkarın. Ücretsiz Chrome uzantısı.",
+      "languageName": "Türkçe"
+    },
+    "nav": {
+      "skip": "İçeriğe geç",
+      "features": "Özellikler",
+      "how": "Nasıl çalışır?",
+      "guides": "Rehberler",
+      "news": "Yenilikler",
+      "language": "Dil",
+      "cta": "Chrome’a ekle"
+    },
+    "hero": {
+      "title": "ChatGPT *geçmişinizin* kontrolü sizde.",
+      "lede": "Sohbetlerinizi tek yerden arayın, filtreleyin, toplu silin, arşivleyin ve arşivden çıkarın.",
+      "cta": "Chrome’a ekle — ücretsiz",
+      "secondary": "Nasıl çalıştığını görün",
+      "trust": [
+        "Ücretli sınır olmadan toplu silme",
+        "Toplu arşivleme ve arşivden çıkarma",
+        "Ek hesap yok",
+        "İzleme ve reklam yok"
+      ],
+      "alt": "ChatGPT içinde Chat Cleanup paneli: altı sohbet seçili, Arşivle (6) ve Sil (6) düğmeleri görünüyor; sabitlenmiş ve korunan sohbetler işaretli."
+    },
+    "benefits": [
+      {
+        "title": "Bulun",
+        "text": "Başlıklarda arayın; son etkinliğe, tarihe veya Projeye göre filtreleyin."
+      },
+      {
+        "title": "Yönetin",
+        "text": "Sohbetlerinizi ve arşivinizi aynı panelde yönetin."
+      },
+      {
+        "title": "Temizleyin",
+        "text": "Onlarca sohbeti tek işlemde arşivleyin veya silin."
+      },
+      {
+        "title": "Koruyun",
+        "text": "Sabitlenmiş, Projelerdeki ve korunan sohbetler toplu seçimin dışında kalır."
+      }
+    ],
+    "features": {
+      "title": "ChatGPT sohbetlerini toplu silin, arşivleyin ve arşivden çıkarın",
+      "lede": "Uzun bir ChatGPT geçmişini düzenli tutmak için gereken her şey, zaten kullandığınız sayfanın içinde.",
+      "items": [
+        {
+          "id": "search",
+          "title": "Arama ve filtreler",
+          "text": "Yüzlerce sohbetlik bir geçmişte bile sohbetleri başlığa, son etkinliğe, tarih aralığına veya Projeye göre bulun."
+        },
+        {
+          "id": "delete",
+          "title": "Toplu silme",
+          "text": "Çok sayıda sohbeti seçin ve kesin sayıyı ve başlıkları gösteren onayın ardından tek işlemde silin."
+        },
+        {
+          "id": "archive",
+          "title": "Toplu arşivleme",
+          "text": "Hiçbir şeyi silmeden kenar çubuğunu sadeleştirin. Arşivlenen sohbetler hesabınızda kalır."
+        },
+        {
+          "id": "archive-manager",
+          "title": "Arşiv yöneticisi",
+          "text": "Arşivlenmiş sohbetlerinizi tek listede görün, birden fazlasını aynı anda arşivden çıkarın veya silin."
+        },
+        {
+          "id": "protect",
+          "title": "Varsayılan koruma",
+          "text": "Sabitlenmiş sohbetler, Projelerdeki sohbetler ve işaretledikleriniz toplu seçimde atlanır."
+        },
+        {
+          "id": "resume",
+          "title": "Sürdürülebilen işlemler",
+          "text": "Büyük işlemler dengeli bir hızda ilerler, her hatayı gösterir, ChatGPT istekleri sınırladığında bekler ve sayfa yenilendikten sonra sürdürülebilir."
+        }
+      ]
+    },
+    "archive": {
+      "title": "Arşiviniz nihayet düzenli",
+      "lede": "ChatGPT, arşivlenmiş sohbetleri bir ayarlar penceresinde saklar. Chat Cleanup onlara geçmişinizdekiyle aynı araçlara sahip ayrı bir sekme verir.",
+      "points": [
+        "Projelerdekiler dahil, arşivlenmiş sohbetlerinizi tek listede görün. ChatGPT listenin yalnızca bir kısmını döndürürse panel sizi bilgilendirir.",
+        "Arşivde başlığa, tarihe veya Projeye göre arayın ve filtreleyin.",
+        "Birden fazla sohbeti tek işlemde geçmişinize döndürün.",
+        "Artık gerekmeyen arşivlenmiş sohbetleri ayrı bir uyarının ardından silin."
+      ],
+      "more": "Arşiv yöneticisi hakkında daha fazla bilgi",
+      "alt": "Chat Cleanup’ın Arşiv sekmesi: on arşivlenmiş sohbetten üçü seçili, Arşivden çıkar (3) ve Sil (3) düğmeleri görünüyor."
+    },
+    "how": {
+      "title": "Birden fazla ChatGPT sohbeti nasıl silinir veya arşivlenir?",
+      "lede": "Üç adım; siz onaylayana kadar hiçbir şey değişmez.",
+      "steps": [
+        {
+          "title": "ChatGPT’de Chat Cleanup’ı açın",
+          "text": "chatgpt.com’un köşesindeki “Sohbetleri yönet” düğmesine tıklayın. Panel sohbetlerinizin yanında açılır ve ChatGPT’nin açık veya koyu temasına uyar.",
+          "alt": "22 sohbeti listeleyen Chat Cleanup paneli: Sohbetler ve Arşiv sekmeleri, arama ve işaretlenmiş sabit ve korunan sohbetler."
+        },
+        {
+          "title": "Sohbetleri bulun ve seçin",
+          "text": "Arayın, son etkinliğe veya Projeye göre filtreleyin, ardından sohbetleri tek tek, Shift + tıklama ile veya topluca seçin. Filtreler kendiliğinden hiçbir şey seçmez.",
+          "alt": "Son etkinliği 180 günden eski sohbetler: 22 sohbetten 10’u gösteriliyor."
+        },
+        {
+          "title": "İnceleyin, sonra uygulayın",
+          "text": "Arşivleyin, arşivden çıkarın veya silin. Onay penceresi kaç sohbetin etkileneceğini gösterir ve bunları listeler; silme için ayrı bir uyarı vardır. İlerlemeyi sohbet sohbet izleyin.",
+          "alt": "17 sohbetin kalıcı olarak silinmesi için onay: silinen sohbetlerin kurtarılamayacağı uyarısı ve sohbet başlıkları listeleniyor."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Tasarımı gereği gizli. Varsayılan olarak dikkatli.",
+      "lede": "Chat Cleanup yalnızca chatgpt.com’da çalışır ve açık oturumunuz üzerinden yalnızca ChatGPT’ye istek gönderir. Sohbetleriniz geliştiriciye veya üçüncü taraflara gönderilmez.",
+      "privacyHeading": "Gizlilik",
+      "privacyPoints": [
+        "Chat Cleanup hesabı yok, geliştiriciye ait sunucu yok, bulut eşitlemesi yok.",
+        "Uzantıda analiz, izleyici veya reklam yok.",
+        "Chrome’da yerel olarak yalnızca kendi verileri saklanır: ayarlar, korunan sohbetlerin kimlikleri ve tamamlanmamış işlemler (sohbet kimlikleri ve başlıkları).",
+        "Bir sonucu doğrulamak, sohbetin mesajlarını ChatGPT’den yükleyebilir. Mesajlar analiz edilmez, saklanmaz ve geliştiriciye gönderilmez."
+      ],
+      "safetyHeading": "Güvenlik",
+      "safetyPoints": [
+        "Siz işlemi tam olarak onaylayana kadar hiçbir şey arşivlenmez veya silinmez.",
+        "Toplu seçim; sabitlenmiş, Projelerdeki ve korunan sohbetleri atlar. Yine de istediğinizi elle seçebilirsiniz.",
+        "Yarıda kalan işlemler, sürdürebilmeniz için tarayıcınızda saklanır. Kaydı atmak hiçbir sohbeti silmez ve hiçbir şeyi geri almaz."
+      ],
+      "link": "Gizlilik politikasını okuyun"
+    },
+    "faq": {
+      "title": "Sık sorulan sorular",
+      "items": [
+        {
+          "q": "Birden fazla ChatGPT sohbetini nasıl silerim?",
+          "a": [
+            "Chat Cleanup’ı yükleyin, chatgpt.com’u açın ve “Sohbetleri yönet” düğmesine tıklayın. İstediğiniz sohbetleri tek tek, Shift + tıklama ile aralık olarak veya bir filtrenin gösterdiklerinin tümünü işaretleyin, ardından “Sil”i seçin. Onay penceresindeki sayıyı ve listeyi kontrol edip onaylayın.",
+            "Silinen sohbetler kurtarılamaz. Bir sohbete yeniden ihtiyaç duyabilecekseniz silmek yerine arşivleyin."
+          ]
+        },
+        {
+          "q": "Birden fazla sohbeti aynı anda arşivleyebilir miyim?",
+          "a": [
+            "Evet. Sohbetleri seçin ve “Arşivle”yi seçin. Kenar çubuğundan kalkarlar ama hesabınızda kalırlar; daha sonra Arşiv sekmesinden arşivden çıkarabilirsiniz.",
+            "Arşivlemeden sonra ChatGPT’nin kenar çubuğunu güncellemesi birkaç dakika sürebilir."
+          ]
+        },
+        {
+          "q": "Eski ChatGPT sohbetlerini nasıl bulurum?",
+          "a": [
+            "Başlığa göre arayın veya filtreleri açıp bir son etkinlik dönemi seçin: 30, 90 veya 180 günden eski, bir yıldan eski ya da özel bir tarih aralığı. Yalnızca tek bir Projeyi veya yalnızca başlıksız sohbetleri de gösterebilirsiniz."
+          ]
+        },
+        {
+          "q": "Arşivlenmiş sohbetleri nasıl yönetirim?",
+          "a": [
+            "Arşiv sekmesine geçin. Projelerdekiler dahil arşivlenmiş sohbetlerinizi, geçmişinizdekiyle aynı arama ve filtrelerle listeler. Buradan sohbetleri arşivden çıkarabilir veya kalıcı olarak silebilirsiniz. ChatGPT listenin yalnızca bir kısmını döndürürse panel bir uyarı gösterir."
+          ]
+        },
+        {
+          "q": "Birden fazla sohbeti arşivden çıkarabilir miyim?",
+          "a": [
+            "Evet. Arşiv sekmesinde sohbetleri seçin ve “Arşivden çıkar”ı seçin. Onayladıktan sonra geçmişinize dönerler. ChatGPT’nin kenar çubuğunda görünmeleri birkaç dakika sürebilir."
+          ]
+        },
+        {
+          "q": "Önemli sohbetleri koruyabilir miyim?",
+          "a": [
+            "Evet. Toplu seçim, sabitlenmiş sohbetleri ve Projelerdeki sohbetleri otomatik olarak atlar; diğer sohbetleri de korunan olarak işaretleyebilirsiniz. “Tümünü seç” ve “Seçimi tersine çevir” korunan sohbetleri dışarıda bırakır.",
+            "Koruma, yanlışlıkla toplu seçimi önler; sohbeti kilitlemez. Korunan bir sohbeti yine de elle seçebilirsiniz; onay penceresi bunu belirtir."
+          ]
+        },
+        {
+          "q": "Arşivlemek ile silmek arasındaki fark nedir?",
+          "a": [
+            "Arşivlemek, sohbeti silmeden geçmişinizden kaldırır; istediğiniz zaman arşivden çıkarabilirsiniz. Silmek kalıcıdır ve geri alınamaz."
+          ]
+        },
+        {
+          "q": "Silinen bir ChatGPT sohbeti kurtarılabilir mi?",
+          "a": [
+            "Hayır. Silinen sohbet hesabınızdan kaldırılır ve Chat Cleanup onu geri getiremez. Bu nedenle her silme işleminden önce silinecek sohbetlerin tam listesi gösterilir."
+          ]
+        },
+        {
+          "q": "Sohbetler arşivlendikten sonra neden hâlâ görünüyor?",
+          "a": [
+            "ChatGPT, kenar çubuğu ve arşiv listesi güncellenmeden önce arşivleme isteğini kabul edebilir. İşlemi tekrarlamadan önce birkaç dakika bekleyin, sonra yeniden kontrol edin."
+          ]
+        },
+        {
+          "q": "Tüm ChatGPT sohbetlerimi nasıl silerim?",
+          "a": [
+            "ChatGPT’de Ayarlar → Veri kontrolleri → Tüm sohbetleri sil seçeneği vardır; bu seçenek her şeyi kaldırır ve geri alınamaz. Belirli sohbetleri seçip geri kalanını korumak istediğinizde Chat Cleanup’ı kullanın."
+          ]
+        },
+        {
+          "q": "Chat Cleanup ücretsiz mi?",
+          "a": [
+            "Evet. Mevcut tüm özellikler ücretsizdir ve silebileceğiniz veya arşivleyebileceğiniz sohbet sayısında ücretli bir sınır yoktur. ChatGPT çok büyük işlemleri yavaşlatabilir; bu durumda Chat Cleanup bekleyip yeniden dener veya daha sonra sürdürebilmeniz için duraklar.",
+            "Chat Cleanup bağımsız bir uzantıdır ve OpenAI ile bağlantılı değildir."
+          ]
+        },
+        {
+          "q": "Chat Cleanup sohbetlerimi saklar mı?",
+          "a": [
+            "Hayır. Listenizi göstermek için ChatGPT’den başlıkları ve tarihleri okur. Tarayıcınızda yalnızca kendi verilerini tutar: ayarlar, koruduğunuz sohbetlerin kimlikleri ve bir işlem tamamlanmadığı sürece o işlemdeki sohbetlerin kimlikleri ve başlıkları. Geliştiriciye hiçbir şey gönderilmez."
+          ]
+        },
+        {
+          "q": "Hangi diller destekleniyor?",
+          "a": [
+            "Panel Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, Rusça, Japonca, Korece ve Geleneksel Çince dillerinde kullanılabilir. Chrome dilinizi izler; panel menüsünden başka bir dil seçebilirsiniz."
+          ]
+        }
+      ]
+    },
+    "final": {
+      "title": "Sohbetler sizin. Kontrol sizde.",
+      "lede": "Ek hesap olmadan toplu silin ve arşivleyin. Siz işlemi inceleyip onaylayana kadar hiçbir şey değişmez.",
+      "cta": "Chrome’a ekle"
+    },
+    "footer": {
+      "store": "Chrome Web Store",
+      "guides": "Rehberler",
+      "news": "Yenilikler",
+      "privacy": "Gizlilik politikası",
+      "support": "Destek",
+      "disclaimer": "Chat Cleanup bağımsız bir Chrome uzantısıdır; OpenAI ile bağlantılı değildir, OpenAI tarafından onaylanmaz veya desteklenmez. ChatGPT, OpenAI’ın ticari markasıdır."
+    }
+  },
+  "store": {
+    "name": "ChatGPT sohbetlerini toplu silme ve arşivleme — Chat Cleanup",
+    "summary": "ChatGPT sohbetlerini ücretsiz toplu silin ve arşivleyin. Arayın, filtreleyin, arşivden çıkarın. Ek hesap veya ücretli sınır yok.",
+    "description": "Chat Cleanup, chatgpt.com’a bir yan panel ekler. Bu panelde çok sayıda sohbeti aynı anda arayabilir, filtreleyebilir ve seçebilir, tek işlemde arşivleyebilir veya silebilir, sohbetleri arşivden çıkarabilir ve önemli olanları koruyabilirsiniz.\n\nYAPAY SINIR YOK\n• Mevcut tüm özellikler ücretsiz\n• Seçtiğiniz, arşivlediğiniz veya sildiğiniz sohbet sayısında ücretli sınır yok\n• Ek hesap yok\nChatGPT çok büyük işlemleri kendisi yavaşlatabilir. Bu durumda Chat Cleanup bekleyip yeniden dener veya daha sonra sürdürebilmeniz için duraklar.\n\nSOHBETLERİ HIZLA BULUN\n• Sohbet başlıklarında arayın\n• Son etkinliğe (30, 90 veya 180 günden eski, bir yıldan eski) ya da özel bir tarih aralığına göre filtreleyin\n• Yalnızca tek bir Projeyi veya yalnızca başlıksız sohbetleri gösterin\n• Etkinliğe veya başlığa göre sıralayın\n\nSOHBETLERİ TOPLU YÖNETİN\n• Sohbetleri tek tek, Shift + tıklama ile aralık olarak veya gösterilenlerin tümünü seçin\n• Çok sayıda sohbeti aynı anda arşivleyin; hesabınızda kalırlar\n• Ayrı bir kalıcı silme uyarısının ardından çok sayıda sohbeti aynı anda silin\n• İlerlemeyi sohbet sohbet izleyin, her hatayı görün, işlemi istediğiniz zaman durdurun (silinmiş sohbetler geri gelmez)\n\nARŞİVİNİZ DÜZENLİ\n• Projelerdekiler dahil, arşivlenmiş sohbetlerinizi ayrı bir Arşiv sekmesinde görün; ChatGPT listenin yalnızca bir kısmını döndürürse panel sizi bilgilendirir\n• Arşivde, geçmişinizde olduğu gibi arayın ve filtreleyin\n• Birden fazla sohbeti aynı anda arşivden çıkarın\n• Artık gerekmeyen arşivlenmiş sohbetleri kalıcı olarak silin\n\nKORUMA VE GÜVENLİK\n• Siz onaylayana kadar hiçbir şey arşivlenmez veya silinmez\n• Onay penceresi kaç sohbetin etkileneceğini gösterir ve bunları listeler\n• “Tümünü seç” ve “Seçimi tersine çevir”; sabitlenmiş sohbetleri, Projelerdeki sohbetleri ve korunan olarak işaretlediklerinizi atlar. Yine de istediğinizi elle seçebilirsiniz; onay penceresi bunu belirtir.\n• Yarıda kalan işlemler tarayıcınızda saklanır ve sayfa yenilendikten sonra sürdürülebilir\n\nGİZLİLİK\nChat Cleanup kendine ait bir hesap gerektirmez; geliştiriciye ait sunucusu, analiz aracı ve reklamı yoktur. Yalnızca chatgpt.com’da çalışır ve mevcut açık oturumunuz üzerinden yalnızca ChatGPT ile iletişim kurar. Bir sonucu doğrulamak için seçilen bir sohbetin ayrıntılarını ChatGPT’den yükleyebilir; mesaj içeriği analiz edilmez, saklanmaz ve geliştiriciye gönderilmez. Ayarlar, korunan sohbetlerin kimlikleri ve tamamlanmamış işlemler (sohbet kimlikleri ve başlıkları) Chrome’da yerel olarak saklanır.\n\nNASIL ÇALIŞIR?\n1. ChatGPT’yi açın ve “Sohbetleri yönet” düğmesine tıklayın.\n2. Sohbetler veya Arşiv sekmesini seçin, ardından arayın, filtreleyin ve seçin.\n3. İşlemi inceleyin ve onaylayın.\n4. İlerlemeyi izleyin.\n\nChat Cleanup, Chrome’da ChatGPT web sitesiyle çalışır ve oturum açılmış bir ChatGPT hesabı gerektirir. Bağımsız bir uzantıdır; OpenAI ile bağlantılı değildir ve OpenAI tarafından onaylanmamıştır."
+  }
+}

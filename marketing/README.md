@@ -14,7 +14,7 @@
 
 ## One source of copy
 
-`marketing/copy/<lang>.json` holds every marketing string for a language (en, de, ja, ko, zh-tw, ru):
+`marketing/copy/<lang>.json` holds every marketing string for a language (en, de, ja, ko, zh-tw, ru, es, pt-br, fr, tr):
 
 | Key        | Used by                                                                 |
 | ---------- | ----------------------------------------------------------------------- |
@@ -45,8 +45,8 @@ npm run build:site               # 5. localized homepages + sitemap.xml (hreflan
   Chrome. The renderer fails if a headline overflows its column, so a long translation is
   caught before upload. Fonts are the system fonts of the machine that renders (macOS here);
   re-render on the same OS for identical output.
-- **Site** (`marketing/site/home.mjs`) is one template for six languages. English stays at `/`
-  (and is `x-default`); others live at `/de/`, `/ja/`, `/ko/`, `/zh-tw/`, `/ru/`. No redirects.
+- **Site** (`marketing/site/home.mjs`) is one template for ten languages. English stays at `/`
+  (and is `x-default`); others live at `/de/`, `/ja/`, `/ko/`, `/zh-tw/`, `/ru/`, `/es/`, `/pt-br/`, `/fr/`, `/tr/`. No redirects.
   Blog, privacy, changelog and `/features/*` pages are hand-written English and are not touched.
 
 ## Adding a future module (Export, Backup, Library, …)

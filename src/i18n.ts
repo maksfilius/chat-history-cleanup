@@ -1,8 +1,12 @@
 import de from '../public/_locales/de/messages.json' with { type: 'json' };
 import en from '../public/_locales/en/messages.json' with { type: 'json' };
+import es from '../public/_locales/es/messages.json' with { type: 'json' };
+import fr from '../public/_locales/fr/messages.json' with { type: 'json' };
 import ja from '../public/_locales/ja/messages.json' with { type: 'json' };
 import ko from '../public/_locales/ko/messages.json' with { type: 'json' };
+import ptBR from '../public/_locales/pt_BR/messages.json' with { type: 'json' };
 import ru from '../public/_locales/ru/messages.json' with { type: 'json' };
+import tr from '../public/_locales/tr/messages.json' with { type: 'json' };
 import zhTW from '../public/_locales/zh_TW/messages.json' with { type: 'json' };
 
 /**
@@ -26,9 +30,13 @@ const bundled = en as Messages;
 export const LANGUAGES = {
   en: { name: 'English', messages: bundled },
   de: { name: 'Deutsch', messages: de as Messages },
+  es: { name: 'Español', messages: es as Messages },
+  fr: { name: 'Français', messages: fr as Messages },
   ja: { name: '日本語', messages: ja as Messages },
   ko: { name: '한국어', messages: ko as Messages },
+  pt_BR: { name: 'Português (Brasil)', messages: ptBR as Messages },
   ru: { name: 'Русский', messages: ru as Messages },
+  tr: { name: 'Türkçe', messages: tr as Messages },
   zh_TW: { name: '繁體中文', messages: zhTW as Messages },
 } as const;
 export type Language = keyof typeof LANGUAGES;

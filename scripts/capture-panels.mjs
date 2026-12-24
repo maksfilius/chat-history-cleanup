@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch } from './lib/headless.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export const LANGS = { en: 'en', de: 'de', ja: 'ja', ko: 'ko', 'zh-tw': 'zh_TW', ru: 'ru' };
+export const LANGS = { en: 'en', de: 'de', ja: 'ja', ko: 'ko', 'zh-tw': 'zh_TW', ru: 'ru', es: 'es', 'pt-br': 'pt_BR', fr: 'fr', tr: 'tr' };
 export const PANEL = { width: 440, height: 620 };
 const only = process.argv.slice(2);
 const langs = only.length ? only : Object.keys(LANGS);
