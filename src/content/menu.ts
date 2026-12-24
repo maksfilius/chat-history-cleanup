@@ -3,6 +3,8 @@ export interface MenuItem {
   label: string;
   className?: string;
   title?: string;
+  /** Language of an endonym (e.g. 日本語) for assistive technology. */
+  locale?: string;
   run: () => void;
   disabled?: () => boolean;
   /** A choice among several (menuitemradio); asked each time the menu opens. */
@@ -47,6 +49,7 @@ export function menuButton(o: { className: string; label: string; icon: string; 
     nodes.push(entry);
     if (item.className) entry.className = item.className;
     entry.textContent = item.label;
+    if (item.locale) entry.lang = item.locale;
     if (item.title) entry.title = item.title;
     entry.onclick = () => {
       menu.hidePopover();

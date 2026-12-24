@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { AGE_PRESETS } from '../src/cleanup/filters.ts';
 import { PROTECTION_REASONS } from '../src/cleanup/protections.ts';
-import { setLanguage, t, tn } from '../src/i18n.ts';
+import { formatNumber, lang, LANGUAGES, setLanguage, t, tn, type Language } from '../src/i18n.ts';
 
 const root = new URL('../', import.meta.url);
 const en = JSON.parse(await readFile(new URL('public/_locales/en/messages.json', root), 'utf8')) as
@@ -109,4 +109,37 @@ test('a language picked by hand overrides Chrome, and anything else falls back t
   setLanguage('xx');
   assert.equal(t('language_heading'), 'Language');
   setLanguage(null);
+});
+
+test('every selectable language renders its own strings, plural counts and number format', () => {
+  const bases = new Set(Object.keys(en)
+    .filter((key) => /_(one|other)$/.test(key))
+    .map((key) => key.replace(/_(one|other)$/, '')));
+  try {
+    for (const [code, { messages }] of Object.entries(LANGUAGES)) {
+      setLanguage(code as Language);
+      const locale = code.replace('_', '-');
+      assert.equal(lang(), locale);
+      const nf = new Intl.NumberFormat(locale);
+      const plural = new Intl.PluralRules(locale);
+      assert.equal(formatNumber(1234567), nf.format(1234567), code);
+      for (const [key, { message }] of Object.entries(messages)) {
+        const vars = Object.fromEntries([...message.matchAll(/\{(\w+)\}/g)].map((m) =>
+          [m[1], m[1] === 'n' || m[1] === 'done' || m[1] === 'total' ? 2345 : '項目 {n}']));
+        const expected = message.replace(/\{(\w+)\}/g, (_, name) =>
+          typeof vars[name] === 'number' ? nf.format(vars[name]) : String(vars[name]));
+        assert.equal(t(key, vars), expected, `${code}: ${key}`);
+      }
+      for (const n of [0, 1, 2, 5, 11, 21, 22, 101, 1000000]) {
+        for (const base of bases) {
+          const key = `${base}_${plural.select(n)}`;
+          const message = messages[key]?.message;
+          assert.ok(message, `${code}: ${key} for ${n}`);
+          const vars = { name: 'Test {name}' };
+          assert.equal(tn(base, n, vars), message.replace(/\{(n|name)\}/g,
+            (_, name) => name === 'n' ? nf.format(n) : vars.name), `${code}: ${key}`);
+        }
+      }
+    }
+  } finally { setLanguage(null); }
 });

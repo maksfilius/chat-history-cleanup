@@ -128,8 +128,13 @@ try {
         }
       },
     } });
+    // Hold the initial language lookup to exercise an immediate click before storage resolves.
+    globalThis.languageRead = new Promise(resolve => { globalThis.finishLanguageRead = resolve; });
     globalThis.chrome = { runtime: { id: 'synthetic-extension' }, storage: { local: {
-      get: async key => structuredClone({ [key]: mem[key] }),
+      get: async key => {
+        if (key === 'language') await languageRead;
+        return structuredClone({ [key]: mem[key] });
+      },
       set: async values => { Object.assign(mem, structuredClone(values)); },
       remove: async key => { delete mem[key]; },
     } } };
@@ -224,6 +229,13 @@ try {
     await evaluate('new Promise(resolve => setTimeout(resolve, 0))');
   };
   await click('.cc-open');
+  await evaluate(`document.getElementById('chat-cleanup-root').dispatchEvent(new Event('cc-open'))`);
+  assert.equal(await evaluate(`testRoots.at(-1).querySelectorAll('.cc-root').length`), 0,
+    'both opening paths must wait for the persisted language');
+  await evaluate('finishLanguageRead()');
+  await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3') !== null`);
+  assert.equal(await evaluate(`testRoots.at(-1).querySelectorAll('.cc-root').length`), 1);
+  assert.equal(await evaluate(`testRoots.at(-1).host.lang`), 'en');
   assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-dlg h3').textContent`),
     'Allow access to your ChatGPT history?');
   assert.match(await evaluate(`testRoots.at(-1).querySelector('.cc-dlg p').textContent`),
@@ -440,7 +452,7 @@ try {
     assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-stat').textContent`), '1 archive request accepted by ChatGPT');
     assert.equal(await evaluate(`!!document.querySelector('#archive-sidebar-fixture a')`), true,
       'archive must not fake removal from ChatGPT sidebar');
-    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-result-kicker').textContent`), 'Wait for ChatGPT to update');
+    assert.equal(await evaluate(`testRoots.at(-1).querySelector('.cc-result-kicker').textContent`), 'Wait for the chat list to update');
     assert.equal(await evaluate('archiveWrites.length', false), 1, 'archive write ran in MAIN');
     assert.equal(await evaluate('writes.some(write => write.body.is_archived)'), false,
       'isolated world never sends an archive PATCH');

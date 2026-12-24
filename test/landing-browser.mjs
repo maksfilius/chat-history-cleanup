@@ -1,7 +1,7 @@
 // Exercise the offline landing draft in a disposable Chrome profile. No account or server.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -40,7 +40,7 @@ function send(method, params = {}, sessionId) {
     browser.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
   });
 }
-const deadline = setTimeout(() => { browser.kill(); throw new Error('Landing check timed out'); }, 45_000);
+const deadline = setTimeout(() => { browser.kill(); throw new Error('Landing check timed out'); }, 90_000);
 try {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -103,14 +103,43 @@ try {
   assert.equal(await ui(`root.querySelector('.cc-total').textContent`), '30 conversations');
   assert.equal(await ui(`root.querySelectorAll('.cc-grp').length`), 1);
   assert.equal(await ui(`root.querySelector('.cc-grp').getAttribute('aria-expanded')`), 'false');
-  // Language picked by hand: the panel rebuilds in it, and "Chrome language" goes back.
+  // Check every language on the real shared panel, including translated warning dialogs.
+  const localizationScreenshots = process.argv.includes('--localization-screenshots');
+  for (const code of ['de', 'es', 'fr', 'ja', 'ko', 'pt_BR', 'ru', 'tr', 'zh_TW', 'en']) {
+    const messages = JSON.parse(readFileSync(new URL(`../public/_locales/${code}/messages.json`, import.meta.url), 'utf8'));
+    const locale = code.replace('_', '-');
+    const nf = new Intl.NumberFormat(locale);
+    const counted = (key, n) => messages[`${key}_${new Intl.PluralRules(locale).select(n)}`].message
+      .replace('{n}', nf.format(n));
+    const label = key => messages[key].message;
+    await click('.cc-hmore');
+    await click(`.cc-lang-${code}`);
+    await waitUi(`root.querySelector('.cc-total')?.textContent === ${JSON.stringify(counted('total_conversations', 30))}`);
+    assert.equal(await ui('root.host.lang'), locale);
+    assert.equal(await ui(`root.querySelector('.cc-open').textContent`), label('launcher'));
+    assert.equal(await ui(`root.querySelector('.cc-q').placeholder`), label('search_placeholder'));
+    assert.equal(await ui(`root.querySelector('.cc-root').scrollWidth <= root.querySelector('.cc-root').clientWidth`), true, code);
+    if (localizationScreenshots) await screenshot(`locale-${code}-list`);
+    await click('.cc-hmore');
+    assert.equal(await ui(`root.querySelector('.cc-lang-${code}').getAttribute('aria-checked')`), 'true');
+    assert.equal(await ui(`root.querySelector('.cc-lang-${code}').lang`), locale);
+    if (code === 'de') await screenshot('desktop-language-menu');
+    await click('.cc-hmore');
+    await click('.cc-ftoggle');
+    assert.equal(await ui(`root.querySelector('.cc-filters legend').textContent`), label('filter_last_active'));
+    if (localizationScreenshots) await screenshot(`locale-${code}-filters`);
+    await click('.cc-done');
+    await click('.cc-all');
+    await click('.cc-ft-btns button:last-child');
+    await waitUi(`root.querySelector('.cc-dlg h3') !== null`);
+    assert.equal(await ui(`root.querySelector('.cc-dlg h3').textContent`), counted('delete_title', 26));
+    assert.equal(await ui(`root.querySelector('.cc-cancel').textContent`), label('cancel'));
+    if (localizationScreenshots) await screenshot(`locale-${code}-delete-confirmation`);
+    await click('.cc-cancel');
+    // Cancel only; no conversation is changed during localization QA.
+    await click('.cc-all');
+  }
   await click('.cc-hmore');
-  await click('.cc-lang-de');
-  await waitUi(`root.querySelector('.cc-total').textContent === '30 Unterhaltungen'`);
-  assert.equal(await ui(`root.querySelector('.cc-open').textContent`), 'Chats verwalten');
-  await click('.cc-hmore');
-  assert.equal(await ui(`root.querySelector('.cc-lang-de').getAttribute('aria-checked')`), 'true');
-  await screenshot('desktop-language-menu');
   await click('.cc-lang-auto');
   await waitUi(`root.querySelector('.cc-total').textContent === '30 conversations'`);
   // Find & select: search, the header checkbox, the hidden-selection counter, the menu, filters.
@@ -198,7 +227,7 @@ try {
   await click('.cc-grp button');
   assert.equal(await ui(`root.querySelector('.cc-sel').textContent`), '2 selected');
   await click('.cc-ft button:last-child');
-  assert.match(await ui(`root.querySelector('.cc-dlg p').textContent`), /2 in a project/);
+  assert.match(await ui(`root.querySelector('.cc-dlg p').textContent`), /2 chats in projects/);
   await click('.cc-cancel');
   await menu('.cc-none');
   await click('.cc-grp');

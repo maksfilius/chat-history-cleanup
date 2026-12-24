@@ -33,6 +33,7 @@ import { CSS } from './styles.ts';
  */
 export function createUi(extraStyles = ''): HTMLElement {
   const host = document.createElement('div');
+  host.lang = lang();
   const root = host.attachShadow({ mode: 'closed' });
   // Content scripts share the DOM with page scripts. Programmatic clicks/change events must
   // never select conversations or authorize an action, even if a control reference leaks.
@@ -89,19 +90,24 @@ export function createUi(extraStyles = ''): HTMLElement {
   alignLauncher();
   addEventListener('resize', alignLauncher);
   setInterval(alignLauncher, 1500); // ponytail: polling; the composer moves without a resize event
-  openBtn.onclick = () => open();
-  // A language picked in the panel outlives the page; until it is read, Chrome's applies.
-  void readKey<unknown>(LANGUAGE_KEY).then((value) => {
+  // Read the saved language before building any panel, even if the user opens it immediately.
+  // Otherwise its static labels use Chrome's language while later renders use the saved one.
+  const languageReady = readKey<unknown>(LANGUAGE_KEY).then((value) => {
     setLanguage(value);
+    host.lang = lang();
     openBtn.textContent = t('launcher');
   });
+  const requestOpen = () => {
+    void languageReady.then(() => {
+      const current = root.querySelector<HTMLElement>('.cc-root');
+      if (current) current.querySelector<HTMLElement>('.cc-x')?.focus({ preventScroll: true });
+      else open();
+    });
+  };
+  openBtn.onclick = requestOpen;
 
-  // The toolbar icon asks for the panel: open it, or bring the open one forward. Never a second.
-  host.addEventListener('cc-open', () => {
-    const current = root.querySelector<HTMLElement>('.cc-root');
-    if (current) current.querySelector<HTMLElement>('.cc-x')?.focus({ preventScroll: true });
-    else open();
-  });
+  // The toolbar icon uses the same language-ready path as the launcher.
+  host.addEventListener('cc-open', requestOpen);
 
   function open() {
     if (root.querySelector('.cc-root')) return;
@@ -538,6 +544,7 @@ export function createUi(extraStyles = ''): HTMLElement {
       const saved = next ? await writeKey(LANGUAGE_KEY, next) : await removeKey(LANGUAGE_KEY);
       if (!saved) warnStorageLost();
       setLanguage(next);
+      host.lang = lang();
       openBtn.textContent = t('launcher');
       // Every string is set when the panel is built, so build it again in the new language.
       closePanel();
@@ -554,7 +561,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         { label: t('language_auto'), className: 'cc-lang-auto', section: t('language_heading'), checked: () => chosenLanguage() === null,
           disabled: busy, run: () => void chooseLanguage(null) },
         ...(Object.keys(LANGUAGES) as Language[]).map((code) => ({
-          label: LANGUAGES[code].name, className: `cc-lang-${code}`, checked: () => chosenLanguage() === code,
+          label: LANGUAGES[code].name, locale: code.replace('_', '-'), className: `cc-lang-${code}`, checked: () => chosenLanguage() === code,
           disabled: busy, run: () => void chooseLanguage(code),
         })),
       ],
