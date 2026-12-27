@@ -576,6 +576,60 @@ try {
     await click('.cc-warn button');
     assert.equal(await evaluate(`'activeBatch' in mem`), false);
     assert.equal(await evaluate('writes.length'), writesBefore);
+    // Stale recovery across tabs: the record is re-read under the lock before Resume or Discard
+    // acts. Another tab's discard, completion or replacement is never undone or overwritten.
+    const offered = async (record) => {
+      await evaluate(`mem.activeBatch = ${JSON.stringify(record)}`);
+      await click('.cc-x');
+      await click('.cc-open');
+      await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Resume')`);
+    };
+    const changedNotice = `testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('changed in another ChatGPT tab')`;
+    // 1. Discarded in another tab while this Resume dialog was open.
+    await offered(savedBatch);
+    await evaluate(`delete mem.activeBatch`);
+    await click('.cc-ok');
+    await waitFor(changedNotice);
+    assert.equal(await evaluate('writes.length'), writesBefore, 'no write for a discarded batch');
+    assert.equal(await evaluate(`'activeBatch' in mem`), false, 'a discarded batch is not resurrected');
+    assert.equal(await evaluate(noProgress), true);
+    // 2. Finished in another tab: every chat settled.
+    const finished = { ...savedBatch, ops: savedBatch.ops.map((op) => ({ ...op, state: 'done' })) };
+    await offered(savedBatch);
+    await evaluate(`mem.activeBatch = ${JSON.stringify(finished)}`);
+    await click('.cc-ok');
+    await waitFor(changedNotice);
+    assert.equal(await evaluate('writes.length'), writesBefore, 'no write for a finished batch');
+    await waitFor(`!('activeBatch' in mem) || mem.activeBatch.ops.every((op) => op.state === 'done')`);
+    assert.equal(await evaluate(`Boolean(mem.activeBatch?.ops.some((op) => op.state === 'queued'))`), false,
+      'its queued state is never written back');
+    // 3. Replaced in another tab by a different batch: it is offered for a fresh decision.
+    const replacement = { ...savedBatch, startedAt: savedBatch.startedAt + 60_000 };
+    await offered(savedBatch);
+    await evaluate(`mem.activeBatch = ${JSON.stringify(replacement)}`);
+    await click('.cc-ok');
+    await waitFor(`${changedNotice} || testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Resume')`);
+    assert.equal(await evaluate('writes.length'), writesBefore, 'no write for a replaced batch');
+    assert.deepEqual(await evaluate('mem.activeBatch'), replacement, 'the replacement is not overwritten');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Resume')`);
+    await click('.cc-cancel'); // Not now: the replacement is kept, with its own Discard
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('was kept')`);
+    // 4. Stale Discard: another tab replaced the kept record, then another runs a batch.
+    const newer = { ...replacement, startedAt: replacement.startedAt + 60_000 };
+    await evaluate(`mem.activeBatch = ${JSON.stringify(newer)}`);
+    await click('.cc-warn button');
+    await waitFor(changedNotice);
+    assert.deepEqual(await evaluate('mem.activeBatch'), newer, 'a stale Discard never deletes a newer record');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-dlg h3')?.textContent.startsWith('Resume')`);
+    await click('.cc-cancel');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('was kept')`);
+    await evaluate(`mem.batchLease = { owner: 'another-tab', renewedAt: Date.now() }`);
+    await click('.cc-warn button');
+    await waitFor(`testRoots.at(-1).querySelector('.cc-warn')?.textContent.includes('Another ChatGPT tab')`);
+    assert.deepEqual(await evaluate('mem.activeBatch'), newer, 'no Discard while a batch runs elsewhere');
+    await evaluate('delete mem.batchLease');
+    await evaluate('delete mem.activeBatch');
+    assert.equal(await evaluate('writes.length'), writesBefore);
     // Declining the data-access disclosure closes the panel without reading history.
     await evaluate(`delete mem.privacyConsentVersion; globalThis.listCalls = 0;
       { const real = fetch; fetch = (path, init) => {
@@ -587,7 +641,7 @@ try {
     await waitFor(`!testRoots.at(-1).querySelector('.cc-root')`);
     assert.equal(await evaluate('listCalls'), 0, 'no history request without consent');
     assert.equal(await evaluate(`'privacyConsentVersion' in mem`), false);
-    console.log('PASS: Not now keeps and Discard forgets a batch; a kept batch blocks a new one, also when saved by another tab during review; Try again after a failed load still offers resume; other-account record refused; protection changed during review, a held lease and declined consent all prevent action');
+    console.log('PASS: Not now keeps and Discard forgets a batch; a kept batch blocks a new one, also when saved by another tab during review; Try again after a failed load still offers resume; Resume and Discard refuse a record another tab discarded, finished or replaced; other-account record refused; protection changed during review, a held lease and declined consent all prevent action');
   }
 } finally {
   clearTimeout(deadline);

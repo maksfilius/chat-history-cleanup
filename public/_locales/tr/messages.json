@@ -110,6 +110,7 @@
   "discard_batch": { "message": "Kurtarma kaydını at" },
   "discard_failed": { "message": "Kayıt atılamadı — sayfayı yenileyip tekrar deneyin" },
   "batch_kept": { "message": "Tamamlanmamış işlem saklandı. Sürdürmek için paneli yeniden açın veya kurtarma kaydını atın. Kaydı atmak hiçbir sohbeti silmez ve tamamlanmış olanları geri almaz." },
+  "batch_changed": { "message": "Kaydedilen işlem başka bir ChatGPT sekmesinde değiştirildi (atıldı, tamamlandı veya başka bir işlemle değiştirildi); bu sekmeden hiçbir şey gönderilmedi." },
 
   "verification_disclosure": { "message": "Chat Cleanup, her sonucu doğrulamak için ilgili sohbetin ayrıntı yanıtını ChatGPT’den indirir. Yanıt, mesaj içeriği barındırabilir; mesaj içeriği saklanmaz, analiz edilmez ve geliştiriciye gönderilmez." },
   "consent_title": { "message": "ChatGPT geçmişinize erişime izin verilsin mi?" },

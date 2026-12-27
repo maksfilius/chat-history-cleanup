@@ -9,7 +9,7 @@ import { extensionAlive, onKeyChange, readKey, readKeyState, removeKey, writeKey
 import { loadProtected, setProtected } from '../storage/protectedChats.ts';
 import type { OpKind } from '../queue/operationQueue.ts';
 import { newOwnerId } from '../queue/lease.ts';
-import { clearBatch, loadRestorePoint } from '../queue/persistence.ts';
+import { loadRestorePoint, type RestorePoint } from '../queue/persistence.ts';
 import type { Conversation } from '../types/conversation.ts';
 import { batchController, CONSENT_KEY, type BatchShared } from './batch.ts';
 import { links, loadFailure } from './messages.ts';
@@ -588,7 +588,7 @@ export function createUi(extraStyles = ''): HTMLElement {
      * A warning about a saved batch, with the one control that forgets its record. Never
      * resumed, never silently deleted: the user discards it deliberately.
      */
-    function warnWithDiscard(text: string) {
+    function warnWithDiscard(text: string, record: unknown) {
       warn.hidden = false;
       warn.replaceChildren(document.createTextNode(`${text} `));
       const discard = document.createElement('button');
@@ -596,9 +596,20 @@ export function createUi(extraStyles = ''): HTMLElement {
       discard.style.cssText =
         'background:none;border:none;color:#ffb782;text-decoration:underline;cursor:pointer;padding:0;font:inherit';
       discard.onclick = async () => {
-        if (await clearBatch()) {
+        const result = await batch.discardRecord(record);
+        if (result === 'discarded') {
           warn.hidden = true;
           warn.textContent = '';
+          return;
+        }
+        if (result === 'busy') {
+          warn.textContent = t('other_tab_running');
+          return;
+        }
+        if (result === 'changed') {
+          // Another tab discarded, finished or replaced it: show what is saved now instead.
+          warn.textContent = t('batch_changed');
+          void recheckRestore();
           return;
         }
         // Storage is gone (usually an extension update orphaned this page). Saying "discarded"
@@ -608,8 +619,17 @@ export function createUi(extraStyles = ''): HTMLElement {
       };
       warn.append(discard);
     }
-    const showRejectedBatch = (reason: 'storage_unavailable' | 'invalid_record' | 'other_account') =>
-      warnWithDiscard(t('batch_rejected', { reason: t(`batch_rejected_${reason}`) }));
+    const showRejectedBatch = (reason: 'storage_unavailable' | 'invalid_record' | 'other_account', record: unknown) =>
+      warnWithDiscard(t('batch_rejected', { reason: t(`batch_rejected_${reason}`) }), record);
+    /** Shows what the recovery record holds: a notice for a refused one, an offer for a valid one. */
+    const showRestorePoint = (restored: RestorePoint) => {
+      if (restored.invalid) showRejectedBatch(restored.invalid, restored.record);
+      else if (restored.batch) void batch.offerResume(restored.batch, restored.record);
+    };
+    async function recheckRestore() {
+      const restored = await loadRestorePoint();
+      if (el.isConnected && !reportOpen && !batch.reviewing && !shared.inFlight) showRestorePoint(restored);
+    }
 
     const chosen = () =>
       (inventory?.conversations ?? []).filter((c) => selected.has(c.id))
@@ -628,11 +648,12 @@ export function createUi(extraStyles = ''): HTMLElement {
       manual: () => manual,
       setManual: (ids) => { manual = ids; },
       warn: (text, discard) => {
-        if (discard) return warnWithDiscard(text);
+        if (discard) return warnWithDiscard(text, discard.record);
         warn.hidden = false;
         warn.textContent = text;
       },
       storageLost: warnStorageLost,
+      recheckRestore: () => void recheckRestore(),
       setCancelReview: (cancel) => { cancelReview = cancel; },
       reviewStarted: () => {
         summary.inert = true;
@@ -738,8 +759,7 @@ export function createUi(extraStyles = ''): HTMLElement {
         if (checkRestore) restoreChecked = true;
         bar.sync();
         ready = true;
-        if (restored?.invalid) showRejectedBatch(restored.invalid);
-        else if (restored?.batch) void batch.offerResume(restored.batch);
+        if (restored) showRestorePoint(restored);
         if (!extensionAlive()) warnStorageLost();
         if (!inv.complete) {
           loadWarning = true;

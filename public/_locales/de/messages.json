@@ -110,6 +110,7 @@
   "discard_batch": { "message": "Gespeicherten Eintrag verwerfen" },
   "discard_failed": { "message": "Verwerfen fehlgeschlagen – lade die Seite neu und versuche es erneut" },
   "batch_kept": { "message": "Der unvollständige Vorgang wurde behalten. Öffne das Panel erneut, um ihn fortzusetzen, oder verwirf nur seinen gespeicherten Eintrag. Dabei werden keine Chats gelöscht und bereits Erledigtes nicht rückgängig gemacht." },
+  "batch_changed": { "message": "Der gespeicherte Vorgang wurde in einem anderen ChatGPT-Tab geändert (verworfen, abgeschlossen oder ersetzt). Von hier wurde nichts gesendet." },
 
   "verification_disclosure": { "message": "Um jedes Ergebnis zu überprüfen, lädt Chat Cleanup die Detailantwort des jeweiligen Chats von ChatGPT herunter. Die Antwort kann Nachrichteninhalte enthalten; diese werden weder gespeichert noch analysiert oder an den Entwickler gesendet." },
   "consent_title": { "message": "Zugriff auf deinen ChatGPT-Verlauf erlauben?" },

@@ -119,6 +119,7 @@
   "discard_batch": { "message": "Abandonner l’enregistrement de reprise" },
   "discard_failed": { "message": "Échec de l’abandon : rechargez la page et réessayez" },
   "batch_kept": { "message": "Le lot inachevé a été conservé. Rouvrez le panneau pour le reprendre, ou abandonnez son enregistrement de reprise. L’abandon ne supprime aucune conversation et n’annule pas ce qui est déjà terminé." },
+  "batch_changed": { "message": "Le lot enregistré a été modifié dans un autre onglet ChatGPT (abandonné, terminé ou remplacé) ; rien n’a été envoyé depuis cet onglet." },
 
   "verification_disclosure": { "message": "Pour vérifier chaque résultat, Chat Cleanup télécharge depuis ChatGPT la réponse détaillée de la conversation concernée. Cette réponse peut contenir le contenu des messages ; ce contenu n’est ni conservé, ni analysé, ni envoyé au développeur." },
   "consent_title": { "message": "Autoriser l’accès à votre historique ChatGPT ?" },

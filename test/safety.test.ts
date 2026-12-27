@@ -229,7 +229,7 @@ test('a corrupt record is refused the same way, never salvaged', async () => {
 test('a valid record still resumes, and an empty store is not an error', async () => {
   const started = Date.now();
   storageWith();
-  assert.deepEqual(await loadRestorePoint(), { batch: null, invalid: null });
+  assert.deepEqual(await loadRestorePoint(), { batch: null, invalid: null, record: undefined });
 
   await saveBatch({ kind: 'remove', startedAt: started, accountId: 'test-account', ops: [liveOp] as never });
   const r = await loadRestorePoint();
@@ -243,7 +243,7 @@ test('discarding a refused record actually removes it', async () => {
   assert.ok((await loadRestorePoint()).invalid);
   assert.equal(await clearBatch(), true, 'clearBatch reports whether the write landed');
   assert.equal('activeBatch' in mem, false);
-  assert.deepEqual(await loadRestorePoint(), { batch: null, invalid: null });
+  assert.deepEqual(await loadRestorePoint(), { batch: null, invalid: null, record: undefined });
 });
 
 test('discard reports failure when storage is gone, instead of claiming success', async () => {

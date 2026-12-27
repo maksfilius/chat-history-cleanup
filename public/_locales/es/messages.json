@@ -119,6 +119,7 @@
   "discard_batch": { "message": "Descartar registro de recuperación" },
   "discard_failed": { "message": "No se pudo descartar: recarga la página e inténtalo de nuevo" },
   "batch_kept": { "message": "El lote sin terminar se ha conservado. Vuelve a abrir el panel para reanudarlo o descarta su registro de recuperación. Descartarlo no elimina ningún chat ni deshace lo que ya se completó." },
+  "batch_changed": { "message": "El lote guardado cambió en otra pestaña de ChatGPT (se descartó, terminó o reemplazó), así que no se envió nada desde aquí." },
 
   "verification_disclosure": { "message": "Para verificar cada resultado, Chat Cleanup descarga de ChatGPT la respuesta con los detalles de esa conversación. La respuesta puede incluir el contenido de los mensajes; ese contenido no se guarda, no se analiza ni se envía al desarrollador." },
   "consent_title": { "message": "¿Permitir el acceso a tu historial de ChatGPT?" },

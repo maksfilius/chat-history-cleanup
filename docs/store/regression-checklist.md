@@ -12,7 +12,9 @@ Record Chrome version, ChatGPT account type, date, ZIP SHA-256, and observed res
 - [ ] On first open, no history loads before the data-access disclosure is accepted.
 - [ ] Close/Escape declines access; **Allow and continue** loads history and is remembered after
       reload.
-- [ ] The manifest requests only `storage` and runs only on `https://chatgpt.com/*`.
+- [ ] The manifest requests only `storage` and `activeTab` (no install warning; it only lets the
+      toolbar icon read the address of the tab it was clicked on) and runs only on
+      `https://chatgpt.com/*`. No `host_permissions`, `tabs`, `scripting` or other permission.
 
 ## Inventory and rules
 
@@ -163,6 +165,9 @@ locale).
 - [ ] Two ChatGPT tabs: a finished operation in each shows the card at most once in total
       within 14 days.
 - [ ] "Leave a review" from the menu before any card stops automatic cards for good.
+- [ ] Two tabs, one saved batch: Resume or Discard in tab A after tab B discarded, finished or
+      replaced it sends nothing, deletes nothing and says the batch changed in another tab; a
+      replacement is offered again for a fresh decision. Discard is refused while a batch runs.
 
 ## Sign-off record
 

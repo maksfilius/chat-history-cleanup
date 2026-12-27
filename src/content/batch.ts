@@ -6,7 +6,7 @@ import {
   acquireLease, currentHolder, HEARTBEAT_MS, releaseLease, renewLease, withExclusiveBatchLock,
 } from '../queue/lease.ts';
 import { OperationQueue, type OpKind, type Operation, type QueueDeps } from '../queue/operationQueue.ts';
-import { clearBatch, loadRestorePoint, saveBatch } from '../queue/persistence.ts';
+import { clearBatch, loadRestorePoint, sameRecord, saveBatch, type PersistedBatch, type RestorePoint } from '../queue/persistence.ts';
 import { readKeyState, writeKey } from '../storage/local.ts';
 import { loadProtected } from '../storage/protectedChats.ts';
 import { maybeAskForReview, reviewDue } from '../review/reviewRequest.ts';
@@ -42,8 +42,13 @@ export interface BatchUi {
   protectedBy(): ReadonlyMap<string, ProtectionReason>;
   manual(): ReadonlySet<string>;
   setManual(ids: Set<string>): void;
-  /** Shows a warning; `discard` adds the control that forgets the saved batch record. */
-  warn(text: string, discard?: boolean): void;
+  /**
+   * Shows a warning; `discard` adds the control that forgets the saved batch record, but only
+   * that record as it was read (`record`): a record changed meanwhile is never deleted.
+   */
+  warn(text: string, discard?: { record: unknown }): void;
+  /** Reads the recovery record again and shows what it holds now (offer, notice or nothing). */
+  recheckRestore(): void;
   storageLost(): void;
   setCancelReview(cancel: (() => void) | null): void;
   /** A confirmation is open: the list and actions must not be used. */
@@ -112,20 +117,16 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
    * An interrupted batch is never resumed on its own — the user decides. Discarding only
    * forgets the record; it never undoes what already happened.
    */
-  async function offerResume(b: {
-    kind: OpKind;
-    startedAt: number;
-    accountId: string;
-    ops: Operation[];
-  }) {
+  async function offerResume(b: PersistedBatch, record: unknown) {
     const left = b.ops.filter((o) => o.state !== 'done' && o.state !== 'failed').length;
     if (left === 0) {
-      await clearBatch();
+      // Nothing left to do: forget it, unless another tab has written a different record since.
+      await discardRecord(record);
       return;
     }
     const inventory = ui.inventory();
     if (!inventory || b.accountId !== inventory.accountId) {
-      ui.warn(t('batch_rejected', { reason: t('batch_rejected_other_account') }), true);
+      ui.warn(t('batch_rejected', { reason: t('batch_rejected_other_account') }), { record });
       return;
     }
     const settled = b.ops.length - left;
@@ -144,15 +145,37 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
     if (!resume) {
       // Closing the panel or pressing Escape must never discard recovery state. Offer a
       // separate, explicit action after the user has declined to resume.
-      if (el.isConnected) ui.warn(t('batch_kept'), true);
+      if (el.isConnected) ui.warn(t('batch_kept'), { record });
       return;
     }
+    // The user approved exactly this record; it is compared again under the locks before
+    // anything is sent.
     await runQueue(
       OperationQueue.restore(b.kind, b.ops, queueDeps(b.kind, b.startedAt, b.accountId)),
       b.kind,
       b.startedAt,
       b.accountId,
+      { resume: record },
     );
+  }
+
+  /**
+   * Forgets the recovery record, but only the one the user saw (`expected`), and never while a
+   * batch runs anywhere. Under the same cross-tab lock as starting a batch, so a stale panel
+   * cannot delete a record another tab has just written, resumed or finished.
+   */
+  async function discardRecord(expected: unknown): Promise<'discarded' | 'changed' | 'busy' | 'failed'> {
+    if (shared.inFlight) return 'busy';
+    let result: 'discarded' | 'changed' | 'busy' | 'failed' = 'busy';
+    await withExclusiveBatchLock(async () => {
+      const holder = await currentHolder();
+      if (holder && holder !== shared.ownerId) return;
+      const now = await loadRestorePoint();
+      if (now.invalid === 'storage_unavailable') result = 'failed';
+      else if (!sameRecord(now.record, expected)) result = 'changed';
+      else result = (await clearBatch()) ? 'discarded' : 'failed';
+    });
+    return result;
   }
 
   /** Appends an explicit warning when the user hand-picked protected conversations. */
@@ -189,11 +212,12 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
     // A new batch writes the one recovery record. While an unfinished batch is saved there, it
     // must be resumed or discarded on purpose first, never silently replaced. (A record that can
     // never be resumed, i.e. unreadable, is not held back this way; the panel reports it.)
-    if (await unfinishedSaved()) {
+    const kept = await unfinishedSaved();
+    if (kept) {
       // Saved by a batch still running in another tab: say so, rather than "resume it here".
       const holder = await currentHolder();
       if (holder && holder !== shared.ownerId) ui.warn(t('other_tab_running'));
-      else ui.warn(t('batch_kept'), true);
+      else ui.warn(t('batch_kept'), { record: kept.record });
       return;
     }
     const manualAtReview = new Set(ui.manual());
@@ -230,14 +254,17 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
       kind,
       startedAt,
       accountId,
-      true,
+      { fresh: true },
     );
   }
 
-  /** True while the one recovery record holds a batch with chats still to do. */
-  async function unfinishedSaved(): Promise<boolean> {
+  const unfinished = (b: PersistedBatch | null) =>
+    b?.ops.some((o) => o.state !== 'done' && o.state !== 'failed') ?? false;
+
+  /** The recovery record, when it holds a batch with chats still to do; otherwise null. */
+  async function unfinishedSaved(): Promise<RestorePoint | null> {
     const prior = await loadRestorePoint();
-    return prior.batch?.ops.some((o) => o.state !== 'done' && o.state !== 'failed') ?? false;
+    return unfinished(prior.batch) ? prior : null;
   }
 
   /** Shared by a fresh batch and a resumed one, so both persist and report identically. */
@@ -246,8 +273,11 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
     kind: OpKind,
     startedAt: number,
     accountId: string,
-    /** A new batch, which would write over the recovery record; a resumed one continues it. */
-    fresh = false,
+    /**
+     * A new batch may only replace a record with nothing left to do; a resumed one only runs
+     * while the record is still exactly the one the user approved.
+     */
+    expect: { fresh: true } | { resume: unknown },
   ) {
     // One writer at a time across every tab. Two panels running the same restored batch would
     // overwrite each other's progress and could send the same delete twice.
@@ -262,16 +292,17 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
       return;
     }
     let leaseBusy = false;
-    let keptBatch = false;
+    let stale: RestorePoint | null = null;
     const locked = await withExclusiveBatchLock(async () => {
       if (!(await acquireLease(shared.ownerId))) {
         leaseBusy = true;
         return;
       }
-      // Checked again under both locks: another tab may have saved an unfinished batch (then
-      // stopped) after this one's review began. A new batch must not write over it.
-      if (fresh && await unfinishedSaved()) {
-        keptBatch = true;
+      // Checked again under both locks: another tab may have saved, discarded, finished or
+      // replaced the record after this one's review began. Then nothing is sent or written.
+      const now = await loadRestorePoint();
+      if ('resume' in expect ? !sameRecord(now.record, expect.resume) : unfinished(now.batch)) {
+        stale = now;
         await releaseLease(shared.ownerId);
         return;
       }
@@ -311,7 +342,11 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
       if (reviewDue(queue.done, queue.pending) && result && ui.isReportOpen()) await maybeAskForReview(result);
     });
     if (!locked.acquired || leaseBusy) ui.warn(t('other_tab_running'));
-    else if (keptBatch) ui.warn(t('batch_kept'), true);
+    else if (stale && 'fresh' in expect) ui.warn(t('batch_kept'), { record: (stale as RestorePoint).record });
+    else if (stale) {
+      ui.warn(t('batch_changed'));
+      ui.recheckRestore();
+    }
   }
 
   function queueDeps(kind: OpKind, startedAt: number, accountId: string): QueueDeps {
@@ -340,6 +375,7 @@ export function batchController(shared: BatchShared, ui: BatchUi) {
   return {
     ensureDataConsent,
     offerResume,
+    discardRecord,
     confirmAndRun,
     get reviewing() { return reviewing; },
   };

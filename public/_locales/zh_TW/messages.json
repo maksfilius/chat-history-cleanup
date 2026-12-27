@@ -101,6 +101,7 @@
   "discard_batch": { "message": "捨棄復原紀錄" },
   "discard_failed": { "message": "無法捨棄 — 請重新載入頁面後再試一次" },
   "batch_kept": { "message": "已保留未完成的批次。重新開啟面板即可繼續，或只捨棄其已儲存的復原紀錄（不會刪除任何對話，也不會撤銷已完成的操作）。" },
+  "batch_changed": { "message": "已儲存的批次已在另一個 ChatGPT 分頁中變更（已捨棄、完成或取代），因此這個分頁沒有送出任何內容。" },
 
   "verification_disclosure": { "message": "為了驗證每項結果，Chat Cleanup 會從 ChatGPT 下載該對話的詳細回應。回應中可能含有訊息內容；訊息內容不會被儲存、分析，也不會傳送給開發者。" },
   "consent_title": { "message": "要允許存取你的 ChatGPT 對話紀錄嗎？" },

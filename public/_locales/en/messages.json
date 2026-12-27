@@ -110,6 +110,7 @@
   "discard_batch": { "message": "Discard recovery record" },
   "discard_failed": { "message": "Could not discard — reload the page and try again" },
   "batch_kept": { "message": "The unfinished batch was kept. Reopen the panel to resume it, or discard its recovery record. Discarding deletes no chats and does not undo what already finished." },
+  "batch_changed": { "message": "The saved batch was changed in another ChatGPT tab (discarded, finished or replaced), so nothing was sent from here.", "description": "A saved batch changed in another tab before Resume or Discard ran here; nothing was sent." },
 
   "verification_disclosure": { "message": "To verify each result, Chat Cleanup downloads that conversation’s detail response from ChatGPT. The response may contain message content; message content is not stored, analyzed or sent to the developer.", "description": "Privacy disclosure shown before every batch. Translate exactly; do not soften." },
   "consent_title": { "message": "Allow access to your ChatGPT history?" },

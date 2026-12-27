@@ -42,7 +42,10 @@ export const clearBatch = (): Promise<boolean> => removeKey(KEY);
 export async function loadBatch(): Promise<PersistedBatch | null> {
   const stored = await readKeyState<unknown>(KEY);
   if (!stored.ok) throw new Error(STORAGE_UNAVAILABLE);
-  const value = stored.value;
+  return parseBatch(stored.value);
+}
+
+function parseBatch(value: unknown): PersistedBatch | null {
   if (value === undefined) return null;
   if (!value || typeof value !== 'object') throw new Error('Invalid saved batch; cleanup stopped');
   const raw = value as Record<string, unknown>;
@@ -76,7 +79,16 @@ export interface RestorePoint {
   batch: PersistedBatch | null;
   /** Why a stored record was refused, when one was. */
   invalid: 'storage_unavailable' | 'invalid_record' | null;
+  /**
+   * The stored value exactly as read (undefined when absent or unreadable). Whatever the panel
+   * offers or discards is later compared with the store again, so a record another tab
+   * discarded, finished or replaced in the meantime is never acted on.
+   */
+  record: unknown;
 }
+
+/** True when two reads of the record are the same record, unchanged. */
+export const sameRecord = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Never rejects. A stored batch we refuse to trust must not take down the caller's whole
@@ -84,12 +96,13 @@ export interface RestorePoint {
  * chrome.storage to clear it. Refusing the record and refusing to work are different answers.
  */
 export async function loadRestorePoint(): Promise<RestorePoint> {
+  // The two refusals differ in what the user can do: storage comes back after a reload,
+  // an invalid record never becomes valid.
+  const stored = await readKeyState<unknown>(KEY);
+  if (!stored.ok) return { batch: null, invalid: 'storage_unavailable', record: undefined };
   try {
-    return { batch: await loadBatch(), invalid: null };
-  } catch (err) {
-    // The two refusals differ in what the user can do: storage comes back after a reload,
-    // an invalid record never becomes valid.
-    const unavailable = String((err as Error)?.message ?? err) === STORAGE_UNAVAILABLE;
-    return { batch: null, invalid: unavailable ? 'storage_unavailable' : 'invalid_record' };
+    return { batch: parseBatch(stored.value), invalid: null, record: stored.value };
+  } catch {
+    return { batch: null, invalid: 'invalid_record', record: stored.value };
   }
 }

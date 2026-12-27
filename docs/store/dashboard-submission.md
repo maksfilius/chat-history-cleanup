@@ -15,11 +15,11 @@ Use this checklist for version `0.3.1`. Keep these answers consistent with `list
 - The package contains `_locales` for en, de, es, fr, ja, ko, pt_BR, ru, tr and zh_TW; the dashboard then offers
   those languages for localized listings.
 
-Expected SHA-256 of the final 0.3.1 build (ten locales, 203,128 bytes, built 2026-12-24 from the
+Expected SHA-256 of the final 0.3.1 build (ten locales, 205,025 bytes, built 2026-12-27 from the
 commit that recorded this line; any later source change changes it):
 
 ```text
-6e9d872268bfe22c4910ae6a55dcbbc8eb79bfc835c931957e8036c2792448c3
+9717c128cf7492923df205225c302aa4ec5a28398719b009614937ba3a934ec5
 ```
 
 ## 2. Store listing

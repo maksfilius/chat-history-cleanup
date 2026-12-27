@@ -101,6 +101,7 @@
   "discard_batch": { "message": "복구 정보 지우기" },
   "discard_failed": { "message": "복구 정보를 지우지 못했습니다 — 페이지를 새로고침한 후 다시 시도하세요" },
   "batch_kept": { "message": "완료되지 않은 작업을 유지했습니다. 패널을 다시 열어 재개하거나, 저장된 복구 정보만 지우세요(채팅은 삭제되지 않고, 이미 완료된 작업도 취소되지 않습니다)." },
+  "batch_changed": { "message": "저장된 작업이 다른 ChatGPT 탭에서 변경되었습니다(삭제, 완료 또는 교체). 이 탭에서는 아무것도 보내지 않았습니다." },
 
   "verification_disclosure": { "message": "각 결과를 확인하기 위해 Chat Cleanup은 ChatGPT에서 해당 채팅의 상세 응답을 다운로드합니다. 이 응답에는 메시지 내용이 포함될 수 있으며, 메시지 내용은 저장, 분석되거나 개발자에게 전송되지 않습니다." },
   "consent_title": { "message": "ChatGPT 기록에 대한 액세스를 허용하시겠습니까?" },

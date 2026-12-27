@@ -2,7 +2,7 @@
 // No ChatGPT account or external network is used.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
@@ -16,7 +16,12 @@ const { outputFiles } = await build({
   bundle: true, write: false, format: 'iife', target: 'chrome120',
 });
 const apiBundle = outputFiles[0].text;
-const bridge = readFileSync('dist/pageBridge.js', 'utf8');
+// Built from source like the API bundle above. Reading dist/pageBridge.js paired today's API
+// with whatever bridge was last built (another branch, an old build): the bridge then ignored
+// the request and the test failed with bridge_timeout instead of a real finding.
+const bridge = (await build({
+  entryPoints: ['src/content/pageBridge.ts'], bundle: true, write: false, format: 'iife', target: 'chrome120',
+})).outputFiles[0].text;
 const browser = spawn(process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   '--headless=new', '--remote-debugging-pipe', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cc-archive-'))}`,
   '--no-first-run', '--no-default-browser-check', '--disable-extensions',
@@ -43,7 +48,10 @@ async function serve(event) {
   else if (url.pathname === '/api/auth/session') result = { accessToken: 'test-token', account: { id: backendAccount } };
   else if (request.method === 'PATCH') {
     assert.equal(url.pathname, `/backend-api/conversation/${id}`);
-    const body = JSON.parse(request.postData);
+    // Newer Chrome may send the body only as postDataEntries (base64 bytes).
+    const raw = request.postData ?? (request.postDataEntries ?? [])
+      .map(entry => Buffer.from(entry.bytes ?? '', 'base64').toString('utf8')).join('');
+    const body = JSON.parse(raw);
     assert.deepEqual(Object.keys(body), ['is_archived']);
     assert.equal(typeof body.is_archived, 'boolean');
     const headers = new Headers(request.headers);
@@ -71,7 +79,13 @@ browser.stdio[4].on('data', chunk => {
   while ((end = buffer.indexOf('\0')) !== -1) {
     const message = JSON.parse(buffer.slice(0, end)); buffer = buffer.slice(end + 1);
     if (message.method === 'Fetch.requestPaused') {
-      serve(message).catch(error => { networkError = error; });
+      // A failed harness check must fail the test now, under its own message: left unanswered,
+      // the request hung until the bridge gave up and surfaced only as a timeout code.
+      serve(message).catch(error => {
+        networkError ??= error;
+        send('Fetch.failRequest', { requestId: message.params.requestId, errorReason: 'Failed' },
+          message.sessionId).catch(() => {});
+      });
       continue;
     }
     const callback = pending.get(message.id);
@@ -86,6 +100,7 @@ async function evaluate(expression, isolated = true) {
   if (networkError) throw networkError;
   const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true,
     ...(isolated ? { contextId } : {}) });
+  if (networkError) throw networkError; // the harness failure, not the page's view of it
   if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
   return result.result.value;
 }
