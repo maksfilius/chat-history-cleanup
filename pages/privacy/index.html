@@ -20,7 +20,7 @@
       <header>
         <a class="brand" href="../"><img class="mark" src="../assets/logo.svg" alt="" width="30" height="30" /> Chat Cleanup</a>
         <h1>Privacy Policy</h1>
-        <p class="updated">Last updated: December 5, 2026</p>
+        <p class="updated">Last updated: December 22, 2026</p>
         <p class="summary">
           Chat Cleanup processes your ChatGPT history locally in your browser. It has no
           developer-operated backend, analytics, advertising, telemetry, or third-party reporting.
@@ -86,7 +86,8 @@
           <li>the current privacy-disclosure consent version;</li>
           <li>conversation IDs you manually protect;</li>
           <li>temporary batch ownership information while a cleanup is running, to prevent overlapping batches;</li>
-          <li>a count of fully successful batches and whether you dismissed the one-time review request;</li>
+          <li>for the review request: how many times it was shown (at most two), when it was last shown, and whether you opened the Chrome Web Store review page from it (not whether you left a review);</li>
+          <li>whether you closed the first-run tip;</li>
           <li>the release whose one-line “what’s new” note you have seen;</li>
           <li>the panel language, if you picked one instead of Chrome’s;</li>
           <li>
@@ -122,6 +123,11 @@
           <li>
             Access to <code>https://chatgpt.com/*</code> lets the content script provide the cleanup
             UI and communicate with ChatGPT on the page where you invoke it.
+          </li>
+          <li>
+            <code>activeTab</code> lets the toolbar icon see the address of the tab you clicked it
+            on, only at that click, to open the panel on ChatGPT or explain how to open it
+            elsewhere. It does not read or change other websites.
           </li>
         </ul>
         <p>No other Chrome permissions are requested.</p>
